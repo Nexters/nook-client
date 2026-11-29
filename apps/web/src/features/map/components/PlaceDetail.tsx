@@ -12,7 +12,7 @@ import {
   PlaceRow,
 } from '@/features/place';
 import { buildNaverMapSearchUrl } from '@/features/place/lib/naverMapLink';
-import { formatBusinessHours, formatBusinessStatus } from '@/features/place/lib/opening-hours';
+import { formatBusinessInfo } from '@/features/place/lib/opening-hours';
 import { usePlaceDeletion } from '@/features/place/lib/usePlaceDeletion';
 import {
   MemoSheet,
@@ -381,6 +381,7 @@ export function PlaceDetail({
     ? formatDistance(userCoords, { lat: place.lat, lng: place.lng })
     : undefined;
   const mapHref = buildNaverMapSearchUrl(place);
+  const businessInfo = formatBusinessInfo(place.openingHours, place.openNow);
   const showCopiedToast = () =>
     showToast({ variant: 'simple', title: '클립보드에 복사되었습니다.' });
 
@@ -465,8 +466,8 @@ export function PlaceDetail({
             distance={distance}
             onAddressCopied={showCopiedToast}
             mapHref={mapHref}
-            businessStatus={formatBusinessStatus(place.openNow)}
-            businessHours={formatBusinessHours(place.openingHours)}
+            businessStatus={businessInfo.status}
+            businessHours={businessInfo.hours}
             memo={place.memo}
             onMemoEdit={readOnly ? undefined : () => setMemoOpen(true)}
             className="mb-4"

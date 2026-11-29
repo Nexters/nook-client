@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { FULL_SNAP_POINT, MID_SNAP_POINT, PEEK_SNAP_POINT } from '@/features/map/constants';
+import {
+  DETAIL_COMPACT_SNAP_POINT,
+  DETAIL_PAGE_SNAP_POINT,
+  FULL_SNAP_POINT,
+  MID_SNAP_POINT,
+  PEEK_SNAP_POINT,
+} from '@/features/map/constants';
 import { BOTTOM_MENU_HEIGHT } from '@/shared/ui/bottom-menu';
 import {
+  DETAIL_COMPACT_CONTENT_PX,
+  DETAIL_PAGE_CONTENT_PX,
+  getFixedSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
   PLACE_SHEET_HEADER_HEIGHT,
@@ -112,5 +121,40 @@ describe('getSnapTransitionDurationSeconds', () => {
   it('비율이 아닌 스냅(px 문자열·null)은 계산하지 않고 null 을 준다 — 호출부가 기본값으로 돌아간다', () => {
     expect(getSnapTransitionDurationSeconds('320px', FULL_SNAP_POINT)).toBeNull();
     expect(getSnapTransitionDurationSeconds(null, FULL_SNAP_POINT)).toBeNull();
+  });
+});
+
+describe('getFixedSnapRatio', () => {
+  it('시안 콘텐츠 + 하단 안전 영역을 고정 높이로 잡는다 — 화면이 길수록 비율이 작아진다', () => {
+    for (const height of [852, 956]) {
+      expect(
+        getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, height, 34) * height,
+      ).toBeCloseTo(438, 0);
+      expect(
+        getFixedSnapRatio(DETAIL_COMPACT_CONTENT_PX, DETAIL_COMPACT_SNAP_POINT, height, 34) *
+          height,
+      ).toBeCloseTo(186, 0);
+    }
+  });
+
+  it('홈바가 없는 기기·웹은 시안의 20px 만 남긴다 — compact 는 시안 172px', () => {
+    expect(
+      getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 667, 0) * 667,
+    ).toBeCloseTo(424, 0);
+    expect(
+      getFixedSnapRatio(DETAIL_COMPACT_CONTENT_PX, DETAIL_COMPACT_SNAP_POINT, 812, 0) * 812,
+    ).toBeCloseTo(172, 0);
+  });
+
+  it('작은 화면에선 mid 를 넘지 않는다', () => {
+    expect(getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 500, 0)).toBe(
+      MID_SNAP_POINT,
+    );
+  });
+
+  it('배치 전(높이 0)이면 표식 값으로 연다', () => {
+    expect(getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 0, 0)).toBe(
+      DETAIL_PAGE_SNAP_POINT,
+    );
   });
 });

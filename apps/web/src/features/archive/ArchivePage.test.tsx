@@ -222,7 +222,7 @@ describe('아카이브 화면', () => {
     renderArchiveRoutes('/archive');
     fireEvent.click(await screen.findByRole('button', { name: '새 아카이브 만들기' }));
 
-    const submit = screen.getByRole('button', { name: '아카이브 만들기' });
+    const submit = screen.getByRole('button', { name: '완료' });
     expect(submit).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('아카이브 이름'), { target: { value: '토요일 모임' } });
@@ -245,7 +245,7 @@ describe('아카이브 화면', () => {
     const input = await screen.findByDisplayValue('카페');
     fireEvent.change(input, { target: { value: '동네 카페' } });
     fireEvent.click(screen.getByRole('button', { name: 'purple 아카이브 색상' }));
-    fireEvent.click(screen.getByRole('button', { name: '저장하기' }));
+    fireEvent.click(screen.getByRole('button', { name: '완료' }));
 
     await vi.waitFor(() =>
       expect(mocks.updateArchive.mock.calls[0]?.[0]).toEqual({
@@ -672,14 +672,14 @@ describe('아카이브 화면', () => {
     async function openCreateFromList() {
       renderArchiveRoutes('/archive');
       fireEvent.click(await screen.findByRole('button', { name: '새 아카이브 만들기' }));
-      return screen.findByRole('button', { name: '아카이브 만들기' });
+      return screen.findByRole('button', { name: '완료' });
     }
 
     /** 생성 오버레이. 사라졌으면 null 이다 — 목록의 main 과 섞이지 않게 data-slot 으로 잡는다. */
     const createForm = () => document.querySelector('[data-slot="archive-form"]');
     const archiveList = () => screen.getByRole('button', { name: /카페/ });
 
-    it('좌상단 뒤로가기 대신 우상단 닫기를 두고, 좌측 스와이프는 허용하지 않는다', async () => {
+    it('좌상단 닫기는 내려가는 전환이라 좌측 스와이프를 허용하지 않는다', async () => {
       const gesture = listenBackGesture();
       await openCreateFromList();
 
@@ -725,7 +725,7 @@ describe('아카이브 화면', () => {
       fireEvent.change(screen.getByLabelText('아카이브 이름'), {
         target: { value: '토요일 모임' },
       });
-      fireEvent.click(screen.getByRole('button', { name: '아카이브 만들기' }));
+      fireEvent.click(screen.getByRole('button', { name: '완료' }));
 
       await vi.waitFor(() => expect(createForm()).toHaveClass('translate-y-full'));
       await vi.waitFor(() => expect(createForm()).toBeNull());
@@ -735,7 +735,7 @@ describe('아카이브 화면', () => {
     it('목록 밖에서 `?new` 로 들어오면 목록 위에 열고 파라미터는 지운다 — 저장 시트 경로다', async () => {
       renderArchiveRoutes('/archive?new=1');
 
-      expect(await screen.findByRole('button', { name: '아카이브 만들기' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: '완료' })).toBeInTheDocument();
       // 오버레이가 목록보다 먼저 뜬다(목록은 응답을 기다린다) — 뒤에 목록이 채워지는 것까지 본다.
       expect(await screen.findByRole('button', { name: /카페/ })).toBeInTheDocument();
       // 남겨두면 새로고침·뒤로가기로 다시 열린다.
