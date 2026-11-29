@@ -34,6 +34,8 @@ export function PlaceConnectionReminderCard({
   onDismiss,
   onDisable,
   onView,
+  revealDelay = REVEAL_DELAY_MS,
+  rememberReveal = true,
 }: {
   count: number;
   thumbnails: string[];
@@ -42,23 +44,27 @@ export function PlaceConnectionReminderCard({
   onDismiss: () => void;
   onDisable: () => void;
   onView: () => void;
+  /** 등장 전 기다리는 시간(ms). 릴리즈 노트 미리보기는 더 빨리 연다. */
+  revealDelay?: number;
+  /** false 면 이번 실행의 "이미 펼쳐 보임" 기억을 읽지도 남기지도 않는다(미리보기용). */
+  rememberReveal?: boolean;
 }) {
-  const [instant, setInstant] = useState(() => revealedThisSession);
+  const [instant, setInstant] = useState(() => rememberReveal && revealedThisSession);
   // 닫았다가 토스트 취소로 되살릴 때는 다시 펼쳐지는 모습을 보여준다.
   if (instant && !visible) setInstant(false);
   const [delayElapsed, setDelayElapsed] = useState(instant);
   const [readySources, setReadySources] = useState<ReadonlySet<string>>(() => new Set());
   const photos = thumbnails.slice(0, Math.min(count, 3));
   const revealed = instant || (delayElapsed && photos.every((src) => readySources.has(src)));
-  if (revealed) revealedThisSession = true;
+  if (revealed && rememberReveal) revealedThisSession = true;
   const markReady = (src: string) =>
     setReadySources((previous) => (previous.has(src) ? previous : new Set(previous).add(src)));
 
   useEffect(() => {
     if (delayElapsed) return;
-    const timer = window.setTimeout(() => setDelayElapsed(true), REVEAL_DELAY_MS);
+    const timer = window.setTimeout(() => setDelayElapsed(true), revealDelay);
     return () => window.clearTimeout(timer);
-  }, [delayElapsed]);
+  }, [delayElapsed, revealDelay]);
 
   const angles = PHOTO_ANGLES[photos.length] ?? [];
   const box = PHOTO_BOX[photos.length];
