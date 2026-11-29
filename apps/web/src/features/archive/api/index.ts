@@ -8,16 +8,20 @@ import {
   type GroupPostSummaryResponse,
   type GroupResponse,
   type GroupSubscriberPageResponse,
+  get2 as getPlaceReminderEndpoint,
   issue as issueShareLinkEndpoint,
   listPlaces as listArchivePlacesEndpoint,
   listPosts as listArchivePostsEndpoint,
   // 생성기가 `/groups` 의 `list` 와 이름이 겹쳐 붙인 `1` 접미사다 — 여기서만 풀어준다.
   list2 as listArchiveSubscribersEndpoint,
   list as listArchivesEndpoint,
+  list1 as listUnlinkedPostsEndpoint,
+  type PlaceReminderResponse,
   unsubscribe as unsubscribeEndpoint,
   unwrapApiResponse,
   // 생성기가 `/me/push-preferences` 의 `update` 와 이름이 겹쳐 붙인 `1` 접미사다 — 여기서만 풀어준다.
   update2 as updateArchiveEndpoint,
+  update1 as updatePlaceReminderEndpoint,
 } from '@/shared/api';
 import type { ArchiveColor } from '@/shared/ui';
 import type { Archive, ArchivePost, ArchiveSubscriberPage } from '../types';
@@ -262,5 +266,38 @@ export async function fetchArchivePlaces(archiveId: number, page = 0): Promise<A
     places: (response?.items ?? []).map(toArchivePlace),
     nextPage: response?.hasNext ? page + 1 : undefined,
     totalElements: response?.totalElements ?? 0,
+  };
+}
+
+/**
+ * 장소 연결 리마인드(NOOK-419) — 설정(`enabled`, 계정 기준)과 배너 대상 수를 함께 준다.
+ * `showBanner` 는 서버 판단(설정 ON + 대상 1개 이상)이고, X 의 24시간 숨김은 기기 기준이라
+ * 화면이 따로 합친다(`lib/reminderDismissal`).
+ */
+export async function fetchPlaceReminder(): Promise<PlaceReminderResponse> {
+  // 응답이 비면 서버 기본값(설정 ON)에 대상 없음으로 본다 — 배너가 뜨지 않는 쪽.
+  return (
+    unwrapApiResponse(await getPlaceReminderEndpoint({ auth: 'required' })) ?? {
+      enabled: true,
+      showBanner: false,
+      unlinkedPostCount: 0,
+    }
+  );
+}
+
+export async function updatePlaceReminder(enabled: boolean): Promise<PlaceReminderResponse | null> {
+  return unwrapApiResponse(await updatePlaceReminderEndpoint({ enabled }, { auth: 'required' }));
+}
+
+/** 장소 미연결 게시물 페이지. 서버가 처리 완료·장소 0개·내 게시물·중복 1건 기준으로 걸러 준다. */
+export async function fetchUnlinkedPosts(
+  page = 0,
+): Promise<{ posts: ArchivePost[]; nextPage?: number }> {
+  const response = unwrapApiResponse(
+    await listUnlinkedPostsEndpoint({ page, size: POSTS_PAGE_SIZE }, { auth: 'required' }),
+  );
+  return {
+    posts: (response?.items ?? []).map((item) => toArchivePost({ ...item, placeCount: 0 })),
+    nextPage: response?.hasNext ? page + 1 : undefined,
   };
 }

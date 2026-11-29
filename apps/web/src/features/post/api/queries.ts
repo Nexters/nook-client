@@ -331,6 +331,8 @@ export function useConnectPlace(postId: number | undefined) {
       }
       queryClient.invalidateQueries({ queryKey: mapQueryKeys.pinsAll });
       queryClient.invalidateQueries({ queryKey: mapQueryKeys.detail(placeId) });
+      // ['archives'] 프리픽스 — 아카이브 장소 수와 장소 미연결 배너 개수(NOOK-419)가 함께 갱신된다.
+      queryClient.invalidateQueries({ queryKey: archiveQueryKeys.list });
     },
   });
 }
