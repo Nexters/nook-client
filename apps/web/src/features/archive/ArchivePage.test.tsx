@@ -63,6 +63,9 @@ const mocks = vi.hoisted(() => ({
   deleteArchivePosts: vi.fn(),
   issueShareLink: vi.fn(),
   removeSharedArchive: vi.fn(),
+  fetchPlaceReminder: vi.fn(),
+  updatePlaceReminder: vi.fn(),
+  fetchUnlinkedPosts: vi.fn(),
 }));
 
 vi.mock('@/features/archive/api', () => mocks);
@@ -110,6 +113,11 @@ describe('아카이브 화면', () => {
     mocks.fetchArchivePlaces
       .mockReset()
       .mockResolvedValue({ places: [], nextPage: undefined, totalElements: 0 });
+    mocks.fetchPlaceReminder
+      .mockReset()
+      .mockResolvedValue({ enabled: true, showBanner: false, unlinkedPostCount: 0 });
+    mocks.updatePlaceReminder.mockReset().mockResolvedValue(null);
+    mocks.fetchUnlinkedPosts.mockReset().mockResolvedValue({ posts: [], nextPage: undefined });
     mocks.createArchive.mockReset().mockResolvedValue(undefined);
     mocks.updateArchive.mockReset().mockResolvedValue(undefined);
     mocks.deleteArchive.mockReset().mockResolvedValue(undefined);
@@ -748,6 +756,75 @@ describe('아카이브 화면', () => {
       expect(await screen.findByDisplayValue('카페')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '뒤로 가기' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '닫기' })).not.toBeInTheDocument();
+    });
+  });
+  describe('장소 미연결 배너(NOOK-419)', () => {
+    const banner = () => screen.queryByRole('region', { name: '장소 미연결 게시물 안내' });
+
+    beforeEach(() => {
+      mocks.fetchPlaceReminder.mockResolvedValue({
+        enabled: true,
+        showBanner: true,
+        unlinkedPostCount: 5,
+      });
+    });
+
+    it('대상이 있으면 개수와 함께 보인다', async () => {
+      renderArchiveRoutes('/archive');
+      expect(await screen.findByText('5개')).toBeInTheDocument();
+      expect(banner()).toBeInTheDocument();
+    });
+
+    it('설정이 꺼져 있으면(showBanner false) 보이지 않는다', async () => {
+      mocks.fetchPlaceReminder.mockResolvedValue({
+        enabled: false,
+        showBanner: false,
+        unlinkedPostCount: 5,
+      });
+      renderArchiveRoutes('/archive');
+      await screen.findByRole('button', { name: /카페/ });
+      expect(banner()).toBeNull();
+    });
+
+    it('X 는 토스트 없이 닫고, 24시간 동안은 다시 들어와도 숨긴다', async () => {
+      const first = renderArchiveRoutes('/archive');
+      await screen.findByText('5개');
+      fireEvent.click(screen.getByRole('button', { name: '미연결 게시물 안내 닫기' }));
+
+      expect(banner()).toBeNull();
+      expect(screen.queryByText(/설정에서/)).toBeNull();
+      expect(mocks.updatePlaceReminder).not.toHaveBeenCalled();
+
+      first.unmount();
+      renderArchiveRoutes('/archive');
+      await screen.findByRole('button', { name: /카페/ });
+      await vi.waitFor(() => expect(mocks.fetchPlaceReminder).toHaveBeenCalledTimes(2));
+      expect(banner()).toBeNull();
+    });
+
+    it('24시간이 지나면 다음 진입에 다시 보인다', async () => {
+      localStorage.setItem('nook.placeReminder.hiddenUntil', String(Date.now() - 1));
+      renderArchiveRoutes('/archive');
+      expect(await screen.findByText('5개')).toBeInTheDocument();
+      expect(banner()).toBeInTheDocument();
+    });
+
+    it('다시 보지 않음은 설정을 끄고 안내 토스트를 띄우며, 취소하면 다시 켠다', async () => {
+      renderArchiveRoutes('/archive');
+      await screen.findByText('5개');
+      fireEvent.click(screen.getByRole('button', { name: '다시 보지 않음' }));
+
+      await vi.waitFor(() => expect(mocks.updatePlaceReminder.mock.calls[0]?.[0]).toBe(false));
+      expect(
+        await screen.findByText('마이페이지> 설정에서 다시 킬 수 있어요.'),
+      ).toBeInTheDocument();
+      expect(banner()).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: '취소' }));
+      await vi.waitFor(() => expect(mocks.updatePlaceReminder.mock.calls[1]?.[0]).toBe(true));
+      expect(
+        await screen.findByRole('region', { name: '장소 미연결 게시물 안내' }),
+      ).toBeInTheDocument();
     });
   });
 });

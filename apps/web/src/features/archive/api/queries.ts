@@ -10,9 +10,12 @@ import {
   fetchArchivePosts,
   fetchArchiveSubscribers,
   fetchArchives,
+  fetchPlaceReminder,
+  fetchUnlinkedPosts,
   issueShareLink,
   removeSharedArchive,
   updateArchive,
+  updatePlaceReminder,
 } from '.';
 
 export const archiveQueryKeys = {
@@ -20,6 +23,10 @@ export const archiveQueryKeys = {
   posts: (archiveId: number) => ['archives', archiveId, 'posts'] as const,
   places: (archiveId: number) => ['archives', archiveId, 'places'] as const,
   subscribers: (archiveId: number) => ['archives', archiveId, 'subscribers'] as const,
+  // `['archives']` 아래에 둬서 게시물 삭제·장소 연결/해제가 이미 하는 목록 무효화에 같이
+  // 걸린다 — 미연결 게시물 수가 바뀌는 길이 모두 그쪽을 지난다(NOOK-419).
+  placeReminder: ['archives', 'place-reminder'] as const,
+  unlinkedPosts: ['archives', 'unlinked-posts'] as const,
 };
 
 /** 처리 중(본문 크롤링·장소 파싱)인 게시물이 있는 동안의 재조회 간격 — post 쪽 폴링과 같은 값. */
@@ -216,5 +223,64 @@ export function useDeleteArchivePosts() {
       // 게시물이 지워지면 딸린 장소 핀도 사라진다 — 북마크 토글과 같은 정책.
       queryClient.invalidateQueries({ queryKey: mapQueryKeys.pinsAll });
     },
+  });
+}
+
+/** 장소 연결 리마인드 설정·배너 대상 수. 아카이브 진입마다 다시 읽는다(대상 수가 수시로 바뀐다). */
+export function usePlaceReminder() {
+  const isAuthenticated = useIsAuthenticated();
+
+  return useQuery({
+    queryKey: archiveQueryKeys.placeReminder,
+    queryFn: fetchPlaceReminder,
+    enabled: isAuthenticated,
+    refetchOnMount: 'always',
+  });
+}
+
+/**
+ * 리마인드 설정 변경. 토글이 바로 반응하게 낙관적으로 바꾸고, 실패하면 원래 값으로 되돌린다
+ * (실패 안내는 호출부 — 화면마다 문구가 다르다).
+ */
+export function useUpdatePlaceReminder() {
+  const queryClient = useQueryClient();
+  const key = archiveQueryKeys.placeReminder;
+  type Reminder = Awaited<ReturnType<typeof fetchPlaceReminder>>;
+
+  return useMutation({
+    mutationFn: updatePlaceReminder,
+    onMutate: async (enabled) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<Reminder>(key);
+      if (previous) {
+        queryClient.setQueryData<Reminder>(key, {
+          ...previous,
+          enabled,
+          showBanner: enabled && previous.unlinkedPostCount > 0,
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _enabled, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSuccess: (data) => {
+      if (data) queryClient.setQueryData(key, data);
+    },
+  });
+}
+
+/** 장소 미연결 게시물 목록(배너 썸네일·"게시물 보기" 화면). */
+export function useUnlinkedPosts(enabled: boolean) {
+  const isAuthenticated = useIsAuthenticated();
+
+  return useInfiniteQuery({
+    queryKey: archiveQueryKeys.unlinkedPosts,
+    queryFn: ({ pageParam }) => fetchUnlinkedPosts(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    select: (data) => data.pages.flatMap((page) => page.posts),
+    enabled: isAuthenticated && enabled,
+    refetchOnMount: 'always',
   });
 }
