@@ -74,6 +74,7 @@ enum class NookIconName {
     Icon24More,
     Icon24Pause,
     Icon24Play,
+    Icon24Setting,
     Icon24Share,
     Icon32ArchiveSelected,
     Icon32ArchiveUnselected,
@@ -160,6 +161,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24More -> 24f to 24f
             NookIconName.Icon24Pause -> 24f to 24f
             NookIconName.Icon24Play -> 24f to 24f
+            NookIconName.Icon24Setting -> 24f to 24f
             NookIconName.Icon24Share -> 24f to 24f
             NookIconName.Icon32ArchiveSelected -> 32f to 32f
             NookIconName.Icon32ArchiveUnselected -> 32f to 32f
@@ -244,6 +246,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24More -> drawIcon24More()
             NookIconName.Icon24Pause -> drawIcon24Pause()
             NookIconName.Icon24Play -> drawIcon24Play()
+            NookIconName.Icon24Setting -> drawIcon24Setting()
             NookIconName.Icon24Share -> drawIcon24Share()
             NookIconName.Icon32ArchiveSelected -> drawIcon32ArchiveSelected()
             NookIconName.Icon32ArchiveUnselected -> drawIcon32ArchiveUnselected()
@@ -3300,6 +3303,79 @@ private fun DrawScope.drawIcon24Play() {
         close()
     }
     drawPath(path = path0, color = Color(0xFFFFFFFF))
+}
+
+private fun DrawScope.drawIcon24Setting() {
+    val path0 = Path().apply {
+
+        moveTo(12.474f, 8.03f)
+        cubicTo(13.2142f, 8.11299f, 13.9152f, 8.40622f, 14.494f, 8.875f)
+        cubicTo(17.614f, 11.415f, 15.523f, 16.397f, 11.526f, 15.971f)
+        cubicTo(10.7858f, 15.888f, 10.0848f, 15.5948f, 9.506f, 15.126f)
+        cubicTo(6.386f, 12.586f, 8.477f, 7.604f, 12.474f, 8.03f)
+        close()
+        moveTo(11.727f, 10.021f)
+        cubicTo(11.297f, 10.079f, 10.894f, 10.281f, 10.587f, 10.588f)
+        cubicTo(9.242f, 11.933f, 10.392f, 14.234f, 12.273f, 13.98f)
+        cubicTo(12.703f, 13.922f, 13.106f, 13.72f, 13.413f, 13.413f)
+        cubicTo(14.758f, 12.068f, 13.608f, 9.767f, 11.727f, 10.021f)
+        close()
+        moveTo(15.102f, 2.533f)
+        cubicTo(15.516f, 2.587f, 15.911f, 2.784f, 16.28f, 2.962f)
+        cubicTo(16.806f, 3.216f, 17.218f, 3.455f, 17.7f, 3.785f)
+        cubicTo(18.06f, 4.031f, 18.513f, 4.323f, 18.746f, 4.722f)
+        cubicTo(18.991f, 5.143f, 18.926f, 5.555f, 18.923f, 6.018f)
+        cubicTo(18.9126f, 6.62424f, 19.0645f, 7.22223f, 19.363f, 7.75f)
+        cubicTo(19.604f, 8.168f, 19.939f, 8.523f, 20.333f, 8.801f)
+        cubicTo(20.938f, 9.228f, 21.567f, 9.32f, 21.807f, 10.11f)
+        cubicTo(22.065f, 10.961f, 22.088f, 13.23f, 21.75f, 14.048f)
+        cubicTo(21.667f, 14.248f, 21.533f, 14.435f, 21.371f, 14.58f)
+        cubicTo(21.158f, 14.769f, 20.887f, 14.866f, 20.643f, 15.005f)
+        cubicTo(20.1128f, 15.2991f, 19.6708f, 15.7296f, 19.363f, 16.252f)
+        cubicTo(19.0645f, 16.7798f, 18.9126f, 17.3778f, 18.923f, 17.984f)
+        cubicTo(18.925f, 18.264f, 18.976f, 18.547f, 18.918f, 18.826f)
+        cubicTo(18.8727f, 19.0406f, 18.7809f, 19.2427f, 18.649f, 19.418f)
+        cubicTo(18.107f, 20.125f, 16.134f, 21.239f, 15.265f, 21.441f)
+        cubicTo(14.462f, 21.628f, 14.067f, 21.128f, 13.395f, 20.818f)
+        cubicTo(12.9586f, 20.6123f, 12.4824f, 20.5048f, 12f, 20.503f)
+        cubicTo(11.518f, 20.503f, 11.042f, 20.616f, 10.605f, 20.818f)
+        cubicTo(9.813f, 21.184f, 9.471f, 21.713f, 8.523f, 21.379f)
+        cubicTo(7.734f, 21.1f, 6.988f, 20.689f, 6.3f, 20.218f)
+        cubicTo(5.816f, 19.887f, 5.313f, 19.55f, 5.124f, 18.974f)
+        cubicTo(5.016f, 18.643f, 5.075f, 18.326f, 5.077f, 17.984f)
+        cubicTo(5.08739f, 17.3778f, 4.93548f, 16.7798f, 4.637f, 16.252f)
+        cubicTo(4.39427f, 15.8353f, 4.06317f, 15.4769f, 3.667f, 15.202f)
+        cubicTo(3.062f, 14.775f, 2.433f, 14.682f, 2.193f, 13.893f)
+        cubicTo(1.93f, 13.025f, 1.93f, 10.977f, 2.193f, 10.109f)
+        cubicTo(2.26f, 9.89f, 2.369f, 9.705f, 2.522f, 9.535f)
+        cubicTo(2.754f, 9.274f, 3.059f, 9.167f, 3.356f, 8.998f)
+        cubicTo(3.776f, 8.759f, 4.151f, 8.442f, 4.439f, 8.053f)
+        cubicTo(4.7954f, 7.56487f, 5.01091f, 6.98823f, 5.062f, 6.386f)
+        cubicTo(5.12f, 5.749f, 4.93f, 5.134f, 5.351f, 4.584f)
+        cubicTo(5.603f, 4.256f, 5.965f, 4.014f, 6.3f, 3.785f)
+        cubicTo(6.782f, 3.455f, 7.194f, 3.216f, 7.72f, 2.962f)
+        cubicTo(8.116f, 2.771f, 8.6f, 2.52f, 9.067f, 2.518f)
+        cubicTo(9.554f, 2.516f, 9.879f, 2.779f, 10.279f, 3.013f)
+        cubicTo(10.7989f, 3.32602f, 11.3932f, 3.49417f, 12f, 3.5f)
+        cubicTo(12.482f, 3.5f, 12.958f, 3.386f, 13.395f, 3.184f)
+        cubicTo(13.976f, 2.916f, 14.414f, 2.443f, 15.102f, 2.533f)
+        close()
+        moveTo(7.064f, 5.715f)
+        cubicTo(7.183f, 7.93f, 6.066f, 9.866f, 4.087f, 10.87f)
+        cubicTo(3.98847f, 11.6211f, 3.98847f, 12.3819f, 4.087f, 13.133f)
+        cubicTo(6.066f, 14.136f, 7.183f, 16.072f, 7.064f, 18.287f)
+        cubicTo(7.674f, 18.755f, 8.312f, 19.125f, 9.022f, 19.42f)
+        cubicTo(10.882f, 18.208f, 13.118f, 18.208f, 14.978f, 19.42f)
+        cubicTo(15.6777f, 19.1302f, 16.3361f, 18.7492f, 16.936f, 18.287f)
+        cubicTo(16.817f, 16.072f, 17.934f, 14.137f, 19.913f, 13.133f)
+        cubicTo(20.0115f, 12.3819f, 20.0115f, 11.6211f, 19.913f, 10.87f)
+        cubicTo(17.934f, 9.866f, 16.817f, 7.93f, 16.936f, 5.715f)
+        cubicTo(16.3358f, 5.25269f, 15.6771f, 4.87173f, 14.977f, 4.582f)
+        cubicTo(13.118f, 5.794f, 10.882f, 5.794f, 9.023f, 4.582f)
+        cubicTo(8.32294f, 4.87173f, 7.66424f, 5.25269f, 7.064f, 5.715f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF67707D))
 }
 
 private fun DrawScope.drawIcon24Share() {

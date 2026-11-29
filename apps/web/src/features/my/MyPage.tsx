@@ -22,6 +22,7 @@ import {
   Icon16Paper,
   Icon16User,
   Icon24Back,
+  Icon24Setting,
 } from '@/shared/icons/NookIcons';
 import { AllowBackGesture } from '@/shared/lib/backGesture';
 import { useHistoryBackedFlag } from '@/shared/lib/useHistoryBackedFlag';
@@ -216,7 +217,21 @@ export function MyPage() {
     <>
       {/* 회원 정보가 덮고 있는 동안 뒤 목록으로 포커스가 들어가거나 낭독되지 않게 막는다. */}
       <div inert={editingProfile}>
-        <MainTabPageLayout>
+        <MainTabPageLayout
+          headerRight={
+            // 설정(푸시 알림·게시물 리마인드)은 계정 설정이라 로그인했을 때만 연다.
+            isAuthenticated ? (
+              <button
+                type="button"
+                aria-label="설정"
+                onClick={() => navigate('/my/settings')}
+                className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
+              >
+                <Icon24Setting />
+              </button>
+            ) : undefined
+          }
+        >
           {/* 콘텐츠는 문서 흐름 그대로 #root 스크롤에 맡긴다(러버밴드). 하단 여백은
               fixed 탭바(60px)가 마지막 행을 가리지 않게 하는 것. */}
           <main
