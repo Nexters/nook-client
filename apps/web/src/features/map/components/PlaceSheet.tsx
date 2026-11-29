@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBottomMenuVisibility } from '@/app/bottom-menu-visibility';
 import { useAppOverlayContainer } from '@/app/providers';
 import { EmptySavedPlaces } from '@/features/map/components/EmptySavedPlaces';
@@ -7,14 +7,17 @@ import { PlaceDetail } from '@/features/map/components/PlaceDetail';
 import { PlaceSearchPanel } from '@/features/map/components/PlaceSearchPanel';
 import { PLACE_SORT_LABEL } from '@/features/map/components/PlaceSortSheet';
 import {
+  getDetailPageSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
+  readSafeAreaBottomPx,
   SNAP_DURATION_VAR,
 } from '@/features/map/components/place-sheet-layout';
 import {
   BROWSE_SNAP_POINTS,
   BROWSE_SNAP_POINTS_WITH_KEYBOARD,
   DETAIL_COMPACT_SNAP_POINT,
+  DETAIL_PAGE_SNAP_POINT,
   DETAIL_SNAP_POINTS,
   DETAIL_SNAP_POINTS_WITHOUT_PHOTOS,
   FULL_SNAP_POINT,
@@ -178,7 +181,37 @@ export function PlaceSheet({
   // "위로가기"는 목록 맨 아래에 닿았을 때만 뜬다(QA) — 스크롤을 내리는 내내 떠 있으면
   // 콘텐츠를 가린다. isScrolled 를 함께 보므로 스크롤이 없는 짧은 상세에서는 뜨지 않는다.
   const showScrollToTop = showStickyHeader && isAtBottom;
-  const layoutClassNames = getPlaceSheetLayoutClassNames(bottomMenuHidden, snap, showStickyHeader);
+
+  // detailPage 는 화면 절반이 아니라 시안 콘텐츠 고정 높이로 연다(NOOK-453). 앱 상태·URL 은
+  // 계속 DETAIL_PAGE_SNAP_POINT 를 "detailPage" 표식으로 쓰고, vaul 에 넘길 때만 비율로 바꾼다 —
+  // 표식으로 비교하는 곳(MapPage 등)을 건드리지 않기 위해서다. 렌더 중에 동기로 계산해서
+  // 열린 뒤 높이가 바뀌지 않는다.
+  const detailPageRatio = useMemo(
+    () =>
+      getDetailPageSnapRatio(
+        // vaul 이 비율 스냅을 곱하는 기준과 같게.
+        overlayContainer ? overlayContainer.getBoundingClientRect().height : window.innerHeight,
+        readSafeAreaBottomPx(),
+      ),
+    [overlayContainer],
+  );
+  const toSheetSnap = (value: number | string | null) =>
+    value === DETAIL_PAGE_SNAP_POINT ? detailPageRatio : value;
+  const fromSheetSnap = (value: number | string | null) =>
+    hasSelection && value === detailPageRatio ? DETAIL_PAGE_SNAP_POINT : value;
+  const sheetSnap = toSheetSnap(snap);
+  const detailSnapPoints = useMemo(
+    () =>
+      DETAIL_SNAP_POINTS.map((point) =>
+        point === DETAIL_PAGE_SNAP_POINT ? detailPageRatio : point,
+      ),
+    [detailPageRatio],
+  );
+  const layoutClassNames = getPlaceSheetLayoutClassNames(
+    bottomMenuHidden,
+    sheetSnap,
+    showStickyHeader,
+  );
   // 검색은 같은 시트 안에서 제자리에 바로 뜨고 입력에 포커스한다 — 옆에서 밀려 들어오지 않는다.
   // Android 하드웨어 백은 검색 닫기로 수렴한다.
   // 검색 패널은 상세가 열려 있는 동안 마운트된 채로 가려만 둔다 — 검색 결과에서 연 상세를
@@ -222,7 +255,7 @@ export function PlaceSheet({
   };
   useLayoutEffect(() => {
     if (prevSnapRef.current === snap) return;
-    applySnapDuration(prevSnapRef.current, snap);
+    applySnapDuration(toSheetSnap(prevSnapRef.current), sheetSnap);
     prevSnapRef.current = snap;
   });
 
@@ -303,16 +336,16 @@ export function PlaceSheet({
       snapPoints={
         hasSelection
           ? hasPhotos
-            ? DETAIL_SNAP_POINTS
+            ? detailSnapPoints
             : DETAIL_SNAP_POINTS_WITHOUT_PHOTOS
           : searchInputFocused
             ? BROWSE_SNAP_POINTS_WITH_KEYBOARD
             : BROWSE_SNAP_POINTS
       }
-      activeSnapPoint={snap}
+      activeSnapPoint={sheetSnap}
       setActiveSnapPoint={(next) => {
-        applySnapDuration(prevSnapRef.current, next);
-        onSnapChange(next);
+        applySnapDuration(toSheetSnap(prevSnapRef.current), next);
+        onSnapChange(fromSheetSnap(next));
       }}
       container={overlayContainer}
     >

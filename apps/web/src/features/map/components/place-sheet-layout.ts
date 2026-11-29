@@ -1,5 +1,10 @@
 import type * as React from 'react';
-import { FULL_SNAP_POINT, MID_SNAP_POINT } from '@/features/map/constants';
+import {
+  DETAIL_COMPACT_SNAP_POINT,
+  DETAIL_PAGE_SNAP_POINT,
+  FULL_SNAP_POINT,
+  MID_SNAP_POINT,
+} from '@/features/map/constants';
 import { BOTTOM_MENU_HEIGHT } from '@/shared/ui/bottom-menu';
 
 /**
@@ -122,4 +127,44 @@ export function getSnapTransitionDurationSeconds(
     SNAP_DURATION_MAX_S,
     Math.max(SNAP_DURATION_MIN_S, distance * SNAP_SECONDS_PER_VIEWPORT),
   );
+}
+
+/**
+ * 시안 detailPage 시트의 콘텐츠 높이(Figma 427:21092) — 핸들 40 + 장소 정보(태그 한 줄) 116 +
+ * 사진 212 + 페이지 점 28. 태그가 없거나 두 줄인 장소도 이 높이로 연다(NOOK-453, PM 결정:
+ * 열린 뒤 높이가 바뀌지 않게 고정).
+ */
+export const DETAIL_PAGE_CONTENT_PX = 404;
+/** 시안 콘텐츠 아래 홈 인디케이터 자리. 기기 안전 영역이 더 크면 그 값을 쓴다. */
+const DETAIL_PAGE_BOTTOM_GAP_PX = 20;
+
+/**
+ * detailPage 스냅을 화면 비율(절반)이 아니라 "시안 콘텐츠 + 하단 안전 영역" 고정 높이로 잡는다
+ * (NOOK-453). 콘텐츠는 기기와 무관하게 같은 px 인데 비율로 잡으면 긴 화면(앱 WebView 는 상태바·
+ * 홈 인디케이터까지 꽉 채운다)일수록 바닥이 빈다.
+ *
+ * 안전 영역은 여기서 한 번만 더한다 — 앱은 WebView 를 화면 끝까지 펴고 여백을 웹 CSS 에 맡긴다
+ * (apps/mobile/App.tsx). vaul 은 비율 스냅을 컨테이너 높이에 곱하므로 같은 기준으로 나눠 돌려준다.
+ * 작은 화면에선 mid 를 넘지 않게 묶는다 — 넘친 콘텐츠는 스크롤 영역이 이미 받아준다.
+ */
+export function getDetailPageSnapRatio(
+  containerHeightPx: number,
+  safeAreaBottomPx: number,
+): number {
+  // 아직 배치 전(jsdom 포함)이면 잴 수 없다 — 표식 값 그대로 연다.
+  if (containerHeightPx <= 0) return DETAIL_PAGE_SNAP_POINT;
+  const visible = DETAIL_PAGE_CONTENT_PX + Math.max(DETAIL_PAGE_BOTTOM_GAP_PX, safeAreaBottomPx);
+  const ratio = Math.round((visible / containerHeightPx) * 1000) / 1000;
+  return Math.min(MID_SNAP_POINT, Math.max(DETAIL_COMPACT_SNAP_POINT + 0.05, ratio));
+}
+
+/** `env(safe-area-inset-bottom)` 의 실제 px. JS 에서 env() 를 직접 못 읽어 프로브로 잰다. */
+export function readSafeAreaBottomPx(): number {
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)';
+  document.body.appendChild(probe);
+  const value = Number.parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+  probe.remove();
+  return value;
 }

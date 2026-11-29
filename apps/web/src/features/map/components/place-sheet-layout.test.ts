@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FULL_SNAP_POINT, MID_SNAP_POINT, PEEK_SNAP_POINT } from '@/features/map/constants';
+import {
+  DETAIL_PAGE_SNAP_POINT,
+  FULL_SNAP_POINT,
+  MID_SNAP_POINT,
+  PEEK_SNAP_POINT,
+} from '@/features/map/constants';
 import { BOTTOM_MENU_HEIGHT } from '@/shared/ui/bottom-menu';
 import {
+  getDetailPageSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
   PLACE_SHEET_HEADER_HEIGHT,
@@ -112,5 +118,24 @@ describe('getSnapTransitionDurationSeconds', () => {
   it('비율이 아닌 스냅(px 문자열·null)은 계산하지 않고 null 을 준다 — 호출부가 기본값으로 돌아간다', () => {
     expect(getSnapTransitionDurationSeconds('320px', FULL_SNAP_POINT)).toBeNull();
     expect(getSnapTransitionDurationSeconds(null, FULL_SNAP_POINT)).toBeNull();
+  });
+});
+
+describe('getDetailPageSnapRatio', () => {
+  it('시안 콘텐츠 404px + 하단 안전 영역을 고정 높이로 잡는다 — 화면이 길수록 비율이 작아진다', () => {
+    expect(getDetailPageSnapRatio(852, 34) * 852).toBeCloseTo(438, 0);
+    expect(getDetailPageSnapRatio(956, 34) * 956).toBeCloseTo(438, 0);
+  });
+
+  it('홈바가 없는 기기·웹은 시안의 20px 만 남긴다', () => {
+    expect(getDetailPageSnapRatio(667, 0) * 667).toBeCloseTo(424, 0);
+  });
+
+  it('작은 화면에선 mid 를 넘지 않는다', () => {
+    expect(getDetailPageSnapRatio(500, 0)).toBe(MID_SNAP_POINT);
+  });
+
+  it('배치 전(높이 0)이면 표식 값으로 연다', () => {
+    expect(getDetailPageSnapRatio(0, 0)).toBe(DETAIL_PAGE_SNAP_POINT);
   });
 });
