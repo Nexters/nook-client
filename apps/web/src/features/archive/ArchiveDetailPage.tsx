@@ -197,8 +197,9 @@ export function ArchiveDetailPage() {
 
   // 기본형만 2열, 피드형·리스트형은 1열. 카드 간격은 보기 형식과 무관하게 8px(시안).
   const listGridClass = cn(
-    'grid gap-2 px-4 pt-4',
-    viewPreferences.view === 'grid' ? 'grid-cols-2' : 'grid-cols-1',
+    'grid px-4 pt-4',
+    // 기본형 2열은 시안(453:22867)대로 세로 20 · 가로 8 — 공유 아카이브·뼈대 그리드와 같다.
+    viewPreferences.view === 'grid' ? 'grid-cols-2 gap-x-2 gap-y-5' : 'grid-cols-1 gap-2',
   );
 
   const shareArchive = () =>
