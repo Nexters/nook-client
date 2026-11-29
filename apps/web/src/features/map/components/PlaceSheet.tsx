@@ -7,7 +7,9 @@ import { PlaceDetail } from '@/features/map/components/PlaceDetail';
 import { PlaceSearchPanel } from '@/features/map/components/PlaceSearchPanel';
 import { PLACE_SORT_LABEL } from '@/features/map/components/PlaceSortSheet';
 import {
-  getDetailPageSnapRatio,
+  DETAIL_COMPACT_CONTENT_PX,
+  DETAIL_PAGE_CONTENT_PX,
+  getFixedSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
   readSafeAreaBottomPx,
@@ -182,30 +184,46 @@ export function PlaceSheet({
   // 콘텐츠를 가린다. isScrolled 를 함께 보므로 스크롤이 없는 짧은 상세에서는 뜨지 않는다.
   const showScrollToTop = showStickyHeader && isAtBottom;
 
-  // detailPage 는 화면 절반이 아니라 시안 콘텐츠 고정 높이로 연다(NOOK-453). 앱 상태·URL 은
-  // 계속 DETAIL_PAGE_SNAP_POINT 를 "detailPage" 표식으로 쓰고, vaul 에 넘길 때만 비율로 바꾼다 —
-  // 표식으로 비교하는 곳(MapPage 등)을 건드리지 않기 위해서다. 렌더 중에 동기로 계산해서
-  // 열린 뒤 높이가 바뀌지 않는다.
-  const detailPageRatio = useMemo(
-    () =>
-      getDetailPageSnapRatio(
-        // vaul 이 비율 스냅을 곱하는 기준과 같게.
-        overlayContainer ? overlayContainer.getBoundingClientRect().height : window.innerHeight,
-        readSafeAreaBottomPx(),
-      ),
-    [overlayContainer],
-  );
-  const toSheetSnap = (value: number | string | null) =>
-    value === DETAIL_PAGE_SNAP_POINT ? detailPageRatio : value;
-  const fromSheetSnap = (value: number | string | null) =>
-    hasSelection && value === detailPageRatio ? DETAIL_PAGE_SNAP_POINT : value;
+  // 장소 상세의 두 스냅(detailPage·detailCompact)은 화면 비율이 아니라 시안 콘텐츠 고정 높이로
+  // 연다(NOOK-453). 앱 상태·URL 은 계속 상수 스냅 값을 표식으로 쓰고, vaul 에 넘길 때만 비율로
+  // 바꾼다 — 표식으로 비교하는 곳(MapPage 등)을 건드리지 않기 위해서다. 렌더 중에 동기로
+  // 계산해서 열린 뒤 높이가 바뀌지 않는다.
+  const fixedSnaps = useMemo(() => {
+    // vaul 이 비율 스냅을 곱하는 기준과 같게.
+    const container = overlayContainer
+      ? overlayContainer.getBoundingClientRect().height
+      : window.innerHeight;
+    const safeArea = readSafeAreaBottomPx();
+    return new Map<number | string | null, number>([
+      [
+        DETAIL_PAGE_SNAP_POINT,
+        getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, container, safeArea),
+      ],
+      [
+        DETAIL_COMPACT_SNAP_POINT,
+        getFixedSnapRatio(
+          DETAIL_COMPACT_CONTENT_PX,
+          DETAIL_COMPACT_SNAP_POINT,
+          container,
+          safeArea,
+        ),
+      ],
+    ]);
+  }, [overlayContainer]);
+  const toSheetSnap = (value: number | string | null) => fixedSnaps.get(value) ?? value;
+  const fromSheetSnap = (value: number | string | null) => {
+    if (!hasSelection) return value;
+    for (const [marker, ratio] of fixedSnaps) if (ratio === value) return marker;
+    return value;
+  };
   const sheetSnap = toSheetSnap(snap);
   const detailSnapPoints = useMemo(
-    () =>
-      DETAIL_SNAP_POINTS.map((point) =>
-        point === DETAIL_PAGE_SNAP_POINT ? detailPageRatio : point,
-      ),
-    [detailPageRatio],
+    () => DETAIL_SNAP_POINTS.map((point) => fixedSnaps.get(point) ?? point),
+    [fixedSnaps],
+  );
+  const detailSnapPointsWithoutPhotos = useMemo(
+    () => DETAIL_SNAP_POINTS_WITHOUT_PHOTOS.map((point) => fixedSnaps.get(point) ?? point),
+    [fixedSnaps],
   );
   const layoutClassNames = getPlaceSheetLayoutClassNames(
     bottomMenuHidden,
@@ -337,7 +355,7 @@ export function PlaceSheet({
         hasSelection
           ? hasPhotos
             ? detailSnapPoints
-            : DETAIL_SNAP_POINTS_WITHOUT_PHOTOS
+            : detailSnapPointsWithoutPhotos
           : searchInputFocused
             ? BROWSE_SNAP_POINTS_WITH_KEYBOARD
             : BROWSE_SNAP_POINTS

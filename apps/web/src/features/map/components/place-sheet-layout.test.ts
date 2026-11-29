@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DETAIL_COMPACT_SNAP_POINT,
   DETAIL_PAGE_SNAP_POINT,
   FULL_SNAP_POINT,
   MID_SNAP_POINT,
@@ -7,7 +8,9 @@ import {
 } from '@/features/map/constants';
 import { BOTTOM_MENU_HEIGHT } from '@/shared/ui/bottom-menu';
 import {
-  getDetailPageSnapRatio,
+  DETAIL_COMPACT_CONTENT_PX,
+  DETAIL_PAGE_CONTENT_PX,
+  getFixedSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
   PLACE_SHEET_HEADER_HEIGHT,
@@ -121,21 +124,37 @@ describe('getSnapTransitionDurationSeconds', () => {
   });
 });
 
-describe('getDetailPageSnapRatio', () => {
-  it('시안 콘텐츠 404px + 하단 안전 영역을 고정 높이로 잡는다 — 화면이 길수록 비율이 작아진다', () => {
-    expect(getDetailPageSnapRatio(852, 34) * 852).toBeCloseTo(438, 0);
-    expect(getDetailPageSnapRatio(956, 34) * 956).toBeCloseTo(438, 0);
+describe('getFixedSnapRatio', () => {
+  it('시안 콘텐츠 + 하단 안전 영역을 고정 높이로 잡는다 — 화면이 길수록 비율이 작아진다', () => {
+    for (const height of [852, 956]) {
+      expect(
+        getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, height, 34) * height,
+      ).toBeCloseTo(438, 0);
+      expect(
+        getFixedSnapRatio(DETAIL_COMPACT_CONTENT_PX, DETAIL_COMPACT_SNAP_POINT, height, 34) *
+          height,
+      ).toBeCloseTo(186, 0);
+    }
   });
 
-  it('홈바가 없는 기기·웹은 시안의 20px 만 남긴다', () => {
-    expect(getDetailPageSnapRatio(667, 0) * 667).toBeCloseTo(424, 0);
+  it('홈바가 없는 기기·웹은 시안의 20px 만 남긴다 — compact 는 시안 172px', () => {
+    expect(
+      getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 667, 0) * 667,
+    ).toBeCloseTo(424, 0);
+    expect(
+      getFixedSnapRatio(DETAIL_COMPACT_CONTENT_PX, DETAIL_COMPACT_SNAP_POINT, 812, 0) * 812,
+    ).toBeCloseTo(172, 0);
   });
 
   it('작은 화면에선 mid 를 넘지 않는다', () => {
-    expect(getDetailPageSnapRatio(500, 0)).toBe(MID_SNAP_POINT);
+    expect(getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 500, 0)).toBe(
+      MID_SNAP_POINT,
+    );
   });
 
   it('배치 전(높이 0)이면 표식 값으로 연다', () => {
-    expect(getDetailPageSnapRatio(0, 0)).toBe(DETAIL_PAGE_SNAP_POINT);
+    expect(getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, 0, 0)).toBe(
+      DETAIL_PAGE_SNAP_POINT,
+    );
   });
 });
