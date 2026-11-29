@@ -83,11 +83,13 @@ function PlaceCard({
         : {})}
       className={cn(
         'flex w-full min-w-0 bg-gray-0 text-left',
+        // 아카이브 상세의 보기 형식(default·feed·list)은 게시물 카드(CollectionCard)와 같은
+        // 간격·글자 크기 — 게시물/장소 탭을 넘겨도 카드가 똑같아 보여야 한다(NOOK-435).
         variant === 'list'
           ? 'flex-row items-center gap-3'
-          : variant === 'map'
-            ? 'flex-col items-start gap-2'
-            : 'flex-col items-start gap-1 pb-2',
+          : variant === 'feed'
+            ? 'flex-col items-start gap-1 pb-2'
+            : 'flex-col items-start gap-2',
         onClick &&
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100 focus-visible:ring-offset-2',
         className,
@@ -108,39 +110,43 @@ function PlaceCard({
         ) : null}
       </div>
       <div
-        className={cn('flex w-full min-w-0 flex-col', variant === 'map' ? 'pb-1.5' : 'gap-0.5 p-1')}
+        className={cn(
+          'flex w-full min-w-0 flex-col',
+          variant === 'map' && 'pb-1.5',
+          variant === 'feed' && 'gap-0.5 p-1',
+        )}
       >
         {isProcessing ? (
           <div className="flex items-center gap-1">
             {/* 게시물 카드(CollectionCard)와 같다 — 처리 중 표시는 정지 아이콘이 아니라
                 실제로 도는 스피너여야 한다(QA). 아이콘이 회색 링 + 진한 호라 회전만 얹는다. */}
             <Icon14Processing className="shrink-0 animate-spin" />
-            <p className="truncate text-b2 font-semibold text-gray-60">장소 정보 불러오는 중...</p>
+            <p className="truncate text-b3 font-semibold text-gray-60">장소 정보 불러오는 중...</p>
           </div>
         ) : (
           <>
             <p
               className={cn(
-                'line-clamp-2 font-semibold text-gray-90',
-                variant === 'map' ? 'text-b3' : 'text-b2',
+                'text-b3 font-semibold text-gray-90',
+                variant === 'map' ? 'line-clamp-2' : 'truncate',
               )}
             >
               {place.name}
             </p>
-            {variant === 'map' ? (
-              // 시안은 글자 `·` 대신 2px 점 — 게시물 카드(CollectionCard) 메타 줄과 같은 모양.
-              <div className="flex min-w-0 items-center gap-1 text-b3 font-medium text-gray-60">
-                {place.region ? <span className="truncate">{place.region}</span> : null}
-                {place.region && place.category ? (
-                  <span className="size-0.5 shrink-0 rounded-full bg-gray-60" aria-hidden="true" />
-                ) : null}
-                {place.category ? <span className="truncate">{place.category}</span> : null}
-              </div>
-            ) : (
-              <p className="truncate text-b3 font-medium text-gray-60">
-                {[place.region, place.category].filter(Boolean).join(' · ')}
-              </p>
-            )}
+            {/* 시안은 글자 `·` 대신 2px 점 — 게시물 카드(CollectionCard) 메타 줄과 같은 모양.
+                아카이브 상세에선 줄 높이도 게시물 메타(text-e2, 1.4)에 맞춰 카드 높이를 같게 한다. */}
+            <div
+              className={cn(
+                'flex min-w-0 items-center gap-1 text-b3 font-medium text-gray-60',
+                variant !== 'map' && 'leading-[1.4]',
+              )}
+            >
+              {place.region ? <span className="truncate">{place.region}</span> : null}
+              {place.region && place.category ? (
+                <span className="size-0.5 shrink-0 rounded-full bg-gray-60" aria-hidden="true" />
+              ) : null}
+              {place.category ? <span className="truncate">{place.category}</span> : null}
+            </div>
           </>
         )}
       </div>
