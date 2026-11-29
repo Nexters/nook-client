@@ -98,3 +98,52 @@ export function formatBusinessHours(
   // allDay 가 아니면 close 가 있다.
   return `${formatTime(open.hour, open.minute)} - ${formatTime(close?.hour ?? 0, close?.minute ?? 0)}`;
 }
+
+/**
+ * `PlaceInfo` 영업 줄의 상태·시간 한 쌍(NOOK-394, 기획 프로토타입 `prototype/purr`).
+ *
+ * - 영업중: `영업중 · 17:00 - 22:00` — 지금 영업 중인 구간(`formatBusinessHours`).
+ * - 브레이크타임: 오늘 끝난 구간과 오늘 다시 열 구간이 둘 다 있을 때만 `브레이크타임 · 17:00 영업 재개`.
+ * - 그 밖에 닫혀 있으면(첫 영업 전·마감 후·휴무): `영업전 · 10:00 시작` — 다음 영업 시작 시간만,
+ *   '내일' 같은 날짜는 붙이지 않는다.
+ * - 정보가 없으면(openNow 없음) 상태를 만들어내지 않는다.
+ */
+export function formatBusinessInfo(
+  openingHours: PlaceOpeningHoursResponse | undefined,
+  openNow: boolean | undefined,
+  now: Date = new Date(),
+): { status?: string; hours?: string } {
+  if (openNow !== false) {
+    return { status: formatBusinessStatus(openNow), hours: formatBusinessHours(openingHours, now) };
+  }
+  if (!openingHours) return { status: '영업전' };
+
+  const nowMinute = getNowWeekMinute(openingHours.timeZone, now);
+  const today = Math.floor(nowMinute / DAY_MINUTES);
+  const todayPeriods = openingHours.periods.filter((period) => period.open.day === today);
+  const ended = todayPeriods.some(
+    ({ open, close }) =>
+      close && toWeekMinute(close) > toWeekMinute(open) && toWeekMinute(close) <= nowMinute,
+  );
+  const reopen = todayPeriods
+    .filter((period) => toWeekMinute(period.open) > nowMinute)
+    .sort((a, b) => toWeekMinute(a.open) - toWeekMinute(b.open))[0];
+  if (ended && reopen) {
+    return {
+      status: '브레이크타임',
+      hours: `${formatTime(reopen.open.hour, reopen.open.minute)} 영업 재개`,
+    };
+  }
+
+  // 한 주를 돌아 가장 가까운 다음 시작(지금 이전에 시작한 구간은 다음 주로 민다).
+  const next = openingHours.periods
+    .map(({ open }) => {
+      const start = toWeekMinute(open);
+      return { open, start: start <= nowMinute ? start + WEEK_MINUTES : start };
+    })
+    .sort((a, b) => a.start - b.start)[0];
+  return {
+    status: '영업전',
+    hours: next ? `${formatTime(next.open.hour, next.open.minute)} 시작` : undefined,
+  };
+}
