@@ -1,4 +1,5 @@
 import {
+  type InfiniteData,
   keepPreviousData,
   useMutation,
   useQueries,
@@ -247,6 +248,28 @@ export function useUpdatePostArchives(postId: number | undefined) {
   });
 }
 
+type CachedPostPages = InfiniteData<{ posts: { id: number }[]; totalElements?: number }>;
+
+/**
+ * 삭제가 확정된 게시물을 캐시된 게시물 목록(아카이브 상세·미연결 목록)에서 바로 뺀다 — 돌아간
+ * 목록이 재조회(약 1초)를 기다리지 않고 지운 카드 없이 보이게(QA). 재조회 결과가 오면 그걸로 덮인다.
+ */
+function removePostFromCachedLists(queryClient: ReturnType<typeof useQueryClient>, postId: number) {
+  queryClient.setQueriesData<CachedPostPages>({ queryKey: archiveQueryKeys.list }, (data) => {
+    if (!Array.isArray(data?.pages?.[0]?.posts)) return data;
+    if (!data.pages.some((page) => page.posts.some((post) => post.id === postId))) return data;
+    return {
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        posts: page.posts.filter((post) => post.id !== postId),
+        totalElements:
+          page.totalElements === undefined ? undefined : Math.max(0, page.totalElements - 1),
+      })),
+    };
+  });
+}
+
 /**
  * 게시물 삭제. 지운 게시물 자신의 상세 캐시는 건드리지 않는다 — 삭제 직후 화면을 떠나기 전까지
  * 그 상세를 구독하고 있어, 무효화하면 404 로 다시 불러와 에러 화면이 한 번 비친다.
@@ -257,6 +280,7 @@ export function useDeletePost(postId: number | undefined) {
   return useMutation({
     mutationFn: () => deletePost(postId as number),
     onSuccess: () => {
+      if (postId !== undefined) removePostFromCachedLists(queryClient, postId);
       void invalidatePostLists(queryClient);
     },
   });

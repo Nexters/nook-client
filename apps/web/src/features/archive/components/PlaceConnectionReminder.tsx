@@ -20,6 +20,8 @@ const PHOTO_BOX: Record<number, { width: number; height: number }> = {
   2: { width: 97.593, height: 118.005 },
   3: { width: 104.712, height: 123.436 },
 };
+/** 이번 앱 실행에서 이미 펼쳐 보였는지 — 다른 화면에 다녀와도 등장 애니메이션을 다시 돌리지 않는다. */
+let revealedThisSession = false;
 
 /**
  * 장소 미연결 게시물 배너 카드(NOOK-419). 등장·닫힘 인터랙션은 `global.css` 의 `.reminder-*`.
@@ -41,17 +43,22 @@ export function PlaceConnectionReminderCard({
   onDisable: () => void;
   onView: () => void;
 }) {
-  const [delayElapsed, setDelayElapsed] = useState(false);
+  const [instant, setInstant] = useState(() => revealedThisSession);
+  // 닫았다가 토스트 취소로 되살릴 때는 다시 펼쳐지는 모습을 보여준다.
+  if (instant && !visible) setInstant(false);
+  const [delayElapsed, setDelayElapsed] = useState(instant);
   const [readySources, setReadySources] = useState<ReadonlySet<string>>(() => new Set());
   const photos = thumbnails.slice(0, Math.min(count, 3));
-  const revealed = delayElapsed && photos.every((src) => readySources.has(src));
+  const revealed = instant || (delayElapsed && photos.every((src) => readySources.has(src)));
+  if (revealed) revealedThisSession = true;
   const markReady = (src: string) =>
     setReadySources((previous) => (previous.has(src) ? previous : new Set(previous).add(src)));
 
   useEffect(() => {
+    if (delayElapsed) return;
     const timer = window.setTimeout(() => setDelayElapsed(true), REVEAL_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [delayElapsed]);
 
   const angles = PHOTO_ANGLES[photos.length] ?? [];
   const box = PHOTO_BOX[photos.length];
@@ -60,6 +67,7 @@ export function PlaceConnectionReminderCard({
     <div
       className="reminder-reveal"
       data-revealed={revealed}
+      data-instant={instant}
       data-visible={visible}
       aria-hidden={!visible}
       inert={!visible}

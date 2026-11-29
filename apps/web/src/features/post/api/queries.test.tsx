@@ -7,11 +7,14 @@ import type { PlaceParsingResult, PostDetail } from '@/features/post/types';
 const mocks = vi.hoisted(() => ({
   fetchPostDetail: vi.fn(),
   fetchPlaceParsing: vi.fn(),
+  deletePost: vi.fn(),
 }));
 
 vi.mock('@/features/post/api', () => mocks);
 
-const { usePostDetail, useRelatedPlaces } = await import('@/features/post/api/queries');
+const { useDeletePost, usePostDetail, useRelatedPlaces } = await import(
+  '@/features/post/api/queries'
+);
 
 const DETAIL: PostDetail = {
   processingStatus: 'COMPLETED',
@@ -76,5 +79,24 @@ describe('상세 진입 시 재조회', () => {
 
     renderHook(() => useRelatedPlaces(1), { wrapper });
     await waitFor(() => expect(mocks.fetchPlaceParsing).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('게시물 삭제', () => {
+  it('삭제가 끝나면 재조회를 기다리지 않고 캐시된 아카이브 게시물 목록에서 바로 뺀다', async () => {
+    mocks.deletePost.mockResolvedValue(undefined);
+    const key = ['archives', 1, 'posts', 'LATEST'];
+    queryClient.setQueryData(key, {
+      pages: [{ posts: [{ id: 7 }, { id: 8 }], totalElements: 2 }],
+      pageParams: [0],
+    });
+
+    const { result } = renderHook(() => useDeletePost(7), { wrapper });
+    await result.current.mutateAsync();
+
+    expect(queryClient.getQueryData(key)).toEqual({
+      pages: [{ posts: [{ id: 8 }], totalElements: 1 }],
+      pageParams: [0],
+    });
   });
 });
