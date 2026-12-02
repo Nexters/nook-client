@@ -1,9 +1,9 @@
 import {
-  Icon16AdjustmentsVertical,
   Icon16CheckCircleLine,
   Icon16PencilLine,
   Icon16Share,
   Icon16Trash,
+  Icon24Filter,
 } from '@/shared/icons/NookIcons';
 import { MoreMenu, type MoreMenuItem } from '@/shared/ui';
 
@@ -31,7 +31,15 @@ export type ArchiveDetailMenuProps =
 
 function ArchiveDetailMenu(props: ArchiveDetailMenuProps) {
   const filterItems: MoreMenuItem[] = props.onFilter
-    ? [{ label: '아카이브 필터', icon: <Icon16AdjustmentsVertical />, onSelect: props.onFilter }]
+    ? [
+        {
+          label: '아카이브 필터',
+          // 지도 장소 시트와 같은 가로 필터 아이콘. 24px 아트보드라 -m-1 로 16px 자리에 맞추고,
+          // 선 색은 다른 메뉴 아이콘(gray-80)에 맞춘다.
+          icon: <Icon24Filter className="-m-1 shrink-0 [&_path]:stroke-gray-80" />,
+          onSelect: props.onFilter,
+        },
+      ]
     : [];
   const items: MoreMenuItem[] =
     props.kind === 'owned'

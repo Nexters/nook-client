@@ -50,6 +50,9 @@ export function WhatsNewSheet({
   return (
     <Drawer
       open={open}
+      // 안내를 실수로 놓치지 않게 딤 탭·아래로 스와이프·ESC 로는 닫지 않는다 —
+      // 닫기·확인 버튼과 안드로이드 뒤로가기로만 닫힌다.
+      dismissible={false}
       onOpenChange={(next) => {
         onOpenChange(next);
         if (!next) setIndex(0);
