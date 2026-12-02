@@ -50,6 +50,9 @@ export function WhatsNewSheet({
   return (
     <Drawer
       open={open}
+      // 안내를 실수로 놓치지 않게 딤 탭·아래로 스와이프·ESC 로는 닫지 않는다 —
+      // 닫기·확인 버튼과 안드로이드 뒤로가기로만 닫힌다.
+      dismissible={false}
       onOpenChange={(next) => {
         onOpenChange(next);
         if (!next) setIndex(0);
@@ -64,9 +67,6 @@ export function WhatsNewSheet({
         // 마운트된 레이어를 위로 보고 이 시트에 pointer-events:none 을 걸어 탭이 안 먹는다 —
         // 이 시트는 딤과 함께 항상 맨 위(z-70)라 직접 켜 둔다. Radix 는 props.style 을 뒤에 펼친다.
         style={{ paddingBottom: 'env(safe-area-inset-bottom)', pointerEvents: 'auto' }}
-        // 딤을 잘못 눌러 안내를 놓치지 않게 바깥 탭으로는 닫지 않는다 — 닫기·확인 버튼,
-        // 아래로 스와이프, 안드로이드 뒤로가기로만 닫힌다.
-        onPointerDownOutside={(event) => event.preventDefault()}
       >
         <div className="flex items-start justify-between px-4 pt-5 pb-4">
           <div className="flex flex-col">
