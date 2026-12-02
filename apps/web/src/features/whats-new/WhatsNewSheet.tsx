@@ -1,13 +1,7 @@
 import './whats-new.css';
 import { type ReactNode, useState } from 'react';
 import { PlaceConnectionReminderCard } from '@/features/archive/components/PlaceConnectionReminder';
-import {
-  Icon16Archive,
-  Icon24Filter,
-  Icon24MappinOn,
-  Icon24Share,
-  Icon32Delete,
-} from '@/shared/icons/NookIcons';
+import { Icon24Filter, Icon24MappinOn, Icon24Share, Icon32Delete } from '@/shared/icons/NookIcons';
 import {
   Button,
   CarouselIndicator,
@@ -158,8 +152,10 @@ export const SAMPLE_WHATS_NEW: WhatsNewItem[] = [
     icon: <Icon24MappinOn />,
     title: '장소 없는 게시물 알림',
     description: '장소가 연결되지 않은 게시물을\n확인하고 장소를 추가해보세요.',
+    // 카드 자리는 처음부터 잡아 두고(화면이 아래로 펼쳐지지 않게) 카드 안에서
+    // 카드 → 사진 → 버튼 순으로 등장한다. 스타일은 whats-new.css 의 .whats-new-reminder.
     preview: (
-      <div className="pointer-events-none -mx-4 -mt-5 bg-gray-10 px-3 pt-3">
+      <div className="whats-new-reminder pointer-events-none -mx-4 -mt-5 bg-gray-10 px-3 pt-3">
         <PlaceConnectionReminderCard
           count={12}
           revealDelay={250}
@@ -168,10 +164,6 @@ export const SAMPLE_WHATS_NEW: WhatsNewItem[] = [
           onDisable={() => {}}
           onView={() => {}}
         />
-        <div className="flex items-center gap-2 rounded bg-gray-0 p-4 text-b2 text-gray-90">
-          <Icon16Archive />
-          커피 한 잔의 여유
-        </div>
       </div>
     ),
   },

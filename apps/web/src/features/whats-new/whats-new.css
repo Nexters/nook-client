@@ -20,6 +20,39 @@
   }
 }
 
+/* 장소 없는 게시물 알림 미리보기 — 아카이브 화면에서는 배너 자리가 열리며 목록을 밀지만,
+   미리보기에서는 자리를 처음부터 잡아 두고 카드 안의 요소만 차례로 등장한다.
+   카드(떠오름) → 사진(펼침, 컴포넌트 기본 지연 420ms~) → 버튼(마지막에 올라옴). */
+.whats-new-reminder .reminder-reveal {
+  grid-template-rows: 1fr;
+  transition: none;
+}
+.whats-new-reminder .reminder-reveal-clip {
+  animation: none;
+}
+.whats-new-reminder .reminder-card {
+  transform: translate3d(0, 16px, 0) scale(0.96);
+  transform-origin: center;
+}
+.whats-new-reminder .reminder-actions {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 360ms ease-out 640ms,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 640ms;
+}
+.whats-new-reminder .reminder-reveal[data-revealed="true"] .reminder-actions {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .whats-new-reminder .reminder-card,
+  .whats-new-reminder .reminder-actions {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+}
+
 /* 보기 전환 미리보기 — 카드 자리·사진 크기·글자 자리가 함께 옮겨 가며 보기 사이를 모핑한다. */
 .view-preview-move,
 .view-preview-size {

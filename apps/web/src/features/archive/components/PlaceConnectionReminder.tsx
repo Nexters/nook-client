@@ -125,7 +125,7 @@ export function PlaceConnectionReminderCard({
               })}
             </div>
           ) : null}
-          <div className="mt-4 flex w-full gap-2">
+          <div className="reminder-actions mt-4 flex w-full gap-2">
             <Button
               variant="secondary"
               className="flex-1 bg-gray-20 text-gray-90 hover:bg-gray-30"
