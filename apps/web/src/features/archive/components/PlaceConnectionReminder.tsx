@@ -131,7 +131,7 @@ export function PlaceConnectionReminderCard({
               })}
             </div>
           ) : null}
-          <div className="mt-4 flex w-full gap-2">
+          <div className="reminder-actions mt-4 flex w-full gap-2">
             {/* 시안의 Secondary 는 gray-20 바탕이라 공용 secondary(gray-60)를 여기서만 덮는다. */}
             <Button
               variant="secondary"
