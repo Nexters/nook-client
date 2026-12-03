@@ -8,7 +8,12 @@
  * (배열의 마지막 값을 "완전히 펼침"으로 취급). 아래 배열들의 순서를 바꾸지 않도록 주의.
  */
 export const PEEK_SNAP_POINT = 0.23;
+/** detailCompact 의 "표식" 값 — 실제 높이는 detailPage 와 같은 방식으로 고정(NOOK-453). */
 export const DETAIL_COMPACT_SNAP_POINT = 0.21;
+/**
+ * detailPage 의 "표식" 값. 실제 높이는 `PlaceSheet` 가 시안 콘텐츠 고정 높이를 비율로 바꿔
+ * vaul 에 넘긴다(NOOK-453, `getFixedSnapRatio`). 앱 상태·URL 은 이 값으로 비교한다.
+ */
 export const DETAIL_PAGE_SNAP_POINT = 0.5;
 export const MID_SNAP_POINT = 0.76;
 export const FULL_SNAP_POINT = 1;

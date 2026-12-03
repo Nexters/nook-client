@@ -1,34 +1,42 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBottomMenuVisibility } from '@/app/bottom-menu-visibility';
 import { useAppOverlayContainer } from '@/app/providers';
 import { EmptySavedPlaces } from '@/features/map/components/EmptySavedPlaces';
 import { PlaceActions } from '@/features/map/components/PlaceActions';
 import { PlaceDetail } from '@/features/map/components/PlaceDetail';
 import { PlaceSearchPanel } from '@/features/map/components/PlaceSearchPanel';
+import { PLACE_SORT_LABEL } from '@/features/map/components/PlaceSortSheet';
 import {
+  DETAIL_COMPACT_CONTENT_PX,
+  DETAIL_PAGE_CONTENT_PX,
+  getFixedSnapRatio,
   getPlaceSheetLayoutClassNames,
   getSnapTransitionDurationSeconds,
+  readSafeAreaBottomPx,
   SNAP_DURATION_VAR,
 } from '@/features/map/components/place-sheet-layout';
 import {
   BROWSE_SNAP_POINTS,
   BROWSE_SNAP_POINTS_WITH_KEYBOARD,
   DETAIL_COMPACT_SNAP_POINT,
+  DETAIL_PAGE_SNAP_POINT,
   DETAIL_SNAP_POINTS,
   DETAIL_SNAP_POINTS_WITHOUT_PHOTOS,
   FULL_SNAP_POINT,
 } from '@/features/map/constants';
 import type {
   PlaceDetail as PlaceDetailModel,
+  PlaceSort,
   RecentPlace,
   SavedPlaceSearchPage,
 } from '@/features/map/types';
 import { FirstSaveEmpty } from '@/features/onboarding/FirstSaveEmpty';
 import { PlaceCard } from '@/features/place';
 import {
+  Icon16ArrowDown,
   Icon20ArrowUp,
-  Icon24AdjustmentsVertical,
   Icon24Back,
+  Icon24Filter,
   Icon24MagnifyingGlass,
 } from '@/shared/icons/NookIcons';
 import { AllowBackGesture } from '@/shared/lib/backGesture';
@@ -77,6 +85,7 @@ export function PlaceSheet({
   onSelectSearchResult,
   hidden = false,
   filterActive = false,
+  sort = 'LATEST',
   onSnapChange,
   onSelectPlace,
   onClose,
@@ -84,6 +93,7 @@ export function PlaceSheet({
   onExitSearch,
   onSearchInputFocus,
   onOpenFilter,
+  onOpenSort,
 }: {
   recentPlaces: RecentPlace[];
   /** 지금 필터 조건의 전체 장소 수 — 헤더의 `N곳`. 첫 응답 전엔 없어서 숫자를 비워둔다. */
@@ -123,6 +133,8 @@ export function PlaceSheet({
   hidden?: boolean;
   /** 아카이브 필터가 걸려 있는지 — 필터 아이콘에 점 배지를 단다. */
   filterActive?: boolean;
+  /** 지금 적용 중인 정렬 — 헤더의 정렬 버튼 글자(NOOK-430). */
+  sort?: PlaceSort['type'];
   onSnapChange: (snap: number | string | null) => void;
   /**
    * 장소 선택. 두 번째 인자는 그 장소가 구독한 공유 아카이브의 것일 때의 공유 토큰이다 —
@@ -136,6 +148,8 @@ export function PlaceSheet({
   onSearchInputFocus: () => void;
   /** 지도에 노출할 아카이브 선택 시트를 연다(NOOK-311). */
   onOpenFilter: () => void;
+  /** 정렬 시트를 연다(NOOK-430). */
+  onOpenSort: () => void;
 }) {
   const overlayContainer = useAppOverlayContainer();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -169,7 +183,53 @@ export function PlaceSheet({
   // "위로가기"는 목록 맨 아래에 닿았을 때만 뜬다(QA) — 스크롤을 내리는 내내 떠 있으면
   // 콘텐츠를 가린다. isScrolled 를 함께 보므로 스크롤이 없는 짧은 상세에서는 뜨지 않는다.
   const showScrollToTop = showStickyHeader && isAtBottom;
-  const layoutClassNames = getPlaceSheetLayoutClassNames(bottomMenuHidden, snap, showStickyHeader);
+
+  // 장소 상세의 두 스냅(detailPage·detailCompact)은 화면 비율이 아니라 시안 콘텐츠 고정 높이로
+  // 연다(NOOK-453). 앱 상태·URL 은 계속 상수 스냅 값을 표식으로 쓰고, vaul 에 넘길 때만 비율로
+  // 바꾼다 — 표식으로 비교하는 곳(MapPage 등)을 건드리지 않기 위해서다. 렌더 중에 동기로
+  // 계산해서 열린 뒤 높이가 바뀌지 않는다.
+  const fixedSnaps = useMemo(() => {
+    // vaul 이 비율 스냅을 곱하는 기준과 같게.
+    const container = overlayContainer
+      ? overlayContainer.getBoundingClientRect().height
+      : window.innerHeight;
+    const safeArea = readSafeAreaBottomPx();
+    return new Map<number | string | null, number>([
+      [
+        DETAIL_PAGE_SNAP_POINT,
+        getFixedSnapRatio(DETAIL_PAGE_CONTENT_PX, DETAIL_PAGE_SNAP_POINT, container, safeArea),
+      ],
+      [
+        DETAIL_COMPACT_SNAP_POINT,
+        getFixedSnapRatio(
+          DETAIL_COMPACT_CONTENT_PX,
+          DETAIL_COMPACT_SNAP_POINT,
+          container,
+          safeArea,
+        ),
+      ],
+    ]);
+  }, [overlayContainer]);
+  const toSheetSnap = (value: number | string | null) => fixedSnaps.get(value) ?? value;
+  const fromSheetSnap = (value: number | string | null) => {
+    if (!hasSelection) return value;
+    for (const [marker, ratio] of fixedSnaps) if (ratio === value) return marker;
+    return value;
+  };
+  const sheetSnap = toSheetSnap(snap);
+  const detailSnapPoints = useMemo(
+    () => DETAIL_SNAP_POINTS.map((point) => fixedSnaps.get(point) ?? point),
+    [fixedSnaps],
+  );
+  const detailSnapPointsWithoutPhotos = useMemo(
+    () => DETAIL_SNAP_POINTS_WITHOUT_PHOTOS.map((point) => fixedSnaps.get(point) ?? point),
+    [fixedSnaps],
+  );
+  const layoutClassNames = getPlaceSheetLayoutClassNames(
+    bottomMenuHidden,
+    sheetSnap,
+    showStickyHeader,
+  );
   // 검색은 같은 시트 안에서 제자리에 바로 뜨고 입력에 포커스한다 — 옆에서 밀려 들어오지 않는다.
   // Android 하드웨어 백은 검색 닫기로 수렴한다.
   // 검색 패널은 상세가 열려 있는 동안 마운트된 채로 가려만 둔다 — 검색 결과에서 연 상세를
@@ -213,7 +273,7 @@ export function PlaceSheet({
   };
   useLayoutEffect(() => {
     if (prevSnapRef.current === snap) return;
-    applySnapDuration(prevSnapRef.current, snap);
+    applySnapDuration(toSheetSnap(prevSnapRef.current), sheetSnap);
     prevSnapRef.current = snap;
   });
 
@@ -230,6 +290,36 @@ export function PlaceSheet({
     setIsScrolled(false);
     setIsAtBottom(false);
   }, [canScroll, selectedPlace?.id]);
+
+  // full 에서 목록이 맨 위(scrollTop 0)인데 아래로 끌면 iOS 는 그 제스처를 스크롤 바운스로
+  // 가져가며 pointercancel 을 보낸다 — vaul 이 move 를 더 못 받아 핸들을 잡을 때만 시트가
+  // 접혔다. 이 경우에만 기본 스크롤을 막아 같은 터치를 vaul 의 시트 드래그로 넘긴다(NOOK-441).
+  // 목록이 내려가 있거나 위로 미는 중, 가로 스와이프(사진 캐러셀)는 건드리지 않는다.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !canScroll) return;
+    let startX = 0;
+    let startY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      startX = touch.clientX;
+      startY = touch.clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch || !e.cancelable) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (el.scrollTop <= 0 && dy > 0 && Math.abs(dy) > Math.abs(dx)) e.preventDefault();
+    };
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [canScroll]);
 
   return (
     <Drawer
@@ -264,16 +354,16 @@ export function PlaceSheet({
       snapPoints={
         hasSelection
           ? hasPhotos
-            ? DETAIL_SNAP_POINTS
-            : DETAIL_SNAP_POINTS_WITHOUT_PHOTOS
+            ? detailSnapPoints
+            : detailSnapPointsWithoutPhotos
           : searchInputFocused
             ? BROWSE_SNAP_POINTS_WITH_KEYBOARD
             : BROWSE_SNAP_POINTS
       }
-      activeSnapPoint={snap}
+      activeSnapPoint={sheetSnap}
       setActiveSnapPoint={(next) => {
-        applySnapDuration(prevSnapRef.current, next);
-        onSnapChange(next);
+        applySnapDuration(toSheetSnap(prevSnapRef.current), next);
+        onSnapChange(fromSheetSnap(next));
       }}
       container={overlayContainer}
     >
@@ -409,18 +499,30 @@ export function PlaceSheet({
                         </>
                       )}
                     </p>
-                    <button
-                      type="button"
-                      aria-label={filterActive ? '아카이브 필터 (적용 중)' : '아카이브 필터'}
-                      onClick={onOpenFilter}
-                      className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
-                    >
-                      <Icon24AdjustmentsVertical />
-                      {/* 필터가 걸려 있을 때만 우상단 점 배지. */}
-                      {filterActive ? (
-                        <span className="absolute top-0 right-0 size-1 rounded-full bg-nook-blue" />
-                      ) : null}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`정렬: ${PLACE_SORT_LABEL[sort]}`}
+                        onClick={onOpenSort}
+                        className="flex items-center text-b2 text-gray-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
+                      >
+                        {PLACE_SORT_LABEL[sort]}
+                        <Icon16ArrowDown />
+                      </button>
+                      <span className="h-4 w-px bg-gray-10" aria-hidden="true" />
+                      <button
+                        type="button"
+                        aria-label={filterActive ? '아카이브 필터 (적용 중)' : '아카이브 필터'}
+                        onClick={onOpenFilter}
+                        className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
+                      >
+                        <Icon24Filter />
+                        {/* 필터가 걸려 있을 때만 우상단 점 배지. */}
+                        {filterActive ? (
+                          <span className="absolute top-0 right-0 size-1 rounded-full bg-nook-blue" />
+                        ) : null}
+                      </button>
+                    </div>
                   </div>
                 </div>
                 {recentPlacesLoading ? (
@@ -439,6 +541,7 @@ export function PlaceSheet({
                     <div className="grid grid-cols-2 justify-items-center gap-2">
                       {recentPlaces.map((place) => (
                         <PlaceCard
+                          variant="map"
                           key={place.id}
                           place={{
                             id: String(place.id),
@@ -519,9 +622,9 @@ function RecentPlacesSkeleton() {
     <div aria-hidden className="grid grid-cols-2 gap-2">
       {Array.from({ length: 4 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 순서가 바뀌지 않는 고정 자리표시
-        <div key={i} className="flex flex-col gap-1 pb-2">
-          <Skeleton className="aspect-[167/208] w-full rounded-sm" />
-          <div className="flex flex-col gap-1.5 p-1">
+        <div key={i} className="flex flex-col gap-2 pb-1.5">
+          <Skeleton className="aspect-[167/134] w-full rounded-sm" />
+          <div className="flex flex-col gap-1">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3.5 w-1/2" />
           </div>

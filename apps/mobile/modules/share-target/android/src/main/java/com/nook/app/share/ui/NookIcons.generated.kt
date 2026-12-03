@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 enum class NookIconName {
     Icon14Processing,
+    Icon16AdjustmentsVertical,
     Icon16Archive,
     Icon16ArrowDiagonal,
     Icon16ArrowDown,
@@ -25,6 +26,7 @@ enum class NookIconName {
     Icon16Chat,
     Icon16Check,
     Icon16CheckCircle,
+    Icon16CheckCircleLine,
     Icon16Clock,
     Icon16Copy,
     Icon16ExclamationCircle,
@@ -36,6 +38,7 @@ enum class NookIconName {
     Icon16Move,
     Icon16Paper,
     Icon16Pen,
+    Icon16PencilLine,
     Icon16Plus,
     Icon16Refresh,
     Icon16Sad,
@@ -49,14 +52,12 @@ enum class NookIconName {
     Icon20Camera,
     Icon20Delete,
     Icon20ExclamationCircle,
-    Icon20Filter,
     Icon20History,
     Icon20Images,
     Icon20Next,
     Icon20Picture,
     Icon20PlayMini,
     Icon24Add,
-    Icon24AdjustmentsVertical,
     Icon24Archive,
     Icon24ArchiveAdd,
     Icon24ArchiveCheck,
@@ -65,6 +66,7 @@ enum class NookIconName {
     Icon24CheckOn,
     Icon24Close,
     Icon24Delete,
+    Icon24Filter,
     Icon24Link,
     Icon24MagnifyingGlass,
     Icon24MappinOff,
@@ -72,6 +74,7 @@ enum class NookIconName {
     Icon24More,
     Icon24Pause,
     Icon24Play,
+    Icon24Setting,
     Icon24Share,
     Icon32ArchiveSelected,
     Icon32ArchiveUnselected,
@@ -100,6 +103,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val viewBox = when (name) {
             NookIconName.Icon14Processing -> 14f to 14f
+            NookIconName.Icon16AdjustmentsVertical -> 16f to 16f
             NookIconName.Icon16Archive -> 16f to 16f
             NookIconName.Icon16ArrowDiagonal -> 16f to 16f
             NookIconName.Icon16ArrowDown -> 16f to 16f
@@ -109,6 +113,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon16Chat -> 16f to 16f
             NookIconName.Icon16Check -> 16f to 16f
             NookIconName.Icon16CheckCircle -> 16f to 16f
+            NookIconName.Icon16CheckCircleLine -> 16f to 16f
             NookIconName.Icon16Clock -> 16f to 16f
             NookIconName.Icon16Copy -> 16f to 16f
             NookIconName.Icon16ExclamationCircle -> 16.25f to 16.25f
@@ -120,6 +125,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon16Move -> 16f to 16f
             NookIconName.Icon16Paper -> 16f to 16f
             NookIconName.Icon16Pen -> 16f to 16f
+            NookIconName.Icon16PencilLine -> 16f to 16f
             NookIconName.Icon16Plus -> 16f to 16f
             NookIconName.Icon16Refresh -> 16f to 16f
             NookIconName.Icon16Sad -> 16f to 16f
@@ -133,14 +139,12 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon20Camera -> 20f to 20f
             NookIconName.Icon20Delete -> 20f to 20f
             NookIconName.Icon20ExclamationCircle -> 20f to 20f
-            NookIconName.Icon20Filter -> 20f to 20f
             NookIconName.Icon20History -> 20f to 20f
             NookIconName.Icon20Images -> 20f to 20f
             NookIconName.Icon20Next -> 20f to 20f
             NookIconName.Icon20Picture -> 20f to 20f
             NookIconName.Icon20PlayMini -> 20f to 20f
             NookIconName.Icon24Add -> 24f to 24f
-            NookIconName.Icon24AdjustmentsVertical -> 24f to 24f
             NookIconName.Icon24Archive -> 24f to 24f
             NookIconName.Icon24ArchiveAdd -> 24f to 24f
             NookIconName.Icon24ArchiveCheck -> 24f to 24f
@@ -149,6 +153,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24CheckOn -> 24f to 24f
             NookIconName.Icon24Close -> 24f to 24f
             NookIconName.Icon24Delete -> 24f to 24f
+            NookIconName.Icon24Filter -> 24f to 24f
             NookIconName.Icon24Link -> 24f to 24f
             NookIconName.Icon24MagnifyingGlass -> 24f to 24f
             NookIconName.Icon24MappinOff -> 24f to 24f
@@ -156,6 +161,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24More -> 24f to 24f
             NookIconName.Icon24Pause -> 24f to 24f
             NookIconName.Icon24Play -> 24f to 24f
+            NookIconName.Icon24Setting -> 24f to 24f
             NookIconName.Icon24Share -> 24f to 24f
             NookIconName.Icon32ArchiveSelected -> 32f to 32f
             NookIconName.Icon32ArchiveUnselected -> 32f to 32f
@@ -182,6 +188,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
         drawContext.canvas.scale(size.width / viewBox.first, size.height / viewBox.second)
         when (name) {
             NookIconName.Icon14Processing -> drawIcon14Processing()
+            NookIconName.Icon16AdjustmentsVertical -> drawIcon16AdjustmentsVertical()
             NookIconName.Icon16Archive -> drawIcon16Archive()
             NookIconName.Icon16ArrowDiagonal -> drawIcon16ArrowDiagonal()
             NookIconName.Icon16ArrowDown -> drawIcon16ArrowDown()
@@ -191,6 +198,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon16Chat -> drawIcon16Chat()
             NookIconName.Icon16Check -> drawIcon16Check()
             NookIconName.Icon16CheckCircle -> drawIcon16CheckCircle()
+            NookIconName.Icon16CheckCircleLine -> drawIcon16CheckCircleLine()
             NookIconName.Icon16Clock -> drawIcon16Clock()
             NookIconName.Icon16Copy -> drawIcon16Copy()
             NookIconName.Icon16ExclamationCircle -> drawIcon16ExclamationCircle()
@@ -202,6 +210,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon16Move -> drawIcon16Move()
             NookIconName.Icon16Paper -> drawIcon16Paper()
             NookIconName.Icon16Pen -> drawIcon16Pen()
+            NookIconName.Icon16PencilLine -> drawIcon16PencilLine()
             NookIconName.Icon16Plus -> drawIcon16Plus()
             NookIconName.Icon16Refresh -> drawIcon16Refresh()
             NookIconName.Icon16Sad -> drawIcon16Sad()
@@ -215,14 +224,12 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon20Camera -> drawIcon20Camera()
             NookIconName.Icon20Delete -> drawIcon20Delete()
             NookIconName.Icon20ExclamationCircle -> drawIcon20ExclamationCircle()
-            NookIconName.Icon20Filter -> drawIcon20Filter()
             NookIconName.Icon20History -> drawIcon20History()
             NookIconName.Icon20Images -> drawIcon20Images()
             NookIconName.Icon20Next -> drawIcon20Next()
             NookIconName.Icon20Picture -> drawIcon20Picture()
             NookIconName.Icon20PlayMini -> drawIcon20PlayMini()
             NookIconName.Icon24Add -> drawIcon24Add()
-            NookIconName.Icon24AdjustmentsVertical -> drawIcon24AdjustmentsVertical()
             NookIconName.Icon24Archive -> drawIcon24Archive()
             NookIconName.Icon24ArchiveAdd -> drawIcon24ArchiveAdd()
             NookIconName.Icon24ArchiveCheck -> drawIcon24ArchiveCheck()
@@ -231,6 +238,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24CheckOn -> drawIcon24CheckOn()
             NookIconName.Icon24Close -> drawIcon24Close()
             NookIconName.Icon24Delete -> drawIcon24Delete()
+            NookIconName.Icon24Filter -> drawIcon24Filter()
             NookIconName.Icon24Link -> drawIcon24Link()
             NookIconName.Icon24MagnifyingGlass -> drawIcon24MagnifyingGlass()
             NookIconName.Icon24MappinOff -> drawIcon24MappinOff()
@@ -238,6 +246,7 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon24More -> drawIcon24More()
             NookIconName.Icon24Pause -> drawIcon24Pause()
             NookIconName.Icon24Play -> drawIcon24Play()
+            NookIconName.Icon24Setting -> drawIcon24Setting()
             NookIconName.Icon24Share -> drawIcon24Share()
             NookIconName.Icon32ArchiveSelected -> drawIcon32ArchiveSelected()
             NookIconName.Icon32ArchiveUnselected -> drawIcon32ArchiveUnselected()
@@ -282,6 +291,61 @@ private fun DrawScope.drawIcon14Processing() {
         cubicTo(11.5951f, 2.93507f, 12.3557f, 4.00756f, 12.7333f, 5.23333f)
     }
     drawPath(path = path1, color = Color(0xFF4E5662), style = Stroke(width = 2f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawIcon16AdjustmentsVertical() {
+    val path0 = Path().apply {
+
+        moveTo(4.8899f, 0.88995f)
+        cubicTo(5.2581f, 0.88995f, 5.557f, 1.1888f, 5.557f, 1.5569f)
+        lineTo(5.557f, 8.057f)
+        cubicTo(5.5569f, 8.095f, 5.5514f, 8.1319f, 5.5452f, 8.1683f)
+        cubicTo(6.3277f, 8.4398f, 6.8899f, 9.1821f, 6.8899f, 10.057f)
+        cubicTo(6.8898f, 10.927f, 6.333f, 11.665f, 5.557f, 11.94f)
+        lineTo(5.557f, 14.812f)
+        cubicTo(5.5567f, 15.18f, 5.258f, 15.478f, 4.8899f, 15.478f)
+        cubicTo(4.5219f, 15.478f, 4.2232f, 15.18f, 4.223f, 14.812f)
+        lineTo(4.223f, 11.94f)
+        cubicTo(3.4469f, 11.665f, 2.8901f, 10.927f, 2.89f, 10.057f)
+        cubicTo(2.89f, 9.1824f, 3.4517f, 8.44f, 4.2337f, 8.1683f)
+        cubicTo(4.2276f, 8.132f, 4.223f, 8.095f, 4.223f, 8.057f)
+        lineTo(4.223f, 1.5569f)
+        cubicTo(4.223f, 1.1888f, 4.5218f, 0.88995f, 4.8899f, 0.88995f)
+        close()
+        moveTo(4.8899f, 9.39f)
+        cubicTo(4.5218f, 9.39f, 4.223f, 9.6888f, 4.223f, 10.057f)
+        cubicTo(4.2231f, 10.425f, 4.5219f, 10.724f, 4.8899f, 10.724f)
+        cubicTo(5.258f, 10.724f, 5.5568f, 10.425f, 5.557f, 10.057f)
+        cubicTo(5.557f, 9.6888f, 5.2581f, 9.39f, 4.8899f, 9.39f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF4E5662))
+    val path1 = Path().apply {
+
+        moveTo(11.109f, 15.479f)
+        cubicTo(11.477f, 15.479f, 11.776f, 15.181f, 11.776f, 14.812f)
+        lineTo(11.776f, 8.3125f)
+        cubicTo(11.776f, 8.2744f, 11.77f, 8.2375f, 11.764f, 8.2012f)
+        cubicTo(12.546f, 7.9297f, 13.109f, 7.1874f, 13.109f, 6.3125f)
+        cubicTo(13.109f, 5.4422f, 12.552f, 4.7046f, 11.776f, 4.4297f)
+        lineTo(11.776f, 1.5547f)
+        cubicTo(11.775f, 1.1867f, 11.477f, 0.88865f, 11.109f, 0.88865f)
+        cubicTo(10.741f, 0.88865f, 10.442f, 1.1867f, 10.442f, 1.5547f)
+        lineTo(10.442f, 4.4297f)
+        cubicTo(9.6656f, 4.7046f, 9.1087f, 5.4422f, 9.1087f, 6.3125f)
+        cubicTo(9.1087f, 7.187f, 9.6704f, 7.9295f, 10.452f, 8.2012f)
+        cubicTo(10.446f, 8.2374f, 10.442f, 8.2745f, 10.442f, 8.3125f)
+        lineTo(10.442f, 14.812f)
+        cubicTo(10.442f, 15.181f, 10.741f, 15.479f, 11.109f, 15.479f)
+        close()
+        moveTo(11.109f, 6.9795f)
+        cubicTo(10.741f, 6.9795f, 10.442f, 6.6807f, 10.442f, 6.3125f)
+        cubicTo(10.442f, 5.9443f, 10.741f, 5.6455f, 11.109f, 5.6455f)
+        cubicTo(11.477f, 5.6455f, 11.776f, 5.9443f, 11.776f, 6.3125f)
+        cubicTo(11.776f, 6.6807f, 11.477f, 6.9795f, 11.109f, 6.9795f)
+        close()
+    }
+    drawPath(path = path1, color = Color(0xFF4E5662))
 }
 
 private fun DrawScope.drawIcon16Archive() {
@@ -552,6 +616,49 @@ private fun DrawScope.drawIcon16CheckCircle() {
         close()
     }
     drawPath(path = path0, color = Color(0xFFB5BBC3))
+}
+
+private fun DrawScope.drawIcon16CheckCircleLine() {
+    val path0 = Path().apply {
+
+        moveTo(8f, 1.3333f)
+        cubicTo(11.682f, 1.3333f, 14.667f, 4.318f, 14.667f, 8f)
+        cubicTo(14.667f, 11.682f, 11.682f, 14.667f, 8f, 14.667f)
+        cubicTo(4.318f, 14.667f, 1.3333f, 11.682f, 1.3333f, 8f)
+        cubicTo(1.3333f, 4.318f, 4.318f, 1.3333f, 8f, 1.3333f)
+        close()
+        moveTo(8f, 2.6666f)
+        cubicTo(6.5855f, 2.6666f, 5.2289f, 3.2285f, 4.2287f, 4.2287f)
+        cubicTo(3.2285f, 5.2289f, 2.6666f, 6.5855f, 2.6666f, 8f)
+        cubicTo(2.6666f, 9.4144f, 3.2285f, 10.771f, 4.2287f, 11.771f)
+        cubicTo(5.2289f, 12.771f, 6.5855f, 13.333f, 8f, 13.333f)
+        cubicTo(9.4144f, 13.333f, 10.771f, 12.771f, 11.771f, 11.771f)
+        cubicTo(12.771f, 10.771f, 13.333f, 9.4144f, 13.333f, 8f)
+        cubicTo(13.333f, 6.5855f, 12.771f, 5.2289f, 11.771f, 4.2287f)
+        cubicTo(10.771f, 3.2285f, 9.4144f, 2.6666f, 8f, 2.6666f)
+        close()
+        moveTo(10.357f, 5.5873f)
+        cubicTo(10.476f, 5.4665f, 10.638f, 5.3959f, 10.808f, 5.3902f)
+        cubicTo(10.978f, 5.3844f, 11.143f, 5.4438f, 11.271f, 5.5563f)
+        cubicTo(11.399f, 5.6687f, 11.478f, 5.8257f, 11.494f, 5.995f)
+        cubicTo(11.51f, 6.1644f, 11.46f, 6.3333f, 11.355f, 6.4673f)
+        lineTo(11.3f, 6.53f)
+        lineTo(7.576f, 10.255f)
+        cubicTo(7.4489f, 10.382f, 7.2795f, 10.458f, 7.1001f, 10.468f)
+        cubicTo(6.9207f, 10.479f, 6.7436f, 10.423f, 6.6026f, 10.311f)
+        lineTo(6.5386f, 10.255f)
+        lineTo(4.7f, 8.416f)
+        cubicTo(4.5791f, 8.2963f, 4.5086f, 8.1349f, 4.5028f, 7.9649f)
+        cubicTo(4.4971f, 7.795f, 4.5565f, 7.6292f, 4.6689f, 7.5016f)
+        cubicTo(4.7814f, 7.374f, 4.9384f, 7.2942f, 5.1077f, 7.2785f)
+        cubicTo(5.2771f, 7.2628f, 5.446f, 7.3125f, 5.58f, 7.4173f)
+        lineTo(5.6426f, 7.4733f)
+        lineTo(7.0573f, 8.8873f)
+        lineTo(10.357f, 5.5873f)
+        lineTo(10.357f, 5.5873f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF4E5662))
 }
 
 private fun DrawScope.drawIcon16Clock() {
@@ -1013,6 +1120,54 @@ private fun DrawScope.drawIcon16Pen() {
     drawPath(path = path0, color = Color(0xFFB5BBC3))
 }
 
+private fun DrawScope.drawIcon16PencilLine() {
+    val path0 = Path().apply {
+
+        moveTo(10.69f, 2.01044f)
+        cubicTo(11.049f, 1.65137f, 11.5311f, 1.44228f, 12.0386f, 1.42556f)
+        cubicTo(12.546f, 1.40885f, 13.0409f, 1.58577f, 13.4227f, 1.92044f)
+        lineTo(13.5187f, 2.01044f)
+        lineTo(13.99f, 2.48177f)
+        cubicTo(14.3489f, 2.84072f, 14.5579f, 3.32269f, 14.5746f, 3.83f)
+        cubicTo(14.5913f, 4.3373f, 14.4145f, 4.83198f, 14.08f, 5.21377f)
+        lineTo(13.99f, 5.30977f)
+        lineTo(6.51534f, 12.7851f)
+        cubicTo(6.40966f, 12.8908f, 6.28163f, 12.9714f, 6.14068f, 13.0211f)
+        lineTo(6.03268f, 13.0524f)
+        lineTo(3.06334f, 13.7378f)
+        cubicTo(2.95932f, 13.7618f, 2.85105f, 13.7605f, 2.74762f, 13.7341f)
+        cubicTo(2.64419f, 13.7076f, 2.54862f, 13.6567f, 2.46894f, 13.5856f)
+        cubicTo(2.38926f, 13.5146f, 2.32779f, 13.4254f, 2.28969f, 13.3257f)
+        cubicTo(2.2516f, 13.2259f, 2.23799f, 13.1185f, 2.25001f, 13.0124f)
+        lineTo(2.26334f, 12.9371f)
+        lineTo(2.94801f, 9.96711f)
+        cubicTo(2.98184f, 9.82143f, 3.0479f, 9.6852f, 3.14134f, 9.56844f)
+        lineTo(3.21534f, 9.48511f)
+        lineTo(10.69f, 2.01044f)
+        close()
+        moveTo(10.2187f, 4.36711f)
+        lineTo(4.22534f, 10.3604f)
+        lineTo(3.80134f, 12.1991f)
+        lineTo(5.64001f, 11.7744f)
+        lineTo(11.6333f, 5.78111f)
+        lineTo(10.2187f, 4.36711f)
+        close()
+        moveTo(12.576f, 2.95311f)
+        cubicTo(12.4612f, 2.83832f, 12.3085f, 2.76937f, 12.1465f, 2.75918f)
+        cubicTo(11.9844f, 2.74899f, 11.8243f, 2.79827f, 11.696f, 2.89777f)
+        lineTo(11.6333f, 2.95311f)
+        lineTo(11.1613f, 3.42444f)
+        lineTo(12.576f, 4.83844f)
+        lineTo(13.0473f, 4.36711f)
+        cubicTo(13.1621f, 4.25231f, 13.2311f, 4.09958f, 13.2413f, 3.93756f)
+        cubicTo(13.2515f, 3.77554f, 13.2022f, 3.61538f, 13.1027f, 3.48711f)
+        lineTo(13.0473f, 3.42444f)
+        lineTo(12.576f, 2.95311f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF4E5662))
+}
+
 private fun DrawScope.drawIcon16Plus() {
     val path0 = Path().apply {
 
@@ -1148,38 +1303,69 @@ private fun DrawScope.drawIcon16Sad() {
 private fun DrawScope.drawIcon16Share() {
     val path0 = Path().apply {
 
-        moveTo(6.74267f, 2.994f)
-        lineTo(6.60733f, 5.09f)
-        lineTo(6.594f, 5.368f)
-        lineTo(6.534f, 5.37467f)
-        cubicTo(3.57533f, 5.72133f, 1.33333f, 8.244f, 1.33333f, 11.3333f)
-        cubicTo(1.33333f, 11.638f, 1.356f, 11.94f, 1.40133f, 12.238f)
-        cubicTo(1.58733f, 13.468f, 1.72733f, 13.5873f, 2.58267f, 12.57f)
-        cubicTo(2.79465f, 12.3226f, 3.02653f, 12.0929f, 3.276f, 11.8833f)
-        cubicTo(4.17128f, 11.1433f, 5.2847f, 10.7175f, 6.44533f, 10.6713f)
-        lineTo(6.596f, 10.668f)
-        lineTo(6.63667f, 11.4873f)
-        lineTo(6.74733f, 13.0507f)
-        cubicTo(6.80067f, 13.5867f, 7.36467f, 13.9527f, 7.88333f, 13.66f)
-        cubicTo(8.118f, 13.528f, 8.34667f, 13.3867f, 8.57667f, 13.2467f)
-        cubicTo(9.768f, 12.5013f, 10.8833f, 11.6447f, 11.97f, 10.7547f)
-        cubicTo(12.61f, 10.2213f, 13.17f, 9.716f, 13.6473f, 9.256f)
-        cubicTo(13.8673f, 9.04067f, 14.0873f, 8.82533f, 14.3f, 8.60267f)
-        cubicTo(14.608f, 8.28f, 14.6387f, 7.746f, 14.316f, 7.408f)
-        cubicTo(13.5733f, 6.63133f, 12.524f, 5.65867f, 11.218f, 4.62667f)
-        cubicTo(10.1593f, 3.79867f, 9.06467f, 3.02533f, 7.90467f, 2.346f)
-        cubicTo(7.34667f, 2.028f, 6.79333f, 2.464f, 6.74267f, 2.994f)
+        moveTo(7.40869f, 11.1055f)
+        cubicTo(7.40869f, 11.2546f, 7.4719f, 11.3977f, 7.58442f, 11.5032f)
+        cubicTo(7.69695f, 11.6087f, 7.84956f, 11.668f, 8.00869f, 11.668f)
+        cubicTo(8.16782f, 11.668f, 8.32043f, 11.6087f, 8.43295f, 11.5032f)
+        cubicTo(8.54547f, 11.3977f, 8.60869f, 11.2546f, 8.60869f, 11.1055f)
+        lineTo(8.60869f, 4.64483f)
+        lineTo(10.9727f, 6.99162f)
+        cubicTo(11.0829f, 7.09641f, 11.2324f, 7.15656f, 11.3893f, 7.15917f)
+        cubicTo(11.5463f, 7.16178f, 11.698f, 7.10665f, 11.8121f, 7.0056f)
+        cubicTo(11.9262f, 6.90454f, 11.9935f, 6.76561f, 11.9995f, 6.61859f)
+        cubicTo(12.0056f, 6.47156f, 11.95f, 6.32816f, 11.8447f, 6.21911f)
+        lineTo(8.44469f, 2.84404f)
+        cubicTo(8.38861f, 2.78843f, 8.32102f, 2.74413f, 8.24605f, 2.71386f)
+        cubicTo(8.17108f, 2.68358f, 8.09031f, 2.66797f, 8.00869f, 2.66797f)
+        cubicTo(7.92706f, 2.66797f, 7.84629f, 2.68358f, 7.77132f, 2.71386f)
+        cubicTo(7.69636f, 2.74413f, 7.62876f, 2.78843f, 7.57269f, 2.84404f)
+        lineTo(4.17269f, 6.21911f)
+        cubicTo(4.11663f, 6.27243f, 4.07249f, 6.3357f, 4.04285f, 6.40523f)
+        cubicTo(4.01321f, 6.47475f, 3.99868f, 6.54911f, 4.00009f, 6.62397f)
+        cubicTo(4.00151f, 6.69883f, 4.01885f, 6.77267f, 4.05111f, 6.84116f)
+        cubicTo(4.08336f, 6.90965f, 4.12987f, 6.97141f, 4.18791f, 7.02283f)
+        cubicTo(4.24595f, 7.07426f, 4.31436f, 7.1143f, 4.38912f, 7.14061f)
+        cubicTo(4.46388f, 7.16692f, 4.5435f, 7.17898f, 4.6233f, 7.17607f)
+        cubicTo(4.70309f, 7.17317f, 4.78147f, 7.15535f, 4.85383f, 7.12368f)
+        cubicTo(4.92619f, 7.09201f, 4.99108f, 7.04711f, 5.04469f, 6.99162f)
+        lineTo(7.40869f, 4.64483f)
+        lineTo(7.40869f, 11.1055f)
         close()
     }
-    drawPath(path = path0, color = Color(0xFFB5BBC3))
+    drawPath(path = path0, color = Color(0xFF4E5662))
+    val path1 = Path().apply {
+
+        moveTo(2.80046f, 10.2007f)
+        cubicTo(2.80046f, 10.0415f, 2.73724f, 9.88891f, 2.62472f, 9.77639f)
+        cubicTo(2.5122f, 9.66387f, 2.35959f, 9.60065f, 2.20046f, 9.60065f)
+        cubicTo(2.04133f, 9.60065f, 1.88871f, 9.66387f, 1.77619f, 9.77639f)
+        cubicTo(1.66367f, 9.88891f, 1.60046f, 10.0415f, 1.60046f, 10.2007f)
+        lineTo(1.60046f, 12.2007f)
+        cubicTo(1.60046f, 12.7841f, 1.83224f, 13.3437f, 2.24482f, 13.7563f)
+        cubicTo(2.6574f, 14.1689f, 3.21698f, 14.4007f, 3.80046f, 14.4007f)
+        lineTo(12.2005f, 14.4007f)
+        cubicTo(12.7839f, 14.4007f, 13.3435f, 14.1689f, 13.7561f, 13.7563f)
+        cubicTo(14.1687f, 13.3437f, 14.4005f, 12.7841f, 14.4005f, 12.2007f)
+        lineTo(14.4005f, 10.2007f)
+        cubicTo(14.4005f, 10.0415f, 14.3372f, 9.88891f, 14.2247f, 9.77639f)
+        cubicTo(14.1122f, 9.66387f, 13.9596f, 9.60065f, 13.8005f, 9.60065f)
+        cubicTo(13.6413f, 9.60065f, 13.4887f, 9.66387f, 13.3762f, 9.77639f)
+        cubicTo(13.2637f, 9.88891f, 13.2005f, 10.0415f, 13.2005f, 10.2007f)
+        lineTo(13.2005f, 12.2007f)
+        cubicTo(13.2005f, 12.7527f, 12.7525f, 13.2007f, 12.2005f, 13.2007f)
+        lineTo(3.80046f, 13.2007f)
+        cubicTo(3.24846f, 13.2007f, 2.80046f, 12.7527f, 2.80046f, 12.2007f)
+        lineTo(2.80046f, 10.2007f)
+        close()
+    }
+    drawPath(path = path1, color = Color(0xFF4E5662))
 }
 
 private fun DrawScope.drawIcon16Trash() {
     val path0 = Path().apply {
-        fillType = PathFillType.EvenOdd
 
         moveTo(9.52f, 1.33333f)
-        cubicTo(9.79984f, 1.33341f, 10.0726f, 1.42152f, 10.2995f, 1.5852f)
+        cubicTo(9.79984f, 1.33341f, 10.0726f, 1.42152f, 10.2995f, 1.58521f)
         cubicTo(10.5265f, 1.74889f, 10.6962f, 1.97983f, 10.7847f, 2.24533f)
         lineTo(11.1467f, 3.33333f)
         lineTo(13.3333f, 3.33333f)
@@ -1189,7 +1375,7 @@ private fun DrawScope.drawIcon16Trash() {
         cubicTo(13.6797f, 4.59643f, 13.5101f, 4.66667f, 13.3333f, 4.66667f)
         lineTo(13.3313f, 4.714f)
         lineTo(12.7533f, 12.8093f)
-        cubicTo(12.7173f, 13.3137f, 12.4914f, 13.7858f, 12.1214f, 14.1304f)
+        cubicTo(12.7173f, 13.3137f, 12.4915f, 13.7858f, 12.1214f, 14.1304f)
         cubicTo(11.7513f, 14.475f, 11.2644f, 14.6666f, 10.7587f, 14.6667f)
         lineTo(5.24133f, 14.6667f)
         cubicTo(4.73564f, 14.6666f, 4.24874f, 14.475f, 3.87864f, 14.1304f)
@@ -1206,31 +1392,41 @@ private fun DrawScope.drawIcon16Trash() {
         cubicTo(5.92784f, 1.42132f, 6.20071f, 1.33327f, 6.48067f, 1.33333f)
         lineTo(9.52f, 1.33333f)
         close()
-        moveTo(6f, 6.66667f)
-        cubicTo(5.83671f, 6.66669f, 5.67911f, 6.72664f, 5.55708f, 6.83514f)
-        cubicTo(5.43506f, 6.94365f, 5.3571f, 7.09317f, 5.338f, 7.25533f)
-        lineTo(5.33333f, 7.33333f)
-        lineTo(5.33333f, 11.3333f)
-        cubicTo(5.33352f, 11.5033f, 5.39859f, 11.6667f, 5.51523f, 11.7902f)
-        cubicTo(5.63188f, 11.9138f, 5.7913f, 11.9882f, 5.96093f, 11.9981f)
-        cubicTo(6.13056f, 12.0081f, 6.29759f, 11.9529f, 6.42789f, 11.8438f)
-        cubicTo(6.55819f, 11.7348f, 6.64193f, 11.5801f, 6.662f, 11.4113f)
-        lineTo(6.66667f, 11.3333f)
-        lineTo(6.66667f, 7.33333f)
-        cubicTo(6.66667f, 7.15652f, 6.59643f, 6.98695f, 6.4714f, 6.86193f)
-        cubicTo(6.34638f, 6.7369f, 6.17681f, 6.66667f, 6f, 6.66667f)
+        moveTo(11.998f, 4.66667f)
+        lineTo(4.002f, 4.66667f)
+        lineTo(4.57667f, 12.714f)
+        cubicTo(4.58863f, 12.8821f, 4.66385f, 13.0395f, 4.78717f, 13.1544f)
+        cubicTo(4.9105f, 13.2693f, 5.07277f, 13.3333f, 5.24133f, 13.3333f)
+        lineTo(10.7587f, 13.3333f)
+        cubicTo(10.9272f, 13.3333f, 11.0895f, 13.2693f, 11.2128f, 13.1544f)
+        cubicTo(11.3362f, 13.0395f, 11.4114f, 12.8821f, 11.4233f, 12.714f)
+        lineTo(11.998f, 4.66667f)
         close()
-        moveTo(10f, 6.66667f)
-        cubicTo(9.82319f, 6.66667f, 9.65362f, 6.7369f, 9.5286f, 6.86193f)
-        cubicTo(9.40357f, 6.98695f, 9.33333f, 7.15652f, 9.33333f, 7.33333f)
-        lineTo(9.33333f, 11.3333f)
-        cubicTo(9.33333f, 11.5101f, 9.40357f, 11.6797f, 9.5286f, 11.8047f)
-        cubicTo(9.65362f, 11.9298f, 9.82319f, 12f, 10f, 12f)
-        cubicTo(10.1768f, 12f, 10.3464f, 11.9298f, 10.4714f, 11.8047f)
-        cubicTo(10.5964f, 11.6797f, 10.6667f, 11.5101f, 10.6667f, 11.3333f)
-        lineTo(10.6667f, 7.33333f)
-        cubicTo(10.6667f, 7.15652f, 10.5964f, 6.98695f, 10.4714f, 6.86193f)
-        cubicTo(10.3464f, 6.7369f, 10.1768f, 6.66667f, 10f, 6.66667f)
+        moveTo(6.66667f, 6.66667f)
+        cubicTo(6.82996f, 6.66669f, 6.98756f, 6.72664f, 7.10958f, 6.83514f)
+        cubicTo(7.23161f, 6.94365f, 7.30956f, 7.09317f, 7.32867f, 7.25533f)
+        lineTo(7.33333f, 7.33333f)
+        lineTo(7.33333f, 10.6667f)
+        cubicTo(7.33315f, 10.8366f, 7.26808f, 11f, 7.15143f, 11.1236f)
+        cubicTo(7.03479f, 11.2471f, 6.87536f, 11.3215f, 6.70574f, 11.3314f)
+        cubicTo(6.53611f, 11.3414f, 6.36908f, 11.2862f, 6.23878f, 11.1772f)
+        cubicTo(6.10848f, 11.0681f, 6.02474f, 10.9134f, 6.00467f, 10.7447f)
+        lineTo(6f, 10.6667f)
+        lineTo(6f, 7.33333f)
+        cubicTo(6f, 7.15652f, 6.07024f, 6.98695f, 6.19526f, 6.86193f)
+        cubicTo(6.32029f, 6.7369f, 6.48986f, 6.66667f, 6.66667f, 6.66667f)
+        close()
+        moveTo(9.33333f, 6.66667f)
+        cubicTo(9.51014f, 6.66667f, 9.67971f, 6.7369f, 9.80474f, 6.86193f)
+        cubicTo(9.92976f, 6.98695f, 10f, 7.15652f, 10f, 7.33333f)
+        lineTo(10f, 10.6667f)
+        cubicTo(10f, 10.8435f, 9.92976f, 11.013f, 9.80474f, 11.1381f)
+        cubicTo(9.67971f, 11.2631f, 9.51014f, 11.3333f, 9.33333f, 11.3333f)
+        cubicTo(9.15652f, 11.3333f, 8.98695f, 11.2631f, 8.86193f, 11.1381f)
+        cubicTo(8.73691f, 11.013f, 8.66667f, 10.8435f, 8.66667f, 10.6667f)
+        lineTo(8.66667f, 7.33333f)
+        cubicTo(8.66667f, 7.15652f, 8.73691f, 6.98695f, 8.86193f, 6.86193f)
+        cubicTo(8.98695f, 6.7369f, 9.15652f, 6.66667f, 9.33333f, 6.66667f)
         close()
         moveTo(9.52f, 2.66667f)
         lineTo(6.48f, 2.66667f)
@@ -2426,55 +2622,6 @@ private fun DrawScope.drawIcon20ExclamationCircle() {
     drawPath(path = path0, color = Color(0xFF4E5662), style = Stroke(width = 1.25f, cap = StrokeCap.Round))
 }
 
-private fun DrawScope.drawIcon20Filter() {
-    val path0 = Path().apply {
-
-        moveTo(8.75f, 5f)
-        lineTo(16.875f, 5f)
-        moveTo(8.75f, 5f)
-        cubicTo(8.75f, 5.33152f, 8.6183f, 5.64946f, 8.38388f, 5.88388f)
-        cubicTo(8.14946f, 6.1183f, 7.83152f, 6.25f, 7.5f, 6.25f)
-        cubicTo(7.16848f, 6.25f, 6.85054f, 6.1183f, 6.61612f, 5.88388f)
-        cubicTo(6.3817f, 5.64946f, 6.25f, 5.33152f, 6.25f, 5f)
-        moveTo(8.75f, 5f)
-        cubicTo(8.75f, 4.66848f, 8.6183f, 4.35054f, 8.38388f, 4.11612f)
-        cubicTo(8.14946f, 3.8817f, 7.83152f, 3.75f, 7.5f, 3.75f)
-        cubicTo(7.16848f, 3.75f, 6.85054f, 3.8817f, 6.61612f, 4.11612f)
-        cubicTo(6.3817f, 4.35054f, 6.25f, 4.66848f, 6.25f, 5f)
-        moveTo(6.25f, 5f)
-        lineTo(3.125f, 5f)
-        moveTo(8.75f, 15f)
-        lineTo(16.875f, 15f)
-        moveTo(8.75f, 15f)
-        cubicTo(8.75f, 15.3315f, 8.6183f, 15.6495f, 8.38388f, 15.8839f)
-        cubicTo(8.14946f, 16.1183f, 7.83152f, 16.25f, 7.5f, 16.25f)
-        cubicTo(7.16848f, 16.25f, 6.85054f, 16.1183f, 6.61612f, 15.8839f)
-        cubicTo(6.3817f, 15.6495f, 6.25f, 15.3315f, 6.25f, 15f)
-        moveTo(8.75f, 15f)
-        cubicTo(8.75f, 14.6685f, 8.6183f, 14.3505f, 8.38388f, 14.1161f)
-        cubicTo(8.14946f, 13.8817f, 7.83152f, 13.75f, 7.5f, 13.75f)
-        cubicTo(7.16848f, 13.75f, 6.85054f, 13.8817f, 6.61612f, 14.1161f)
-        cubicTo(6.3817f, 14.3505f, 6.25f, 14.6685f, 6.25f, 15f)
-        moveTo(6.25f, 15f)
-        lineTo(3.125f, 15f)
-        moveTo(13.75f, 10f)
-        lineTo(16.875f, 10f)
-        moveTo(13.75f, 10f)
-        cubicTo(13.75f, 10.3315f, 13.6183f, 10.6495f, 13.3839f, 10.8839f)
-        cubicTo(13.1495f, 11.1183f, 12.8315f, 11.25f, 12.5f, 11.25f)
-        cubicTo(12.1685f, 11.25f, 11.8505f, 11.1183f, 11.6161f, 10.8839f)
-        cubicTo(11.3817f, 10.6495f, 11.25f, 10.3315f, 11.25f, 10f)
-        moveTo(13.75f, 10f)
-        cubicTo(13.75f, 9.66848f, 13.6183f, 9.35054f, 13.3839f, 9.11612f)
-        cubicTo(13.1495f, 8.8817f, 12.8315f, 8.75f, 12.5f, 8.75f)
-        cubicTo(12.1685f, 8.75f, 11.8505f, 8.8817f, 11.6161f, 9.11612f)
-        cubicTo(11.3817f, 9.35054f, 11.25f, 9.66848f, 11.25f, 10f)
-        moveTo(11.25f, 10f)
-        lineTo(3.125f, 10f)
-    }
-    drawPath(path = path0, color = Color(0xFF000000), style = Stroke(width = 1.25f, cap = StrokeCap.Round))
-}
-
 private fun DrawScope.drawIcon20History() {
     val path0 = Path().apply {
 
@@ -2650,61 +2797,6 @@ private fun DrawScope.drawIcon24Add() {
         lineTo(12.0029f, 15.998f)
     }
     drawPath(path = path2, color = Color(0xFF99A0AC), style = Stroke(width = 1.5f, cap = StrokeCap.Square))
-}
-
-private fun DrawScope.drawIcon24AdjustmentsVertical() {
-    val path0 = Path().apply {
-
-        moveTo(8.5f, 4f)
-        cubicTo(8.9142f, 4f, 9.25f, 4.3358f, 9.25f, 4.75f)
-        lineTo(9.25f, 12.0625f)
-        cubicTo(9.25f, 12.1055f, 9.2443f, 12.1474f, 9.2373f, 12.1885f)
-        cubicTo(10.1174f, 12.4939f, 10.75f, 13.3284f, 10.75f, 14.3125f)
-        cubicTo(10.75f, 15.2917f, 10.1233f, 16.1214f, 9.25f, 16.4307f)
-        lineTo(9.25f, 19.6621f)
-        cubicTo(9.25f, 20.0763f, 8.9142f, 20.4121f, 8.5f, 20.4121f)
-        cubicTo(8.0858f, 20.4121f, 7.75f, 20.0763f, 7.75f, 19.6621f)
-        lineTo(7.75f, 16.4307f)
-        cubicTo(6.8767f, 16.1214f, 6.25f, 15.2917f, 6.25f, 14.3125f)
-        cubicTo(6.25f, 13.3287f, 6.882f, 12.4942f, 7.7617f, 12.1885f)
-        cubicTo(7.7548f, 12.1475f, 7.75f, 12.1055f, 7.75f, 12.0625f)
-        lineTo(7.75f, 4.75f)
-        cubicTo(7.75f, 4.3358f, 8.0858f, 4f, 8.5f, 4f)
-        close()
-        moveTo(8.5f, 13.5625f)
-        cubicTo(8.0858f, 13.5625f, 7.75f, 13.8983f, 7.75f, 14.3125f)
-        cubicTo(7.75f, 14.7267f, 8.0858f, 15.0625f, 8.5f, 15.0625f)
-        cubicTo(8.9142f, 15.0625f, 9.25f, 14.7267f, 9.25f, 14.3125f)
-        cubicTo(9.25f, 13.8983f, 8.9142f, 13.5625f, 8.5f, 13.5625f)
-        close()
-    }
-    drawPath(path = path0, color = Color(0xFF4E5662))
-    val path1 = Path().apply {
-
-        moveTo(15.5f, 20.4121f)
-        cubicTo(15.9142f, 20.4121f, 16.25f, 20.0763f, 16.25f, 19.6621f)
-        lineTo(16.25f, 12.3496f)
-        cubicTo(16.25f, 12.3065f, 16.2443f, 12.2647f, 16.2373f, 12.2236f)
-        cubicTo(17.1174f, 11.9182f, 17.75f, 11.0837f, 17.75f, 10.0996f)
-        cubicTo(17.75f, 9.1204f, 17.1233f, 8.2907f, 16.25f, 7.9815f)
-        lineTo(16.25f, 4.75f)
-        cubicTo(16.25f, 4.3358f, 15.9142f, 4f, 15.5f, 4f)
-        cubicTo(15.0858f, 4f, 14.75f, 4.3358f, 14.75f, 4.75f)
-        lineTo(14.75f, 7.9815f)
-        cubicTo(13.8767f, 8.2907f, 13.25f, 9.1204f, 13.25f, 10.0996f)
-        cubicTo(13.25f, 11.0834f, 13.882f, 11.9179f, 14.7617f, 12.2236f)
-        cubicTo(14.7548f, 12.2646f, 14.75f, 12.3066f, 14.75f, 12.3496f)
-        lineTo(14.75f, 19.6621f)
-        cubicTo(14.75f, 20.0763f, 15.0858f, 20.4121f, 15.5f, 20.4121f)
-        close()
-        moveTo(15.5f, 10.8496f)
-        cubicTo(15.0858f, 10.8496f, 14.75f, 10.5138f, 14.75f, 10.0996f)
-        cubicTo(14.75f, 9.6854f, 15.0858f, 9.3496f, 15.5f, 9.3496f)
-        cubicTo(15.9142f, 9.3496f, 16.25f, 9.6854f, 16.25f, 10.0996f)
-        cubicTo(16.25f, 10.5138f, 15.9142f, 10.8496f, 15.5f, 10.8496f)
-        close()
-    }
-    drawPath(path = path1, color = Color(0xFF4E5662))
 }
 
 private fun DrawScope.drawIcon24Archive() {
@@ -2921,6 +3013,33 @@ private fun DrawScope.drawIcon24Delete() {
         lineTo(9f, 14.998f)
     }
     drawPath(path = path2, color = Color(0xFF848B96), style = Stroke(width = 1.5f, cap = StrokeCap.Square))
+}
+
+private fun DrawScope.drawIcon24Filter() {
+    val path0 = Path().apply {
+
+        moveTo(18.189f, 9.31766f)
+        lineTo(19.0008f, 9.31766f)
+        moveTo(5.00105f, 9.31766f)
+        lineTo(10.6832f, 9.31766f)
+        moveTo(5.81249f, 14.6831f)
+        lineTo(5.00076f, 14.6831f)
+        moveTo(19.0005f, 14.6831f)
+        lineTo(13.3184f, 14.6831f)
+        moveTo(15.5693f, 11.1257f)
+        cubicTo(14.5708f, 11.1257f, 13.7613f, 10.3162f, 13.7613f, 9.31766f)
+        cubicTo(13.7613f, 8.31913f, 14.5708f, 7.50966f, 15.5693f, 7.50966f)
+        cubicTo(16.5678f, 7.50966f, 17.3773f, 8.31913f, 17.3773f, 9.31766f)
+        cubicTo(17.3773f, 10.3162f, 16.5678f, 11.1257f, 15.5693f, 11.1257f)
+        close()
+        moveTo(8.43222f, 12.8751f)
+        cubicTo(9.43075f, 12.8751f, 10.2402f, 13.6846f, 10.2402f, 14.6831f)
+        cubicTo(10.2402f, 15.6816f, 9.43075f, 16.4911f, 8.43222f, 16.4911f)
+        cubicTo(7.43369f, 16.4911f, 6.62422f, 15.6816f, 6.62422f, 14.6831f)
+        cubicTo(6.62422f, 13.6846f, 7.43369f, 12.8751f, 8.43222f, 12.8751f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF67707D), style = Stroke(width = 1.2f, cap = StrokeCap.Round))
 }
 
 private fun DrawScope.drawIcon24Link() {
@@ -3143,7 +3262,7 @@ private fun DrawScope.drawIcon24More() {
         lineTo(3.25f, 10.75f)
         close()
     }
-    drawPath(path = path0, color = Color(0xFF848B96))
+    drawPath(path = path0, color = Color(0xFF353C46))
     val path1 = Path().apply {
 
         moveTo(10.75f, 10.75f)
@@ -3153,7 +3272,7 @@ private fun DrawScope.drawIcon24More() {
         lineTo(10.75f, 10.75f)
         close()
     }
-    drawPath(path = path1, color = Color(0xFF848B96))
+    drawPath(path = path1, color = Color(0xFF353C46))
     val path2 = Path().apply {
 
         moveTo(18.25f, 10.75f)
@@ -3163,7 +3282,7 @@ private fun DrawScope.drawIcon24More() {
         lineTo(18.25f, 10.75f)
         close()
     }
-    drawPath(path = path2, color = Color(0xFF848B96))
+    drawPath(path = path2, color = Color(0xFF353C46))
 }
 
 private fun DrawScope.drawIcon24Pause() {
@@ -3184,6 +3303,79 @@ private fun DrawScope.drawIcon24Play() {
         close()
     }
     drawPath(path = path0, color = Color(0xFFFFFFFF))
+}
+
+private fun DrawScope.drawIcon24Setting() {
+    val path0 = Path().apply {
+
+        moveTo(12.474f, 8.03f)
+        cubicTo(13.2142f, 8.11299f, 13.9152f, 8.40622f, 14.494f, 8.875f)
+        cubicTo(17.614f, 11.415f, 15.523f, 16.397f, 11.526f, 15.971f)
+        cubicTo(10.7858f, 15.888f, 10.0848f, 15.5948f, 9.506f, 15.126f)
+        cubicTo(6.386f, 12.586f, 8.477f, 7.604f, 12.474f, 8.03f)
+        close()
+        moveTo(11.727f, 10.021f)
+        cubicTo(11.297f, 10.079f, 10.894f, 10.281f, 10.587f, 10.588f)
+        cubicTo(9.242f, 11.933f, 10.392f, 14.234f, 12.273f, 13.98f)
+        cubicTo(12.703f, 13.922f, 13.106f, 13.72f, 13.413f, 13.413f)
+        cubicTo(14.758f, 12.068f, 13.608f, 9.767f, 11.727f, 10.021f)
+        close()
+        moveTo(15.102f, 2.533f)
+        cubicTo(15.516f, 2.587f, 15.911f, 2.784f, 16.28f, 2.962f)
+        cubicTo(16.806f, 3.216f, 17.218f, 3.455f, 17.7f, 3.785f)
+        cubicTo(18.06f, 4.031f, 18.513f, 4.323f, 18.746f, 4.722f)
+        cubicTo(18.991f, 5.143f, 18.926f, 5.555f, 18.923f, 6.018f)
+        cubicTo(18.9126f, 6.62424f, 19.0645f, 7.22223f, 19.363f, 7.75f)
+        cubicTo(19.604f, 8.168f, 19.939f, 8.523f, 20.333f, 8.801f)
+        cubicTo(20.938f, 9.228f, 21.567f, 9.32f, 21.807f, 10.11f)
+        cubicTo(22.065f, 10.961f, 22.088f, 13.23f, 21.75f, 14.048f)
+        cubicTo(21.667f, 14.248f, 21.533f, 14.435f, 21.371f, 14.58f)
+        cubicTo(21.158f, 14.769f, 20.887f, 14.866f, 20.643f, 15.005f)
+        cubicTo(20.1128f, 15.2991f, 19.6708f, 15.7296f, 19.363f, 16.252f)
+        cubicTo(19.0645f, 16.7798f, 18.9126f, 17.3778f, 18.923f, 17.984f)
+        cubicTo(18.925f, 18.264f, 18.976f, 18.547f, 18.918f, 18.826f)
+        cubicTo(18.8727f, 19.0406f, 18.7809f, 19.2427f, 18.649f, 19.418f)
+        cubicTo(18.107f, 20.125f, 16.134f, 21.239f, 15.265f, 21.441f)
+        cubicTo(14.462f, 21.628f, 14.067f, 21.128f, 13.395f, 20.818f)
+        cubicTo(12.9586f, 20.6123f, 12.4824f, 20.5048f, 12f, 20.503f)
+        cubicTo(11.518f, 20.503f, 11.042f, 20.616f, 10.605f, 20.818f)
+        cubicTo(9.813f, 21.184f, 9.471f, 21.713f, 8.523f, 21.379f)
+        cubicTo(7.734f, 21.1f, 6.988f, 20.689f, 6.3f, 20.218f)
+        cubicTo(5.816f, 19.887f, 5.313f, 19.55f, 5.124f, 18.974f)
+        cubicTo(5.016f, 18.643f, 5.075f, 18.326f, 5.077f, 17.984f)
+        cubicTo(5.08739f, 17.3778f, 4.93548f, 16.7798f, 4.637f, 16.252f)
+        cubicTo(4.39427f, 15.8353f, 4.06317f, 15.4769f, 3.667f, 15.202f)
+        cubicTo(3.062f, 14.775f, 2.433f, 14.682f, 2.193f, 13.893f)
+        cubicTo(1.93f, 13.025f, 1.93f, 10.977f, 2.193f, 10.109f)
+        cubicTo(2.26f, 9.89f, 2.369f, 9.705f, 2.522f, 9.535f)
+        cubicTo(2.754f, 9.274f, 3.059f, 9.167f, 3.356f, 8.998f)
+        cubicTo(3.776f, 8.759f, 4.151f, 8.442f, 4.439f, 8.053f)
+        cubicTo(4.7954f, 7.56487f, 5.01091f, 6.98823f, 5.062f, 6.386f)
+        cubicTo(5.12f, 5.749f, 4.93f, 5.134f, 5.351f, 4.584f)
+        cubicTo(5.603f, 4.256f, 5.965f, 4.014f, 6.3f, 3.785f)
+        cubicTo(6.782f, 3.455f, 7.194f, 3.216f, 7.72f, 2.962f)
+        cubicTo(8.116f, 2.771f, 8.6f, 2.52f, 9.067f, 2.518f)
+        cubicTo(9.554f, 2.516f, 9.879f, 2.779f, 10.279f, 3.013f)
+        cubicTo(10.7989f, 3.32602f, 11.3932f, 3.49417f, 12f, 3.5f)
+        cubicTo(12.482f, 3.5f, 12.958f, 3.386f, 13.395f, 3.184f)
+        cubicTo(13.976f, 2.916f, 14.414f, 2.443f, 15.102f, 2.533f)
+        close()
+        moveTo(7.064f, 5.715f)
+        cubicTo(7.183f, 7.93f, 6.066f, 9.866f, 4.087f, 10.87f)
+        cubicTo(3.98847f, 11.6211f, 3.98847f, 12.3819f, 4.087f, 13.133f)
+        cubicTo(6.066f, 14.136f, 7.183f, 16.072f, 7.064f, 18.287f)
+        cubicTo(7.674f, 18.755f, 8.312f, 19.125f, 9.022f, 19.42f)
+        cubicTo(10.882f, 18.208f, 13.118f, 18.208f, 14.978f, 19.42f)
+        cubicTo(15.6777f, 19.1302f, 16.3361f, 18.7492f, 16.936f, 18.287f)
+        cubicTo(16.817f, 16.072f, 17.934f, 14.137f, 19.913f, 13.133f)
+        cubicTo(20.0115f, 12.3819f, 20.0115f, 11.6211f, 19.913f, 10.87f)
+        cubicTo(17.934f, 9.866f, 16.817f, 7.93f, 16.936f, 5.715f)
+        cubicTo(16.3358f, 5.25269f, 15.6771f, 4.87173f, 14.977f, 4.582f)
+        cubicTo(13.118f, 5.794f, 10.882f, 5.794f, 9.023f, 4.582f)
+        cubicTo(8.32294f, 4.87173f, 7.66424f, 5.25269f, 7.064f, 5.715f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF67707D))
 }
 
 private fun DrawScope.drawIcon24Share() {

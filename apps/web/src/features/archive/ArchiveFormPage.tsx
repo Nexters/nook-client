@@ -6,13 +6,12 @@ import { useSlideScreen } from '@/app/slide-screen';
 import { EntryLoginWall } from '@/features/auth/components/LoginWall';
 import { useIsAuthenticated } from '@/features/auth/session/AuthSessionProvider';
 import { capturePostHogEvent } from '@/lib/posthog';
-import { Icon24Close } from '@/shared/icons/NookIcons';
+import { Icon24Back } from '@/shared/icons/NookIcons';
 import { cn } from '@/shared/lib/utils';
 import {
   ARCHIVE_COLORS,
   type ArchiveColor,
   BackButton,
-  Button,
   ColorChip,
   Header,
   Input,
@@ -181,16 +180,33 @@ export function ArchiveFormPage({ mode, onClose }: ArchiveFormPageProps) {
       }}
     >
       <Header
-        // 생성은 좌상단 뒤로가기 대신 우상단 닫기다(시안 273:10642) — 떠나는 길을 아래로
-        // 내려가는 전환 하나로 모은다. 편집은 옆에서 열리는 화면이라 그대로 뒤로가기다.
-        left={editing ? <BackButton /> : undefined}
-        title={editing ? '아카이브 편집' : '새 아카이브 생성'}
-        right={
-          editing ? undefined : (
-            <button type="button" onClick={slideOut} aria-label="닫기">
-              <Icon24Close />
+        // 시안 448:22741 — 생성·편집 모두 좌상단 뒤로가기 + 우상단 완료. 생성은 라우트가 아닌
+        // 오버레이라 BackButton(히스토리 뒤로 + iOS 스와이프 허용)을 쓰지 않고 같은 아이콘으로
+        // 내려가는 전환(slideOut)만 건다 — 옆으로 밀려 나가면 전환 축이 어긋난다.
+        left={
+          editing ? (
+            <BackButton />
+          ) : (
+            <button
+              type="button"
+              onClick={slideOut}
+              aria-label="닫기"
+              className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
+            >
+              <Icon24Back />
             </button>
           )
+        }
+        title={editing ? '아카이브 편집' : '새 아카이브 생성'}
+        right={
+          <button
+            type="button"
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+            className="text-b2 font-semibold text-nook-blue disabled:text-gray-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
+          >
+            완료
+          </button>
         }
       />
 
@@ -244,7 +260,7 @@ export function ArchiveFormPage({ mode, onClose }: ArchiveFormPageProps) {
           </div>
         </div>
 
-        {/* 하단 고정 액션. 키보드가 올라오면 네이티브 WebView 가 뷰포트를 줄여 함께 올라온다. */}
+        {/* 하단 액션(편집의 삭제·요청 오류). 완료는 헤더로 옮겼다(시안 448:22741). */}
         <div
           className="mt-auto flex flex-col items-center gap-4 px-4 pt-4"
           style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
@@ -264,9 +280,6 @@ export function ArchiveFormPage({ mode, onClose }: ArchiveFormPageProps) {
               {requestError.message}
             </p>
           ) : null}
-          <Button size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-            {editing ? '저장하기' : '아카이브 만들기'}
-          </Button>
         </div>
       </div>
 

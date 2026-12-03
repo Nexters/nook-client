@@ -63,6 +63,9 @@ const mocks = vi.hoisted(() => ({
   deleteArchivePosts: vi.fn(),
   issueShareLink: vi.fn(),
   removeSharedArchive: vi.fn(),
+  fetchPlaceReminder: vi.fn(),
+  updatePlaceReminder: vi.fn(),
+  fetchUnlinkedPosts: vi.fn(),
 }));
 
 vi.mock('@/features/archive/api', () => mocks);
@@ -101,6 +104,8 @@ function renderArchiveRoutes(initialPath: string) {
 
 describe('아카이브 화면', () => {
   beforeEach(() => {
+    // 보기·정렬 설정(아카이브별 localStorage)이 다음 테스트로 새지 않게 한다.
+    localStorage.clear();
     mocks.fetchArchives.mockReset().mockResolvedValue(ARCHIVES);
     mocks.fetchArchivePosts
       .mockReset()
@@ -108,6 +113,11 @@ describe('아카이브 화면', () => {
     mocks.fetchArchivePlaces
       .mockReset()
       .mockResolvedValue({ places: [], nextPage: undefined, totalElements: 0 });
+    mocks.fetchPlaceReminder
+      .mockReset()
+      .mockResolvedValue({ enabled: true, showBanner: false, unlinkedPostCount: 0 });
+    mocks.updatePlaceReminder.mockReset().mockResolvedValue(null);
+    mocks.fetchUnlinkedPosts.mockReset().mockResolvedValue({ posts: [], nextPage: undefined });
     mocks.createArchive.mockReset().mockResolvedValue(undefined);
     mocks.updateArchive.mockReset().mockResolvedValue(undefined);
     mocks.deleteArchive.mockReset().mockResolvedValue(undefined);
@@ -220,7 +230,7 @@ describe('아카이브 화면', () => {
     renderArchiveRoutes('/archive');
     fireEvent.click(await screen.findByRole('button', { name: '새 아카이브 만들기' }));
 
-    const submit = screen.getByRole('button', { name: '아카이브 만들기' });
+    const submit = screen.getByRole('button', { name: '완료' });
     expect(submit).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('아카이브 이름'), { target: { value: '토요일 모임' } });
@@ -243,7 +253,7 @@ describe('아카이브 화면', () => {
     const input = await screen.findByDisplayValue('카페');
     fireEvent.change(input, { target: { value: '동네 카페' } });
     fireEvent.click(screen.getByRole('button', { name: 'purple 아카이브 색상' }));
-    fireEvent.click(screen.getByRole('button', { name: '저장하기' }));
+    fireEvent.click(screen.getByRole('button', { name: '완료' }));
 
     await vi.waitFor(() =>
       expect(mocks.updateArchive.mock.calls[0]?.[0]).toEqual({
@@ -306,8 +316,34 @@ describe('아카이브 화면', () => {
 
     expect(await screen.findByText('을지다락')).toBeInTheDocument();
     // 장소 카드는 게시물 카드와 같은 그리드에 놓이는 세로형(PlaceCard) — 지역·업종을 보여준다.
-    expect(screen.getByText('서울 · 카페')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /을지다락/ })).toHaveTextContent('을지다락서울카페');
     expect(mocks.fetchArchivePlaces.mock.calls[0]?.[0]).toBe(1);
+  });
+
+  it('필터에서 오래된순을 적용하면 전 페이지를 받아 뒤집어 그리고, 아카이브별로 기억한다', async () => {
+    const post = (id: number) => ({ id, name: `게시물${id}`, placeCount: 0, thumbnails: [] });
+    mocks.fetchArchivePosts.mockImplementation(async (_id: number, page = 0) =>
+      page === 0
+        ? { posts: [post(4), post(3)], nextPage: 1, totalElements: 4 }
+        : { posts: [post(2), post(1)], nextPage: undefined, totalElements: 4 },
+    );
+
+    renderArchiveRoutes('/archive/1');
+
+    fireEvent.click(await screen.findByRole('button', { name: '더보기' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '아카이브 필터' }));
+    fireEvent.click(screen.getByRole('radio', { name: '오래된순' }));
+    fireEvent.click(screen.getByRole('radio', { name: '리스트형' }));
+    fireEvent.click(screen.getByRole('button', { name: '적용하기' }));
+
+    await screen.findByText('게시물1');
+    const names = screen.getAllByText(/^게시물\d$/).map((node) => node.textContent);
+    expect(names).toEqual(['게시물1', '게시물2', '게시물3', '게시물4']);
+    expect(JSON.parse(localStorage.getItem('nook.archive-view.v1.1') ?? '{}')).toEqual({
+      view: 'list',
+      sort: 'OLDEST',
+    });
+    expect(localStorage.getItem('nook.archive-view.v1.2')).toBeNull();
   });
 
   it('아카이브 상세에 게시물이 없으면 탭 없이 빈 상태를 보여준다', async () => {
@@ -644,14 +680,14 @@ describe('아카이브 화면', () => {
     async function openCreateFromList() {
       renderArchiveRoutes('/archive');
       fireEvent.click(await screen.findByRole('button', { name: '새 아카이브 만들기' }));
-      return screen.findByRole('button', { name: '아카이브 만들기' });
+      return screen.findByRole('button', { name: '완료' });
     }
 
     /** 생성 오버레이. 사라졌으면 null 이다 — 목록의 main 과 섞이지 않게 data-slot 으로 잡는다. */
     const createForm = () => document.querySelector('[data-slot="archive-form"]');
     const archiveList = () => screen.getByRole('button', { name: /카페/ });
 
-    it('좌상단 뒤로가기 대신 우상단 닫기를 두고, 좌측 스와이프는 허용하지 않는다', async () => {
+    it('좌상단 닫기는 내려가는 전환이라 좌측 스와이프를 허용하지 않는다', async () => {
       const gesture = listenBackGesture();
       await openCreateFromList();
 
@@ -697,7 +733,7 @@ describe('아카이브 화면', () => {
       fireEvent.change(screen.getByLabelText('아카이브 이름'), {
         target: { value: '토요일 모임' },
       });
-      fireEvent.click(screen.getByRole('button', { name: '아카이브 만들기' }));
+      fireEvent.click(screen.getByRole('button', { name: '완료' }));
 
       await vi.waitFor(() => expect(createForm()).toHaveClass('translate-y-full'));
       await vi.waitFor(() => expect(createForm()).toBeNull());
@@ -707,7 +743,7 @@ describe('아카이브 화면', () => {
     it('목록 밖에서 `?new` 로 들어오면 목록 위에 열고 파라미터는 지운다 — 저장 시트 경로다', async () => {
       renderArchiveRoutes('/archive?new=1');
 
-      expect(await screen.findByRole('button', { name: '아카이브 만들기' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: '완료' })).toBeInTheDocument();
       // 오버레이가 목록보다 먼저 뜬다(목록은 응답을 기다린다) — 뒤에 목록이 채워지는 것까지 본다.
       expect(await screen.findByRole('button', { name: /카페/ })).toBeInTheDocument();
       // 남겨두면 새로고침·뒤로가기로 다시 열린다.
@@ -720,6 +756,75 @@ describe('아카이브 화면', () => {
       expect(await screen.findByDisplayValue('카페')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '뒤로 가기' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '닫기' })).not.toBeInTheDocument();
+    });
+  });
+  describe('장소 미연결 배너(NOOK-419)', () => {
+    const banner = () => screen.queryByRole('region', { name: '장소 미연결 게시물 안내' });
+
+    beforeEach(() => {
+      mocks.fetchPlaceReminder.mockResolvedValue({
+        enabled: true,
+        showBanner: true,
+        unlinkedPostCount: 5,
+      });
+    });
+
+    it('대상이 있으면 개수와 함께 보인다', async () => {
+      renderArchiveRoutes('/archive');
+      expect(await screen.findByText('5개')).toBeInTheDocument();
+      expect(banner()).toBeInTheDocument();
+    });
+
+    it('설정이 꺼져 있으면(showBanner false) 보이지 않는다', async () => {
+      mocks.fetchPlaceReminder.mockResolvedValue({
+        enabled: false,
+        showBanner: false,
+        unlinkedPostCount: 5,
+      });
+      renderArchiveRoutes('/archive');
+      await screen.findByRole('button', { name: /카페/ });
+      expect(banner()).toBeNull();
+    });
+
+    it('X 는 토스트 없이 닫고, 24시간 동안은 다시 들어와도 숨긴다', async () => {
+      const first = renderArchiveRoutes('/archive');
+      await screen.findByText('5개');
+      fireEvent.click(screen.getByRole('button', { name: '미연결 게시물 안내 닫기' }));
+
+      expect(banner()).toBeNull();
+      expect(screen.queryByText(/설정에서/)).toBeNull();
+      expect(mocks.updatePlaceReminder).not.toHaveBeenCalled();
+
+      first.unmount();
+      renderArchiveRoutes('/archive');
+      await screen.findByRole('button', { name: /카페/ });
+      await vi.waitFor(() => expect(mocks.fetchPlaceReminder).toHaveBeenCalledTimes(2));
+      expect(banner()).toBeNull();
+    });
+
+    it('24시간이 지나면 다음 진입에 다시 보인다', async () => {
+      localStorage.setItem('nook.placeReminder.hiddenUntil', String(Date.now() - 1));
+      renderArchiveRoutes('/archive');
+      expect(await screen.findByText('5개')).toBeInTheDocument();
+      expect(banner()).toBeInTheDocument();
+    });
+
+    it('다시 보지 않음은 설정을 끄고 안내 토스트를 띄우며, 취소하면 다시 켠다', async () => {
+      renderArchiveRoutes('/archive');
+      await screen.findByText('5개');
+      fireEvent.click(screen.getByRole('button', { name: '다시 보지 않음' }));
+
+      await vi.waitFor(() => expect(mocks.updatePlaceReminder.mock.calls[0]?.[0]).toBe(false));
+      expect(
+        await screen.findByText('마이페이지> 설정에서 다시 킬 수 있어요.'),
+      ).toBeInTheDocument();
+      expect(banner()).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: '취소' }));
+      await vi.waitFor(() => expect(mocks.updatePlaceReminder.mock.calls[1]?.[0]).toBe(true));
+      expect(
+        await screen.findByRole('region', { name: '장소 미연결 게시물 안내' }),
+      ).toBeInTheDocument();
     });
   });
 });

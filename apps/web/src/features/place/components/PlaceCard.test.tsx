@@ -28,7 +28,8 @@ describe('PlaceCard', () => {
 
     // 실패한 건 장소 사진뿐이라 텍스트는 정상 카드와 같아야 한다.
     expect(screen.getByText('카페 온도')).toBeInTheDocument();
-    expect(screen.getByText('서울 · 카페')).toBeInTheDocument();
+    expect(screen.getByText('서울')).toBeInTheDocument();
+    expect(screen.getByText('카페')).toBeInTheDocument();
     expect(screen.queryByText('불러오지 못했어요.')).not.toBeInTheDocument();
   });
 
