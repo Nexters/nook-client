@@ -56,7 +56,8 @@ export function PostSharePreview() {
   const sheetOpen = step === 4;
 
   return (
-    <div className="relative -mx-4 -mt-5 h-[300px] overflow-hidden">
+    // 바깥 미리보기 프레임(rounded-t-xl)과 같은 모서리로 잘라, 딤이 프레임 밖으로 비어져 나오지 않게 한다.
+    <div className="relative -mx-4 -mt-5 h-[300px] overflow-hidden rounded-t-xl">
       {/* 게시물 상세 헤더 — 뒤로가기 / 더보기 */}
       <div className="flex h-12 items-center justify-between px-4">
         <Icon24Back />
