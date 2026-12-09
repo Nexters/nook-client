@@ -178,7 +178,6 @@ function SavedPostCard({
         <ExpandableCaption
           caption={post.caption}
           lines={2}
-          inlineToggle
           toggleClassName="self-end font-semibold"
           className="w-full"
         />

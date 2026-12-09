@@ -62,14 +62,12 @@ function useInlineTruncation(caption: string, lines: number, enabled: boolean) {
 }
 
 /**
- * 게시물 본문 — 접혀 있을 땐 한 줄만 보이고 "더보기"로 펼친다.
+ * 게시물 본문 — 접혀 있을 땐 `lines` 줄만 보이고, 접힌 본문 마지막 글자 뒤의 "… 더보기"로
+ * 펼친다(NOOK-456). 본문이 `lines` 줄 안에 다 들어가면 더보기를 띄우지 않는다.
  *
  * 펼친 뒤엔 "접기" 버튼뿐 아니라 본문을 다시 눌러도 접힌다. 긴 본문을 펼치면 접기
  * 버튼이 화면 아래로 밀려나서, 읽던 자리에서 바로 접을 수 있어야 한다. 접힌 본문은
  * 그대로 텍스트다 — 펼치는 건 "더보기" 뿐이다.
- *
- * `inlineToggle` 이면 "더보기"를 본문 아래 줄이 아니라 접힌 본문 마지막 글자 뒤에 붙이고,
- * 본문이 `lines` 줄 안에 다 들어가면 더보기를 띄우지 않는다(장소 상세 저장된 게시물, NOOK-456).
  *
  * 접는 본문은 `tabIndex={-1}` 로 탭 순서에서 뺀다 — 키보드·보조기기는 바로 아래
  * "접기" 버튼으로 같은 일을 하므로 탭 정지점이 둘일 이유가 없다.
@@ -77,26 +75,19 @@ function useInlineTruncation(caption: string, lines: number, enabled: boolean) {
 export function ExpandableCaption({
   caption,
   lines = 1,
-  inlineToggle = false,
   toggleClassName,
   className,
 }: {
   caption: string;
   /** 접힌 상태에서 보여줄 줄 수. */
   lines?: 1 | 2;
-  /** 접힌 상태의 "더보기"를 본문 끝에 이어 붙인다. */
-  inlineToggle?: boolean;
-  /** 더보기/접기 버튼 스타일 덮어쓰기 — 쓰는 카드마다 정렬·굵기가 다르다. */
+  /** 펼친 뒤 "접기" 버튼 스타일 덮어쓰기 — 쓰는 카드마다 정렬·굵기가 다르다. */
   toggleClassName?: string;
   className?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const bodyRef = useRef<HTMLButtonElement>(null);
-  const { measureRef, textRef, cut } = useInlineTruncation(
-    caption,
-    lines,
-    inlineToggle && !expanded,
-  );
+  const { measureRef, textRef, cut } = useInlineTruncation(caption, lines, !expanded);
 
   /**
    * 본문을 드래그하거나 길게 눌러 텍스트를 고르면 손을 뗄 때 click 이 따라온다 —
@@ -114,7 +105,7 @@ export function ExpandableCaption({
     'text-b2 font-medium text-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100';
   const bodyText = 'whitespace-pre-wrap text-b2 font-normal text-gray-80';
 
-  if (inlineToggle && !expanded) {
+  if (!expanded) {
     return (
       <div className={cn('relative flex flex-col', className)}>
         {/* 긴 URL 이 가로로 넘치면 높이로 잴 수 없어 break-words 로 줄을 바꾼다. */}
@@ -153,25 +144,21 @@ export function ExpandableCaption({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      {expanded ? (
-        <button
-          ref={bodyRef}
-          type="button"
-          tabIndex={-1}
-          onClick={collapseUnlessSelecting}
-          className={cn('select-text text-left', bodyText)}
-        >
-          {caption}
-        </button>
-      ) : (
-        <p className={cn(bodyText, lines === 2 ? 'line-clamp-2' : 'line-clamp-1')}>{caption}</p>
-      )}
+      <button
+        ref={bodyRef}
+        type="button"
+        tabIndex={-1}
+        onClick={collapseUnlessSelecting}
+        className={cn('select-text text-left', bodyText)}
+      >
+        {caption}
+      </button>
       <button
         type="button"
-        onClick={() => setExpanded((prev) => !prev)}
+        onClick={() => setExpanded(false)}
         className={cn('self-start', toggleBase, toggleClassName)}
       >
-        {expanded ? '접기' : '더보기'}
+        접기
       </button>
     </div>
   );
