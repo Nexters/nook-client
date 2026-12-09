@@ -23,7 +23,8 @@ import { OriginalPostLink } from './OriginalPostLink';
  * 여기는 재생하지 않는 자리라 영상은 포스터(`thumbnailUrl`)를 먼저 그리고, 없으면 첫 프레임이다.
  *
  * 본문은 `ExpandableCaption` 에 맡긴다 — 게시물 상세와 같이 "더보기"로 펼치고,
- * 펼친 뒤엔 "접기" 버튼이나 본문을 눌러 접는다. 여기선 2줄로 접는다.
+ * 펼친 뒤엔 "접기" 버튼이나 본문을 눌러 접는다. 여기선 2줄로 접고, 더보기는 접힌
+ * 본문 끝에 이어 붙인다(NOOK-456).
  */
 /** 단일 미디어가 앉는 프레임. 375 폭 기준 343x212 를 비율로 고정한다. */
 const SINGLE_FRAME = 'aspect-[343/212] w-full';
@@ -177,6 +178,7 @@ function SavedPostCard({
         <ExpandableCaption
           caption={post.caption}
           lines={2}
+          inlineToggle
           toggleClassName="self-end font-semibold"
           className="w-full"
         />
