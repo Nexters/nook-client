@@ -66,6 +66,8 @@ enum NookIconName {
     case icon32ArchiveSelected
     case icon32ArchiveUnselected
     case icon32Delete
+    case icon32DiscoverSelected
+    case icon32DiscoverUnselected
     case icon32Edit
     case icon32MapSelected
     case icon32MapUnselected
@@ -213,6 +215,10 @@ enum NookIconName {
         case .icon32ArchiveUnselected:
             return (CGSize(width: 32, height: 32), CGSize(width: 32, height: 32))
         case .icon32Delete:
+            return (CGSize(width: 32, height: 32), CGSize(width: 32, height: 32))
+        case .icon32DiscoverSelected:
+            return (CGSize(width: 32, height: 32), CGSize(width: 32, height: 32))
+        case .icon32DiscoverUnselected:
             return (CGSize(width: 32, height: 32), CGSize(width: 32, height: 32))
         case .icon32Edit:
             return (CGSize(width: 32, height: 32), CGSize(width: 32, height: 32))
@@ -3128,6 +3134,53 @@ struct NookIcon: View {
             path2.move(to: CGPoint(x: 20, y: 11.998))
             path2.addLine(to: CGPoint(x: 12, y: 19.998))
             context.stroke(path2, with: .color(Color(red: 0.517647, green: 0.545098, blue: 0.588235)), style: StrokeStyle(lineWidth: 2, lineCap: .square))
+        case .icon32DiscoverSelected:
+            var path0 = Path()
+            path0.move(to: CGPoint(x: 16, y: 26))
+            path0.addCurve(to: CGPoint(x: 6, y: 16), control1: CGPoint(x: 10.4772, y: 26), control2: CGPoint(x: 6, y: 21.5228))
+            path0.addCurve(to: CGPoint(x: 16, y: 6), control1: CGPoint(x: 6, y: 10.4772), control2: CGPoint(x: 10.4772, y: 6))
+            path0.addCurve(to: CGPoint(x: 26, y: 16), control1: CGPoint(x: 21.5228, y: 6), control2: CGPoint(x: 26, y: 10.4772))
+            path0.addCurve(to: CGPoint(x: 16, y: 26), control1: CGPoint(x: 26, y: 21.5228), control2: CGPoint(x: 21.5228, y: 26))
+            path0.closeSubpath()
+            context.fill(path0, with: .color(Color(red: 0.121569, green: 0.121569, blue: 0.121569)))
+            context.stroke(path0, with: .color(Color(red: 0.121569, green: 0.121569, blue: 0.121569)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            var path1 = Path()
+            path1.move(to: CGPoint(x: 5, y: 16))
+            path1.addLine(to: CGPoint(x: 11.5556, y: 16))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addLine(to: CGPoint(x: 20.4444, y: 16))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addCurve(to: CGPoint(x: 16, y: 26), control1: CGPoint(x: 11.5556, y: 21.5228), control2: CGPoint(x: 13.5454, y: 26))
+            path1.addCurve(to: CGPoint(x: 20.4444, y: 16), control1: CGPoint(x: 18.4546, y: 26), control2: CGPoint(x: 20.4444, y: 21.5228))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addCurve(to: CGPoint(x: 16, y: 6), control1: CGPoint(x: 11.5556, y: 10.4772), control2: CGPoint(x: 13.5454, y: 6))
+            path1.addCurve(to: CGPoint(x: 20.4444, y: 16), control1: CGPoint(x: 18.4546, y: 6), control2: CGPoint(x: 20.4444, y: 10.4772))
+            path1.move(to: CGPoint(x: 20.4444, y: 16))
+            path1.addLine(to: CGPoint(x: 27, y: 16))
+            context.stroke(path1, with: .color(Color(red: 1.000000, green: 1.000000, blue: 1.000000)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        case .icon32DiscoverUnselected:
+            var path0 = Path()
+            path0.move(to: CGPoint(x: 16, y: 26))
+            path0.addCurve(to: CGPoint(x: 6, y: 16), control1: CGPoint(x: 10.4772, y: 26), control2: CGPoint(x: 6, y: 21.5228))
+            path0.addCurve(to: CGPoint(x: 16, y: 6), control1: CGPoint(x: 6, y: 10.4772), control2: CGPoint(x: 10.4772, y: 6))
+            path0.addCurve(to: CGPoint(x: 26, y: 16), control1: CGPoint(x: 21.5228, y: 6), control2: CGPoint(x: 26, y: 10.4772))
+            path0.addCurve(to: CGPoint(x: 16, y: 26), control1: CGPoint(x: 26, y: 21.5228), control2: CGPoint(x: 21.5228, y: 26))
+            path0.closeSubpath()
+            context.stroke(path0, with: .color(Color(red: 0.792157, green: 0.807843, blue: 0.831373)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            var path1 = Path()
+            path1.move(to: CGPoint(x: 6, y: 16))
+            path1.addLine(to: CGPoint(x: 11.5556, y: 16))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addLine(to: CGPoint(x: 20.4444, y: 16))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addCurve(to: CGPoint(x: 16, y: 26), control1: CGPoint(x: 11.5556, y: 21.5228), control2: CGPoint(x: 13.5454, y: 26))
+            path1.addCurve(to: CGPoint(x: 20.4444, y: 16), control1: CGPoint(x: 18.4546, y: 26), control2: CGPoint(x: 20.4444, y: 21.5228))
+            path1.move(to: CGPoint(x: 11.5556, y: 16))
+            path1.addCurve(to: CGPoint(x: 16, y: 6), control1: CGPoint(x: 11.5556, y: 10.4772), control2: CGPoint(x: 13.5454, y: 6))
+            path1.addCurve(to: CGPoint(x: 20.4444, y: 16), control1: CGPoint(x: 18.4546, y: 6), control2: CGPoint(x: 20.4444, y: 10.4772))
+            path1.move(to: CGPoint(x: 20.4444, y: 16))
+            path1.addLine(to: CGPoint(x: 26, y: 16))
+            context.stroke(path1, with: .color(Color(red: 0.792157, green: 0.807843, blue: 0.831373)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         case .icon32Edit:
             let path0 = Path(ellipseIn: CGRect(x: 2.5, y: 2.5, width: 27, height: 27))
             context.fill(path0, with: .color(Color(red: 1.000000, green: 1.000000, blue: 1.000000)))

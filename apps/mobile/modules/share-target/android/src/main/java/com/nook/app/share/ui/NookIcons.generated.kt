@@ -79,6 +79,8 @@ enum class NookIconName {
     Icon32ArchiveSelected,
     Icon32ArchiveUnselected,
     Icon32Delete,
+    Icon32DiscoverSelected,
+    Icon32DiscoverUnselected,
     Icon32Edit,
     Icon32MapSelected,
     Icon32MapUnselected,
@@ -166,6 +168,8 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon32ArchiveSelected -> 32f to 32f
             NookIconName.Icon32ArchiveUnselected -> 32f to 32f
             NookIconName.Icon32Delete -> 32f to 32f
+            NookIconName.Icon32DiscoverSelected -> 32f to 32f
+            NookIconName.Icon32DiscoverUnselected -> 32f to 32f
             NookIconName.Icon32Edit -> 32f to 32f
             NookIconName.Icon32MapSelected -> 32f to 32f
             NookIconName.Icon32MapUnselected -> 32f to 32f
@@ -251,6 +255,8 @@ fun NookIcon(name: NookIconName, modifier: Modifier = Modifier) {
             NookIconName.Icon32ArchiveSelected -> drawIcon32ArchiveSelected()
             NookIconName.Icon32ArchiveUnselected -> drawIcon32ArchiveUnselected()
             NookIconName.Icon32Delete -> drawIcon32Delete()
+            NookIconName.Icon32DiscoverSelected -> drawIcon32DiscoverSelected()
+            NookIconName.Icon32DiscoverUnselected -> drawIcon32DiscoverUnselected()
             NookIconName.Icon32Edit -> drawIcon32Edit()
             NookIconName.Icon32MapSelected -> drawIcon32MapSelected()
             NookIconName.Icon32MapUnselected -> drawIcon32MapUnselected()
@@ -3554,6 +3560,65 @@ private fun DrawScope.drawIcon32Delete() {
         lineTo(12f, 19.998f)
     }
     drawPath(path = path2, color = Color(0xFF848B96), style = Stroke(width = 2f, cap = StrokeCap.Square))
+}
+
+private fun DrawScope.drawIcon32DiscoverSelected() {
+    val path0 = Path().apply {
+
+        moveTo(16f, 26f)
+        cubicTo(10.4772f, 26f, 6f, 21.5228f, 6f, 16f)
+        cubicTo(6f, 10.4772f, 10.4772f, 6f, 16f, 6f)
+        cubicTo(21.5228f, 6f, 26f, 10.4772f, 26f, 16f)
+        cubicTo(26f, 21.5228f, 21.5228f, 26f, 16f, 26f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFF1F1F1F))
+    drawPath(path = path0, color = Color(0xFF1F1F1F), style = Stroke(width = 1.6f, cap = StrokeCap.Round))
+    val path1 = Path().apply {
+
+        moveTo(5f, 16f)
+        lineTo(11.5556f, 16f)
+        moveTo(11.5556f, 16f)
+        lineTo(20.4444f, 16f)
+        moveTo(11.5556f, 16f)
+        cubicTo(11.5556f, 21.5228f, 13.5454f, 26f, 16f, 26f)
+        cubicTo(18.4546f, 26f, 20.4444f, 21.5228f, 20.4444f, 16f)
+        moveTo(11.5556f, 16f)
+        cubicTo(11.5556f, 10.4772f, 13.5454f, 6f, 16f, 6f)
+        cubicTo(18.4546f, 6f, 20.4444f, 10.4772f, 20.4444f, 16f)
+        moveTo(20.4444f, 16f)
+        lineTo(27f, 16f)
+    }
+    drawPath(path = path1, color = Color(0xFFFFFFFF), style = Stroke(width = 1.6f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawIcon32DiscoverUnselected() {
+    val path0 = Path().apply {
+
+        moveTo(16f, 26f)
+        cubicTo(10.4772f, 26f, 6f, 21.5228f, 6f, 16f)
+        cubicTo(6f, 10.4772f, 10.4772f, 6f, 16f, 6f)
+        cubicTo(21.5228f, 6f, 26f, 10.4772f, 26f, 16f)
+        cubicTo(26f, 21.5228f, 21.5228f, 26f, 16f, 26f)
+        close()
+    }
+    drawPath(path = path0, color = Color(0xFFCACED4), style = Stroke(width = 1.6f, cap = StrokeCap.Round))
+    val path1 = Path().apply {
+
+        moveTo(6f, 16f)
+        lineTo(11.5556f, 16f)
+        moveTo(11.5556f, 16f)
+        lineTo(20.4444f, 16f)
+        moveTo(11.5556f, 16f)
+        cubicTo(11.5556f, 21.5228f, 13.5454f, 26f, 16f, 26f)
+        cubicTo(18.4546f, 26f, 20.4444f, 21.5228f, 20.4444f, 16f)
+        moveTo(11.5556f, 16f)
+        cubicTo(11.5556f, 10.4772f, 13.5454f, 6f, 16f, 6f)
+        cubicTo(18.4546f, 6f, 20.4444f, 10.4772f, 20.4444f, 16f)
+        moveTo(20.4444f, 16f)
+        lineTo(26f, 16f)
+    }
+    drawPath(path = path1, color = Color(0xFFCACED4), style = Stroke(width = 1.6f, cap = StrokeCap.Round))
 }
 
 private fun DrawScope.drawIcon32Edit() {

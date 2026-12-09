@@ -33,6 +33,14 @@ export function installPrototypeSafeAreas(frame: HTMLIFrameElement) {
     observer?.disconnect();
     doc = frame.contentDocument;
     if (!doc) return;
+    // 실제 iOS 처럼 스크롤바를 그리지 않는다 — 데스크톱 브라우저는 iframe 안에 스크롤바를 그려
+    // 375 폭 화면 오른쪽을 가린다. 미리보기 전용이라 앱·웹 빌드에는 영향이 없다.
+    if (!doc.getElementById('prototype-hide-scrollbar')) {
+      const hide = doc.createElement('style');
+      hide.id = 'prototype-hide-scrollbar';
+      hide.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none}';
+      doc.head.append(hide);
+    }
     doc.documentElement.style.setProperty('--prototype-safe-top', '54px');
     doc.documentElement.style.setProperty(
       '--prototype-safe-bottom',

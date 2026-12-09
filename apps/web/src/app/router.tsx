@@ -17,6 +17,9 @@ import {
   RedirectAuthenticated,
   RequireOnboarding,
 } from '@/features/auth/session/AuthRouteGuards';
+import { DiscoverArchivePage } from '@/features/discover/DiscoverArchivePage';
+import { DiscoverPage } from '@/features/discover/DiscoverPage';
+import { DiscoverPostPage } from '@/features/discover/DiscoverPostPage';
 import { MapPage } from '@/features/map/MapPage';
 import { PlacePostsPage } from '@/features/map/PlacePostsPage';
 import { ContactPage } from '@/features/my/ContactPage';
@@ -130,6 +133,14 @@ export const router = createBrowserRouter([
             path: 'place/:placeId/posts',
             element: <PlacePostsPage />,
           },
+          // Discover(NOOK-411) — 서버 API 전이라 로컬 프로토타입에서만 연다.
+          ...(env.localPrototype
+            ? [
+                { path: 'discover', element: <DiscoverPage /> },
+                { path: 'discover/archive/:archiveId', element: <DiscoverArchivePage /> },
+                { path: 'discover/post/:postId', element: <DiscoverPostPage /> },
+              ]
+            : []),
           {
             path: 'my/settings',
             element: <SettingsPage />,

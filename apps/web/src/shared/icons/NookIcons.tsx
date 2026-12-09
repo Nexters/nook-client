@@ -1627,6 +1627,68 @@ export function Icon32Delete({ size, width, height, ...props }: NookIconProps) {
   );
 }
 
+export function Icon32DiscoverSelected({ size, width, height, ...props }: NookIconProps) {
+  const renderedWidth = width ?? size ?? 32;
+  const renderedHeight = height ?? (size === undefined ? 32 : size * 1);
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width={renderedWidth}
+      height={renderedHeight}
+      fill="none"
+      role="presentation"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M16 26C10.4772 26 6 21.5228 6 16C6 10.4772 10.4772 6 16 6C21.5228 6 26 10.4772 26 16C26 21.5228 21.5228 26 16 26Z"
+        fill="#1F1F1F"
+        stroke="#1F1F1F"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M5 16H11.5556M11.5556 16H20.4444M11.5556 16C11.5556 21.5228 13.5454 26 16 26C18.4546 26 20.4444 21.5228 20.4444 16M11.5556 16C11.5556 10.4772 13.5454 6 16 6C18.4546 6 20.4444 10.4772 20.4444 16M20.4444 16H27"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function Icon32DiscoverUnselected({ size, width, height, ...props }: NookIconProps) {
+  const renderedWidth = width ?? size ?? 32;
+  const renderedHeight = height ?? (size === undefined ? 32 : size * 1);
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width={renderedWidth}
+      height={renderedHeight}
+      fill="none"
+      role="presentation"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M16 26C10.4772 26 6 21.5228 6 16C6 10.4772 10.4772 6 16 6C21.5228 6 26 10.4772 26 16C26 21.5228 21.5228 26 16 26Z"
+        fill="none"
+        stroke="#CACED4"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6 16H11.5556M11.5556 16H20.4444M11.5556 16C11.5556 21.5228 13.5454 26 16 26C18.4546 26 20.4444 21.5228 20.4444 16M11.5556 16C11.5556 10.4772 13.5454 6 16 6C18.4546 6 20.4444 10.4772 20.4444 16M20.4444 16H26"
+        fill="none"
+        stroke="#CACED4"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Icon32Edit({ size, width, height, ...props }: NookIconProps) {
   const renderedWidth = width ?? size ?? 32;
   const renderedHeight = height ?? (size === undefined ? 32 : size * 1);

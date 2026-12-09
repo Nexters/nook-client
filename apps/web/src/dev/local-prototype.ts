@@ -457,6 +457,45 @@ export async function localPrototypeRequest(
       return success(place);
     }
   }
+  // Discover(NOOK-411) — 서버 API 가 아직 없어 로컬에서만 모사한다. 저장은 원본 구독이 아니라
+  // 내 아카이브에 독립 저장본을 만든다.
+  if (path === '/discover/saved' && method === 'GET') return success(db.discoverSaved ?? {});
+  const discoverSave = path.match(/^\/discover\/posts\/(\d+)\/save$/);
+  if (discoverSave && method === 'POST') {
+    const groupIds: number[] = Array.isArray(body.groupIds) ? body.groupIds : [];
+    if (!groupIds.length) throw new Error('내 아카이브를 선택해주세요.');
+    db.discoverSaved ??= {};
+    const existing = db.posts.find(
+      (post) => post.postId === db.discoverSaved?.[discoverSave[1] ?? ''],
+    );
+    if (existing) {
+      existing.groups = postGroups(groupIds);
+      return success({ postId: existing.postId });
+    }
+    const placeIds: number[] = body.placeIds ?? [];
+    const copy: PrototypeData['posts'][number] = {
+      postId: Math.max(0, ...db.posts.map((post) => post.postId)) + 1,
+      title: body.title,
+      body: body.caption,
+      canonicalUrl: 'https://www.instagram.com/',
+      authorIdentifier: String(body.authorHandle ?? '').replace(/^@/, ''),
+      memo: body.memo ?? null,
+      groups: postGroups(groupIds),
+      hashtags: [],
+      media: [{ sequence: 0, type: 'IMAGE', url: body.image }],
+      places: placeIds.flatMap((id, sequence) => {
+        const place = db.places.find((item) => item.id === id);
+        return place ? [{ ...place, sequence }] : [];
+      }),
+      placeParsingStatus: 'COMPLETED',
+      processingStatus: 'COMPLETED',
+      processingPercent: 100,
+      savedAt: new Date().toISOString(),
+    };
+    db.posts.unshift(copy);
+    db.discoverSaved[discoverSave[1] ?? ''] = copy.postId;
+    return success({ postId: copy.postId });
+  }
   if (path === '/posts/groups' && method === 'PUT') {
     for (const post of db.posts.filter((item) => body.postIds?.includes(item.postId)))
       post.groups = postGroups(body.groupIds ?? []);

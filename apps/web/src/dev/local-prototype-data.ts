@@ -8,6 +8,8 @@ import type {
 export interface PrototypeData {
   dataVersion: number;
   placeReminderEnabled?: boolean;
+  /** Discover 원본 게시물 ID → 독립 저장한 내 게시물 ID. */
+  discoverSaved?: Record<string, number>;
   profile: MemberProfileResponse;
   groups: GroupResponse[];
   places: PlaceDetailResponse[];

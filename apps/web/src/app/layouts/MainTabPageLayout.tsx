@@ -27,8 +27,10 @@ export function markTabRootNavigation() {
 
 interface MainTabPageLayoutProps {
   children: ReactNode;
-  variant?: 'gray' | 'transparent';
+  variant?: 'gray' | 'white' | 'transparent';
   headerRight?: ReactNode;
+  /** 로고 헤더 가운데 슬롯(Discover 의 추천 / 내 피드 탭). */
+  headerTitle?: ReactNode;
 }
 
 /** map/archive/my 최상위 탭 화면이 공유하는 safe area와 로고 헤더 레이아웃. */
@@ -36,6 +38,7 @@ export function MainTabPageLayout({
   children,
   variant = 'gray',
   headerRight,
+  headerTitle,
 }: MainTabPageLayoutProps) {
   const overlay = variant === 'transparent';
   const navigate = useNavigate();
@@ -81,13 +84,13 @@ export function MainTabPageLayout({
   // 기본값은 gray-0(흰색, global.css)이라 회색 화면에서는 흰 띠가 어색하게 비친다 —
   // 이 레이아웃이 떠 있는 동안만 화면과 같은 회색으로 맞춘다.
   useLayoutEffect(() => {
-    if (overlay) return undefined;
+    if (variant !== 'gray') return undefined;
     const previous = document.body.style.backgroundColor;
     document.body.style.backgroundColor = 'var(--color-gray-10)';
     return () => {
       document.body.style.backgroundColor = previous;
     };
-  }, [overlay]);
+  }, [variant]);
 
   const handleLogoTap = () => {
     if (logoTapResetTimer.current) clearTimeout(logoTapResetTimer.current);
@@ -120,6 +123,7 @@ export function MainTabPageLayout({
     <Header
       variant={variant}
       right={headerRight}
+      title={headerTitle}
       left={
         env.enableDevRoutes ? (
           <button
@@ -153,7 +157,7 @@ export function MainTabPageLayout({
   // gray(아카이브·마이)는 상세 화면들과 같은 구조다 — 콘텐츠는 문서 흐름(#root 스크롤)에 두고
   // 헤더만 화면에 고정한다.
   return (
-    <PinnedHeaderLayout header={header} background="gray">
+    <PinnedHeaderLayout header={header} background={variant === 'white' ? 'white' : 'gray'}>
       {children}
     </PinnedHeaderLayout>
   );
