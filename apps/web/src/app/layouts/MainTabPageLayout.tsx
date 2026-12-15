@@ -31,6 +31,8 @@ interface MainTabPageLayoutProps {
   headerRight?: ReactNode;
   /** 로고 헤더 가운데 슬롯(Discover 의 추천 / 내 피드 탭). */
   headerTitle?: ReactNode;
+  /** Discover 시안(1154:28734)은 워드마크 없이 캐릭터만 둔다. */
+  logo?: 'wordmark' | 'character';
 }
 
 /** map/archive/my 최상위 탭 화면이 공유하는 safe area와 로고 헤더 레이아웃. */
@@ -39,6 +41,7 @@ export function MainTabPageLayout({
   variant = 'gray',
   headerRight,
   headerTitle,
+  logo: logoKind = 'wordmark',
 }: MainTabPageLayoutProps) {
   const overlay = variant === 'transparent';
   const navigate = useNavigate();
@@ -112,10 +115,13 @@ export function MainTabPageLayout({
   // 필요 없어 드래그·터치 콜아웃·선택을 모두 끈다.
   const logo = (
     <img
-      src={nookLogo}
+      src={logoKind === 'character' ? '/discover/header-character.svg' : nookLogo}
       alt="nook"
       draggable={false}
-      className="h-[32px] w-[84px] select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]"
+      className={cn(
+        logoKind === 'character' ? 'h-[32px] w-[54px]' : 'h-[32px] w-[84px]',
+        'select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]',
+      )}
     />
   );
 

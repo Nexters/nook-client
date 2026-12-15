@@ -20,6 +20,7 @@ import {
 import { DiscoverArchivePage } from '@/features/discover/DiscoverArchivePage';
 import { DiscoverPage } from '@/features/discover/DiscoverPage';
 import { DiscoverPostPage } from '@/features/discover/DiscoverPostPage';
+import { DiscoverSaversPage } from '@/features/discover/DiscoverSaversPage';
 import { MapPage } from '@/features/map/MapPage';
 import { PlacePostsPage } from '@/features/map/PlacePostsPage';
 import { ContactPage } from '@/features/my/ContactPage';
@@ -139,6 +140,7 @@ export const router = createBrowserRouter([
                 { path: 'discover', element: <DiscoverPage /> },
                 { path: 'discover/archive/:archiveId', element: <DiscoverArchivePage /> },
                 { path: 'discover/post/:postId', element: <DiscoverPostPage /> },
+                { path: 'discover/post/:postId/savers', element: <DiscoverSaversPage /> },
               ]
             : []),
           {

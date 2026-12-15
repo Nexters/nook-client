@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useHideBottomMenu } from '@/app/bottom-menu-visibility';
 import { PinnedHeaderLayout } from '@/app/layouts/PinnedHeaderLayout';
 import { useLoginGate } from '@/features/auth/session/useLoginGate';
@@ -9,7 +9,7 @@ import { ExpandableCaption } from '@/features/post/components/ExpandableCaption'
 import { OriginalPostLink } from '@/features/post/components/OriginalPostLink';
 import { PostImages } from '@/features/post/components/PostImages';
 import { SavePostSheet } from '@/features/share/components/SavePostSheet';
-import { Icon24ArchiveAdd, Icon24ArchiveCheck, Icon24Share } from '@/shared/icons/NookIcons';
+import { Icon24ArchiveCheck } from '@/shared/icons/NookIcons';
 import { useToast } from '@/shared/toast';
 import { BackButton, Header } from '@/shared/ui';
 import {
@@ -49,7 +49,12 @@ export function DiscoverPostPage() {
       contentStyle={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
     >
       <main>
-        <p className="p-4 text-b3 text-gray-60">{savedCount}명이 저장함</p>
+        <Link
+          to={`/discover/post/${post.id}/savers`}
+          className="block p-4 text-b3 text-gray-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100 focus-visible:ring-inset"
+        >
+          {savedCount}명이 저장함
+        </Link>
         <PostImages media={[{ type: 'IMAGE', url: post.image }]} onImageClick={() => {}} />
         <div className="flex flex-col gap-2 px-4 pt-3">
           <h1 className="text-h1 font-semibold text-gray-100">{post.title}</h1>
@@ -98,14 +103,25 @@ export function DiscoverPostPage() {
             aria-label={savedPostId ? '내 아카이브에 저장됨' : '아카이브 추가'}
             onClick={() => gate('아카이브 서비스는 로그인이 필요해요', () => setSheetOpen(true))}
           >
-            {savedPostId ? <Icon24ArchiveCheck /> : <Icon24ArchiveAdd />}
+            {savedPostId ? (
+              <Icon24ArchiveCheck />
+            ) : (
+              // 시안 레이어가 세로로 뒤집혀 있다(-scale-y-100).
+              <img
+                src="/discover/archive-plus.svg"
+                alt=""
+                width={24}
+                height={24}
+                className="-scale-y-100"
+              />
+            )}
           </button>
           <button
             type="button"
             aria-label="공유"
             onClick={() => showToast({ variant: 'simple', title: '링크를 복사했어요' })}
           >
-            <Icon24Share />
+            <img src="/discover/arrow-up-tray.svg" alt="" width={24} height={24} />
           </button>
         </div>,
         document.body,

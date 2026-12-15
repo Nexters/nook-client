@@ -9,9 +9,12 @@ import type { ArchiveSubscriber } from '../types';
  */
 export function ArchiveSubscriberList({
   archiveName,
+  title = '추가한 사람',
   query,
 }: {
   archiveName?: string;
+  /** 제목 줄 문구 — Discover 게시물은 `저장한 사람`. */
+  title?: string;
   query: {
     data?: ArchiveSubscriber[];
     isError: boolean;
@@ -26,7 +29,7 @@ export function ArchiveSubscriberList({
     <PinnedHeaderLayout header={<Header left={<BackButton />} title={archiveName} />}>
       {/* 시안: 단일 탭 모양의 제목 줄(높이 54, 아래 gray-90 선). */}
       <h2 className="flex h-13.5 items-center justify-center border-gray-90 border-b text-b2 font-semibold text-gray-100">
-        추가한 사람
+        {title}
       </h2>
       {query.isError ? (
         <p className="pt-10 text-center text-b2 text-gray-60">목록을 불러오지 못했어요</p>

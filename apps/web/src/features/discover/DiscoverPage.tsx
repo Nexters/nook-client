@@ -4,7 +4,7 @@ import { MainTabPageLayout } from '@/app/layouts/MainTabPageLayout';
 import { CollectionCard } from '@/features/archive/components/CollectionCard';
 import { useInfiniteScrollSentinel } from '@/shared/lib/useInfiniteScrollSentinel';
 import { cn } from '@/shared/lib/utils';
-import { Thumbnail } from '@/shared/ui';
+import { COLOR_BG_CLASS } from '@/shared/ui/color-chip';
 import {
   DISCOVER_ARCHIVES,
   DISCOVER_FEED,
@@ -73,6 +73,7 @@ export function DiscoverPage() {
   return (
     <MainTabPageLayout
       variant="white"
+      logo="character"
       headerTitle={
         <div className="flex" role="tablist">
           {(
@@ -97,8 +98,8 @@ export function DiscoverPage() {
           ))}
         </div>
       }
-      // 로고 폭만큼 오른쪽을 비워 탭이 화면 가운데에 오게 한다.
-      headerRight={<span aria-hidden="true" className="w-[84px]" />}
+      // 캐릭터 폭만큼 오른쪽을 비워 탭이 화면 가운데에 오게 한다.
+      headerRight={<span aria-hidden="true" className="w-[54px]" />}
     >
       {tab === 'recommend' ? (
         <main className="pb-24">
@@ -229,8 +230,8 @@ function CurationCard({ archive, onClick }: { archive: DiscoverArchive; onClick:
 }
 
 /**
- * 내 피드(NOOK-417) — Figma 시안이 아직 없어 기획 문서 기준으로 구성했다. 내 아카이브와
- * 추가한 남의 아카이브의 새 게시물을 추가된 시점 최신순으로 하나의 피드에 모은다.
+ * 내 피드(NOOK-417 · Figma 1154:28935). 내 아카이브와 추가한 남의 아카이브의 새 게시물을
+ * 추가된 시점 최신순으로 모은다. 사진은 회색 판 가운데에 세로로 놓인다.
  */
 function MyFeed({
   onOpenPost,
@@ -240,43 +241,60 @@ function MyFeed({
   onOpenArchive: (archiveId: number) => void;
 }) {
   return (
-    <main className="flex flex-col gap-7 px-4 pt-2 pb-24">
+    <main className="flex flex-col pb-24">
       {DISCOVER_FEED.map((item) => {
         const post = findDiscoverPost(item.postId);
         if (!post) return null;
         return (
-          <article key={item.id} className="flex flex-col gap-2">
-            <p className="flex min-w-0 items-center gap-2 text-b3 text-gray-70">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-gray-20 bg-gray-10 text-b3 font-semibold text-gray-80">
-                {item.actor.slice(0, 1)}
-              </span>
-              <span className="min-w-0 truncate">
-                {item.actor}님이{' '}
-                <button
-                  type="button"
-                  onClick={() => onOpenArchive(item.archiveId)}
-                  className="font-semibold text-gray-100 underline decoration-gray-20 underline-offset-2"
-                >
-                  {item.archiveName}
-                </button>
-                에 게시물을 추가함 <span className="text-gray-50">· {item.time}</span>
-              </span>
-            </p>
+          <article key={item.id} className="flex flex-col">
+            <div className="flex flex-col gap-0.5 px-4 py-2">
+              <p className="flex min-w-0 items-center gap-1 text-b2 text-gray-100">
+                <span className="shrink-0 font-mono text-e1">
+                  <span className="text-gray-80">{item.actor}</span>님이
+                </span>
+                <span className="flex min-w-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => onOpenArchive(item.archiveId)}
+                    className="flex min-w-0 items-center gap-1 font-semibold text-gray-80"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn('size-2 shrink-0', COLOR_BG_CLASS[item.archiveColor])}
+                    />
+                    <span className="truncate">{item.archiveName}</span>
+                  </button>
+                  <span className="shrink-0">에 게시물을 추가함</span>
+                </span>
+              </p>
+              <p className="text-b3 text-gray-60">{item.time}</p>
+            </div>
             <button
               type="button"
               onClick={() => onOpenPost(post)}
-              className="flex flex-col gap-2 text-left"
+              className="flex flex-col gap-2 px-4 py-3 text-left"
             >
-              <Thumbnail
-                src={post.image}
-                alt=""
-                size="fluid"
-                className="aspect-[343/420] h-auto w-full"
-              />
-              <span className="flex flex-col">
-                <span className="truncate text-b2 font-semibold text-gray-90">{post.title}</span>
-                <span className="font-mono text-e2 text-gray-60">
-                  {post.authorHandle} · {post.placeIds.length} Places
+              <span className="relative flex h-[212px] w-full items-center justify-center overflow-hidden rounded-sm border border-gray-20 bg-gray-10">
+                <img
+                  src={post.image}
+                  alt=""
+                  draggable={false}
+                  className="h-full w-[167px] object-cover"
+                />
+                <img
+                  src="/discover/play-mini.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="absolute top-[7px] right-2"
+                />
+              </span>
+              <span className="flex w-full min-w-0 flex-col">
+                <span className="truncate text-b3 font-semibold text-gray-90">{post.title}</span>
+                <span className="flex items-center gap-1 font-mono text-e2 text-gray-60">
+                  {post.authorHandle}
+                  <span className="size-0.5 shrink-0 rounded-full bg-gray-60" aria-hidden="true" />
+                  {post.placeIds.length} Places
                 </span>
               </span>
             </button>

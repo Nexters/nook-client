@@ -1,3 +1,4 @@
+import type { ArchiveColor } from '@/shared/ui/color-chip';
 /**
  * Discover 로컬 프로토타입 샘플(NOOK-411 · NOOK-417). 서버 API 가 아직 없어 화면 확인용
  * 데이터만 둔다. 장소는 로컬 프로토타입의 샘플 장소 ID 를 그대로 가리켜서, 장소를 누르면
@@ -31,6 +32,7 @@ export interface DiscoverFeedItem {
   actor: string;
   archiveId: number;
   archiveName: string;
+  archiveColor: ArchiveColor;
   time: string;
   postId: number;
 }
@@ -137,27 +139,68 @@ export const DISCOVER_ARCHIVES: DiscoverArchive[] = [
   },
 ];
 
-/** 내 피드 — 내 아카이브 + 추가한 남의 아카이브의 새 게시물, 추가된 시점 최신순(NOOK-417). */
+/** 내 피드 — 내 아카이브 + 추가한 남의 아카이브의 새 게시물, 추가된 시점 최신순(NOOK-417 · Figma 1154:28935). */
 export const DISCOVER_FEED: DiscoverFeedItem[] = [
-  { id: 1, actor: 'Purr', archiveId: 1, archiveName: '커피 한 잔의 여유', time: '방금', postId: 2 },
+  {
+    id: 1,
+    actor: 'ehoidi',
+    archiveId: 1,
+    archiveName: '카페',
+    archiveColor: 'yellow',
+    time: '1시간 전',
+    postId: 2,
+  },
   {
     id: 2,
-    actor: '문지우',
-    archiveId: 2,
-    archiveName: '다음에 같이 가요',
-    time: '2시간 전',
+    actor: 'ehoidi',
+    archiveId: 1,
+    archiveName: '카페',
+    archiveColor: 'yellow',
+    time: '1시간 전',
     postId: 5,
   },
-  { id: 3, actor: '민지', archiveId: 3, archiveName: '취향을 찾아서', time: '어제', postId: 3 },
+  {
+    id: 3,
+    actor: 'purr',
+    archiveId: 2,
+    archiveName: '식당',
+    archiveColor: 'red',
+    time: '3시간 전',
+    postId: 3,
+  },
   {
     id: 4,
-    actor: 'Purr',
-    archiveId: 1,
-    archiveName: '커피 한 잔의 여유',
-    time: '3일 전',
-    postId: 1,
+    actor: 'moon',
+    archiveId: 3,
+    archiveName: '산책',
+    archiveColor: 'green',
+    time: '어제',
+    postId: 8,
   },
 ];
+
+/** 게시물을 저장한 사람(프로토타입 샘플) — 저장 수만큼 앞에서부터 쓴다. */
+const SAVER_NAMES = [
+  'ehoidi',
+  'purr',
+  'moon',
+  'jiwoo',
+  'nook.lover',
+  'cafe_hopper',
+  'seoul.walk',
+  'mingi',
+  'hanna',
+  'oat.latte',
+  'yuna',
+  'daily.nook',
+  'sumin',
+  'beige',
+];
+export function discoverSavers(count: number) {
+  return Array.from({ length: count }, (_, index) => ({
+    nickname: SAVER_NAMES[index % SAVER_NAMES.length] as string,
+  }));
+}
 
 export function findDiscoverPost(id: number) {
   return DISCOVER_POSTS.find((post) => post.id === id);
