@@ -68,6 +68,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         ref={ref}
+        data-slot="button"
         // asChild 로 <a> 등을 렌더할 땐 type 을 붙이지 않는다.
         type={asChild ? type : (type ?? 'button')}
         className={cn(buttonVariants({ variant, size, fullWidth, className }))}
