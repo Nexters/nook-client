@@ -1,7 +1,7 @@
 import './whats-new.css';
 import { type ReactNode, useState } from 'react';
 import { PlaceConnectionReminderCard } from '@/features/archive/components/PlaceConnectionReminder';
-import { Icon24Filter, Icon24MappinOn, Icon24Share, Icon32Delete } from '@/shared/icons/NookIcons';
+import { Icon24Filter, Icon24MappinOn, Icon24Share } from '@/shared/icons/NookIcons';
 import {
   Button,
   CarouselIndicator,
@@ -49,7 +49,7 @@ export function WhatsNewSheet({
   const close = () => onOpenChange(false);
 
   // 우리 제목형 바텀시트 규격(ArchiveFilterSheet 와 같다): 핸들 없음, rounded-t-xl,
-  // 헤더 px-4 pt-5 pb-4 에 H2 제목 + 닫기(Icon32Delete), 탭바 위 z-[70],
+  // 헤더 px-4 pt-5 pb-4 에 버전과 제목, 탭바 위 z-[70],
   // 하단 버튼 Button_52(lg) 풀폭 p-4 + safe-area.
   return (
     <Drawer
@@ -66,21 +66,11 @@ export function WhatsNewSheet({
         className="z-[70] max-h-[calc(100dvh-2.5rem)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="flex items-start justify-between px-4 pt-5 pb-4">
-          <div className="flex flex-col">
-            <p className="text-b3 font-normal text-gray-60">버전 {version}</p>
-            <DrawerTitle className="text-b1 font-semibold text-gray-100">
-              이번에 업데이트 됐어요
-            </DrawerTitle>
-          </div>
-          <button
-            type="button"
-            aria-label="닫기"
-            onClick={close}
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
-          >
-            <Icon32Delete />
-          </button>
+        <div className="flex flex-col px-4 pt-5 pb-4">
+          <p className="text-b3 font-normal text-gray-60">버전 {version}</p>
+          <DrawerTitle className="text-b1 font-semibold text-gray-100">
+            이번에 업데이트 됐어요
+          </DrawerTitle>
         </div>
 
         <SwipePager index={index} onIndexChange={setIndex} className="h-[310px] min-h-0 shrink-0">
