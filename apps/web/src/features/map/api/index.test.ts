@@ -115,7 +115,12 @@ const PAGE: SavedPlaceSearchPageResponse = {
   items: [
     {
       id: 11,
+
       accessType: 'OWNED',
+
+      latitude: 37.5446,
+
+      longitude: 127.0557,
       name: '하우스 오브 와일드',
       address: '서울 성동구 성수이로 118',
       category: '카페',
@@ -167,7 +172,12 @@ describe('toSavedPlaceSearchPage', () => {
       items: [
         {
           id: 14,
+
           accessType: 'OWNED',
+
+          latitude: 37.5563,
+
+          longitude: 126.9237,
           name: '썸네일 없는 곳',
           address: '서울 마포구',
           category: null,
@@ -186,7 +196,12 @@ describe('toSavedPlaceSearchPage', () => {
       items: [
         {
           id: 12,
+
           accessType: 'OWNED',
+
+          latitude: 37.3825,
+
+          longitude: 127.1189,
           name: '탐석과 사랑',
           address: '경기 성남시 분당구',
           category: null,
@@ -205,7 +220,12 @@ describe('toSavedPlaceSearchPage', () => {
       items: [
         {
           id: 13,
+
           accessType: 'OWNED',
+
+          latitude: 37.5665,
+
+          longitude: 126.978,
           name: '이름만 있는 곳',
           address: '',
           category: '카페',

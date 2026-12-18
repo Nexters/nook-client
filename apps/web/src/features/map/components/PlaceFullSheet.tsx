@@ -3,6 +3,11 @@ import { PlaceDetail } from '@/features/map/components/PlaceDetail';
 import type { PlaceDetail as PlaceDetailModel } from '@/features/map/types';
 import type { Coordinates } from '@/shared/lib/geolocation';
 import {
+  SCROLL_TO_TOP_CLEARANCE,
+  ScrollToTopButton,
+  shouldShowScrollToTop,
+} from './ScrollToTopButton';
+import {
   type GestureSample,
   releaseVelocity,
   sampleGesture,
@@ -82,6 +87,8 @@ export function PlaceFullSheet({
   // 카드 자리로 옮겨 앉는 첫 순간엔 전환을 끈다 — 켜 두면 처음 붙은 꽉 찬 모양에서 카드 자리로
   // 되돌아가는 전환이 먼저 시작돼 커지는 모습이 사라진다.
   const [instant, setInstant] = useState(Boolean(origin));
+  // 지도 시트의 full 상세와 같은 조건으로 "위로가기"를 띄운다(NOOK-458).
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
 
   const containerRect = () => panelRef.current?.parentElement?.getBoundingClientRect() ?? null;
 
@@ -243,10 +250,11 @@ export function PlaceFullSheet({
     >
       <div
         ref={scrollRef}
+        onScroll={(e) => setShowScrollToTop(shouldShowScrollToTop(e.currentTarget))}
         className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4"
         style={{
           paddingTop: 'env(safe-area-inset-top)',
-          paddingBottom: 'max(env(safe-area-inset-bottom), 1.25rem)',
+          paddingBottom: SCROLL_TO_TOP_CLEARANCE,
         }}
       >
         <div aria-hidden="true" className="flex justify-center pt-3 pb-5">
@@ -262,6 +270,11 @@ export function PlaceFullSheet({
           onSelectPlace={onSelectPlace}
         />
       </div>
+      {showScrollToTop ? (
+        <ScrollToTopButton
+          onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+        />
+      ) : null}
     </section>
   );
 }

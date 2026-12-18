@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ExpandableCaption } from './ExpandableCaption';
+import { ExpandableCaption, fitLength } from './ExpandableCaption';
 
 const CAPTION = '초록뷰가 아름다운 카페 공간';
 
@@ -49,5 +49,14 @@ describe('ExpandableCaption', () => {
     fireEvent.click(screen.getByRole('button', { name: '접기' }));
 
     expect(screen.getByRole('button', { name: '더보기' })).toBeInTheDocument();
+  });
+});
+
+describe('fitLength', () => {
+  it('조건을 만족하는 가장 긴 길이를 찾는다', () => {
+    expect(fitLength(100, (n) => n <= 37)).toBe(37);
+    expect(fitLength(100, (n) => n <= 100)).toBe(100);
+    expect(fitLength(100, () => false)).toBe(0);
+    expect(fitLength(0, () => true)).toBe(0);
   });
 });

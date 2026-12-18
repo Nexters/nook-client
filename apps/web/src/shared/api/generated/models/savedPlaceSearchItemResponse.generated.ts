@@ -21,6 +21,10 @@ export interface SavedPlaceSearchItemResponse {
   categoryGroup: SavedPlaceSearchItemResponseCategoryGroup;
   /** 장소 식별자 */
   id: number;
+  /** 장소 위도 (WGS84) */
+  latitude: number;
+  /** 장소 경도 (WGS84) */
+  longitude: number;
   /** 장소명 */
   name: string;
   /**

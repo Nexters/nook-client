@@ -19,7 +19,7 @@ export interface CreatePostRequest {
    */
   memo?: string | null;
   /**
-   * 저장할 게시물 URL
+   * 저장할 Instagram 게시물·릴스·공유 URL (/p/, /reel/, /share/)
    * @minLength 0
    * @maxLength 2048
    */

@@ -1332,7 +1332,7 @@
             ]
           },
           "url": {
-            "description": "저장할 게시물 URL",
+            "description": "저장할 Instagram 게시물·릴스·공유 URL (/p/, /reel/, /share/)",
             "example": "https://www.instagram.com/p/example",
             "maxLength": 2048,
             "minLength": 0,
@@ -3197,6 +3197,14 @@
             "format": "int64",
             "type": "integer"
           },
+          "latitude": {
+            "description": "장소 위도 (WGS84)",
+            "type": "number"
+          },
+          "longitude": {
+            "description": "장소 경도 (WGS84)",
+            "type": "number"
+          },
           "name": {
             "description": "장소명",
             "type": "string"
@@ -3221,6 +3229,8 @@
           "address",
           "categoryGroup",
           "id",
+          "latitude",
+          "longitude",
           "name"
         ],
         "type": "object"
@@ -5550,7 +5560,7 @@
         "operationId": "searchSavedPlaces",
         "parameters": [
           {
-            "description": "장소명, 주소, 카테고리, 내 장소 메모 또는 장소 태그명 검색 문자열",
+            "description": "역명·행정구역명 또는 장소명, 주소, 카테고리, 내 장소 메모, 장소 태그명",
             "in": "query",
             "name": "query",
             "required": true,
