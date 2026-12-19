@@ -183,11 +183,22 @@
     const initialReminder = new URLSearchParams(location.search).get('reminder');
     const initial = new URLSearchParams(location.search).get('case');
     const initialCards = new URLSearchParams(location.search).get('cards');
-    selectCase(
+    if (initialDemo === 'discover' || initialDemo === 'discover-titles') {
+      sessionStorage.removeItem('nook.prototype.reminder');
+      frame.src = '/discover';
+      if (initialDemo === 'discover-titles') {
+        const worst = new URLSearchParams(location.search).get('titleData') === 'worst';
+        const controls = document.createElement('span');
+        controls.innerHTML = '<a href="?demo=discover-titles">Demo data</a> / <a href="?demo=discover-titles&amp;titleData=worst">Worst case</a>';
+        controls.children[worst ? 1 : 0].setAttribute('aria-current', 'page');
+        document.querySelector('header').append(controls);
+        frame.src = `/discover/archive/official${worst ? '?titleData=worst' : ''}`;
+      }
+    } else selectCase(
       prototypeScenarios.some(item => item.id === initial) ? initial : selectedCase,
       prototypeCardModes.some(item => item.id === initialCards) ? initialCards : selectedCards,
     );
-    if (prototypeReminderCases.some(item => item.id === initialReminder)) selectReminder(initialReminder);
+    if (initialDemo !== 'discover' && initialDemo !== 'discover-titles' && prototypeReminderCases.some(item => item.id === initialReminder)) selectReminder(initialReminder);
     if (initialDemo === 'place-menu') openPlaceMenu();
     if (initialDemo === 'whats-new') openWhatsNew();
     if (initialDemo === 'post-share') openPostShare();

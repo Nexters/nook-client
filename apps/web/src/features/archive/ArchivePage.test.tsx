@@ -323,7 +323,7 @@ describe('아카이브 화면', () => {
     renderArchiveRoutes('/archive/1');
 
     fireEvent.click(await screen.findByRole('button', { name: '더보기' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: '아카이브 필터' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '아카이브 정렬' }));
     fireEvent.click(screen.getByRole('radio', { name: '오래된순' }));
     fireEvent.click(screen.getByRole('radio', { name: '리스트형' }));
     fireEvent.click(screen.getByRole('button', { name: '적용하기' }));

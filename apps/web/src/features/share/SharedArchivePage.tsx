@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PINNED_HEADER_STICKY, PinnedHeaderLayout } from '@/app/layouts/PinnedHeaderLayout';
 import { useArchives } from '@/features/archive/api/queries';
 import { ArchiveDescription } from '@/features/archive/components/ArchiveDescription';
 import { ArchiveEmpty } from '@/features/archive/components/ArchiveEmpty';
+import {
+  ARCHIVE_ACTION_CHIP,
+  ArchiveAddButton,
+  ArchiveSubscriberLink,
+} from '@/features/archive/components/ArchiveSubscription';
 import { CollectionCard } from '@/features/archive/components/CollectionCard';
 import { useLoginGate } from '@/features/auth/session/useLoginGate';
 import { PlaceCard } from '@/features/place';
-import { Icon16Check, Icon16Plus, Icon16Share } from '@/shared/icons/NookIcons';
+import { Icon16Share } from '@/shared/icons/NookIcons';
 import { useInfiniteScrollSentinel } from '@/shared/lib/useInfiniteScrollSentinel';
 import { cn } from '@/shared/lib/utils';
 import { useToast } from '@/shared/toast';
@@ -24,19 +29,6 @@ import { shareErrorMessage } from './lib/shareError';
 import { buildShareUrl } from './lib/shareUrl';
 
 type DetailTab = 'posts' | 'places';
-
-/** Figma `butto/40_save` Default·`button/40_share` — gray-10 바탕 + gray-100 라벨 칩. */
-const ACTION_CHIP_DEFAULT = cn(
-  'inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-lg bg-gray-10 px-4',
-  'text-b3 font-medium text-gray-100',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100',
-);
-
-/** Figma `butto/40_save` Selected — 저장 완료 상태의 채워진 칩. */
-const ACTION_CHIP_SELECTED = cn(
-  'inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-lg bg-gray-80 px-4',
-  'text-b3 font-semibold text-gray-0',
-);
 
 /**
  * Figma `아카이브 공유 > 공유 아카이브 상세` — 링크로 진입하는 공개 열람 화면.
@@ -153,15 +145,10 @@ export function SharedArchivePage() {
           {archive.description ? (
             <ArchiveDescription description={archive.description} className="mt-2" />
           ) : null}
-          {archive.subscriberCount ? (
-            // 시안: 소개글(또는 이름 묶음) 아래 8 — 부모 gap-1 + mt-1. 0명이면 진입도 없다.
-            <Link
-              to={`/shared/${token}/subscribers`}
-              className="mt-1 self-start text-b3 font-medium text-gray-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100"
-            >
-              {archive.subscriberCount}명이 추가함
-            </Link>
-          ) : null}
+          <ArchiveSubscriberLink
+            count={archive.subscriberCount ?? 0}
+            to={`/shared/${token}/subscribers`}
+          />
         </div>
 
         {/* Figma `butto/40_save`·`button/40_share`(227:9934) — 40px 칩 버튼.
@@ -172,25 +159,21 @@ export function SharedArchivePage() {
             <button
               type="button"
               onClick={() => navigate(`/archive/${archive.id}/edit`)}
-              className={ACTION_CHIP_DEFAULT}
+              className={ARCHIVE_ACTION_CHIP}
             >
               아카이브 편집
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={alreadySaved || subscribe.isPending}
-              onClick={handleSave}
-              className={alreadySaved ? ACTION_CHIP_SELECTED : ACTION_CHIP_DEFAULT}
-            >
-              아카이브 추가
-              {alreadySaved ? <Icon16Check /> : <Icon16Plus />}
-            </button>
+            <ArchiveAddButton
+              saved={alreadySaved}
+              pending={subscribe.isPending}
+              onAdd={handleSave}
+            />
           )}
           <button
             type="button"
             onClick={() => setShareSheetOpen(true)}
-            className={ACTION_CHIP_DEFAULT}
+            className={ARCHIVE_ACTION_CHIP}
           >
             공유
             <Icon16Share />

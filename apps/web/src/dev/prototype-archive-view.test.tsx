@@ -39,7 +39,7 @@ it('applies each view through the menu and remembers it only in that archive', a
   await screen.findByRole('heading', { name: '커피 한 잔의 여유' });
   await screen.findAllByText('오후의 커피');
   fireEvent.click(screen.getByRole('button', { name: '더보기' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: '아카이브 필터' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: '아카이브 정렬' }));
   fireEvent.click(await screen.findByRole('radio', { name: '피드형' }));
   fireEvent.click(screen.getByRole('button', { name: '적용하기' }));
   await waitFor(() =>

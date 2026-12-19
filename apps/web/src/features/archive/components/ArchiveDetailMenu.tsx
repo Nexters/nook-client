@@ -7,6 +7,9 @@ import {
 } from '@/shared/icons/NookIcons';
 import { MoreMenu, type MoreMenuItem } from '@/shared/ui';
 
+export const ARCHIVE_MORE_TRIGGER =
+  'grid h-10 w-11 place-items-center rounded-lg bg-gray-10 [&_svg]:size-4';
+
 /** Figma `아카이브 상세 > 더보기 메뉴`(138:5298, 선형 아이콘 425:20722) — 소유·공유 여부에 따라 항목만 고른다. */
 export type ArchiveDetailMenuProps =
   | {
@@ -31,7 +34,7 @@ export type ArchiveDetailMenuProps =
 
 function ArchiveDetailMenu(props: ArchiveDetailMenuProps) {
   const filterItems: MoreMenuItem[] = props.onFilter
-    ? [{ label: '아카이브 필터', icon: <Icon16AdjustmentsVertical />, onSelect: props.onFilter }]
+    ? [{ label: '아카이브 정렬', icon: <Icon16AdjustmentsVertical />, onSelect: props.onFilter }]
     : [];
   const items: MoreMenuItem[] =
     props.kind === 'owned'
@@ -69,7 +72,7 @@ function ArchiveDetailMenu(props: ArchiveDetailMenuProps) {
   return (
     <MoreMenu
       items={items}
-      triggerClassName="grid h-10 w-11 place-items-center rounded-lg bg-gray-10 [&_svg]:size-4"
+      triggerClassName={ARCHIVE_MORE_TRIGGER}
     />
   );
 }

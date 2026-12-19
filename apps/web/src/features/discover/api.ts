@@ -1,8 +1,11 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { archiveQueryKeys } from '@/features/archive/api/queries';
+import type { ArchiveSubscriber } from '@/features/archive/types';
 import type { Place } from '@/features/place';
 import type { PlaceDetailResponse } from '@/shared/api/generated/models';
 import { orvalMutator } from '@/shared/api/orval-mutator';
 import type { DiscoverPost } from './data';
+import { qaPlaceTitle } from './titleQaFixture';
 
 type Envelope<T> = { resultType: 'SUCCESS'; success: T };
 
@@ -11,6 +14,7 @@ export type DiscoverSavedMap = Record<string, number>;
 
 const discoverKeys = {
   saved: ['discover', 'saved'] as const,
+  archiveSubscribers: (id: string) => ['discover', 'archive', id, 'subscribers'] as const,
   place: (id: number) => ['discover', 'place', id] as const,
 };
 
@@ -34,7 +38,7 @@ export function useDiscoverPlaces(post: DiscoverPost | undefined) {
         ).success;
         const row: Place = {
           id: String(place.id),
-          name: place.name,
+          name: qaPlaceTitle(id, place.name),
           category: place.category ?? '',
           address: place.address,
           thumbnail: place.thumbnailUrl ?? undefined,
@@ -75,5 +79,35 @@ export function useSaveDiscoverPost() {
       ).success.postId,
     // 저장한 게시물이 아카이브 목록·상세·지도에 바로 보이도록 전부 다시 읽는다.
     onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+type DiscoverArchiveSubscribers = { saved: boolean; subscribers: ArchiveSubscriber[] };
+
+async function discoverArchiveSubscription(id: string, method: 'GET' | 'POST') {
+  return (
+    await orvalMutator<Envelope<DiscoverArchiveSubscribers>>(
+      `/api/v1/discover/archives/${id}/subscribers`,
+      { method },
+    )
+  ).success;
+}
+
+export function useDiscoverArchiveSubscribers(id: string) {
+  return useQuery({
+    queryKey: discoverKeys.archiveSubscribers(id),
+    queryFn: () => discoverArchiveSubscription(id, 'GET'),
+    enabled: Boolean(id),
+  });
+}
+
+export function useSubscribeDiscoverArchive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => discoverArchiveSubscription(id, 'POST'),
+    onSuccess: (data, id) => {
+      queryClient.setQueryData(discoverKeys.archiveSubscribers(id), data);
+      return queryClient.invalidateQueries({ queryKey: archiveQueryKeys.list });
+    },
   });
 }

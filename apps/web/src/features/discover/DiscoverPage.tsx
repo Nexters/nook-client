@@ -141,11 +141,34 @@ export function DiscoverPage() {
  */
 function CurationRow({ onOpen }: { onOpen: (archive: DiscoverArchive) => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const leftFade = useRef<HTMLSpanElement>(null);
+  const rightFade = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
+  useLayoutEffect(() => {
+    const viewport = ref.current;
+    const left = leftFade.current;
+    const right = rightFade.current;
+    if (!viewport || !left || !right) return;
+    const updateFades = () => {
+      const remaining = viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft;
+      left.style.opacity = String(Math.min(1, Math.max(0, viewport.scrollLeft / 24)));
+      right.style.opacity = String(Math.min(1, Math.max(0, remaining / 24)));
+    };
+    updateFades();
+    viewport.addEventListener('scroll', updateFades, { passive: true });
+    const observer = new ResizeObserver(updateFades);
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener('scroll', updateFades);
+    };
+  }, []);
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch' || event.button !== 0 || !ref.current) return;
+    suppressClick.current = false;
     drag.current = { x: event.clientX, left: ref.current.scrollLeft, moved: false };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -163,25 +186,37 @@ function CurationRow({ onOpen }: { onOpen: (archive: DiscoverArchive) => void })
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: 마우스 드래그 스크롤 보조일 뿐, 카드마다 버튼이 따로 있다.
-    <div
-      ref={ref}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onClickCapture={(event) => {
-        if (!suppressClick.current) return;
-        suppressClick.current = false;
-        event.preventDefault();
-        event.stopPropagation();
-      }}
-      onDragStart={(event) => event.preventDefault()}
-      className="flex cursor-grab touch-pan-x gap-2 overflow-x-auto overscroll-x-contain p-4 select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
-    >
-      {DISCOVER_ARCHIVES.map((archive) => (
-        <CurationCard key={archive.id} archive={archive} onClick={() => onOpen(archive)} />
-      ))}
+    <div className="relative">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: 스크롤 보조, 카드마다 버튼이 있다. */}
+      <div
+        ref={ref}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={(event) => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+        onDragStart={(event) => event.preventDefault()}
+        className="flex cursor-grab touch-pan-x gap-2 overflow-x-auto overscroll-x-contain p-4 select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+      >
+        {DISCOVER_ARCHIVES.map((archive) => (
+          <CurationCard key={archive.id} archive={archive} onClick={() => onOpen(archive)} />
+        ))}
+      </div>
+      <span
+        ref={leftFade}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-4 left-0 w-6 bg-linear-to-r from-gray-0/90 to-gray-0/0 opacity-0"
+      />
+      <span
+        ref={rightFade}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-4 right-0 w-6 bg-linear-to-l from-gray-0/90 to-gray-0/0 opacity-0"
+      />
     </div>
   );
 }
@@ -196,7 +231,7 @@ function CurationCard({ archive, onClick }: { archive: DiscoverArchive; onClick:
     <button
       type="button"
       onClick={onClick}
-      className="flex w-[176px] shrink-0 flex-col items-start gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100 focus-visible:ring-offset-2"
+      className="flex w-[calc((100%-var(--spacing)*2)/2)] shrink-0 flex-col items-start gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-100 focus-visible:ring-offset-2"
     >
       <span className="flex h-[123px] w-full gap-px overflow-hidden rounded-sm border border-gray-20 bg-gray-20">
         <img src={main} alt="" draggable={false} className="h-full min-w-0 flex-1 object-cover" />

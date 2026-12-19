@@ -18,6 +18,7 @@ import {
   RequireOnboarding,
 } from '@/features/auth/session/AuthRouteGuards';
 import { DiscoverArchivePage } from '@/features/discover/DiscoverArchivePage';
+import { DiscoverArchiveSubscribersPage } from '@/features/discover/DiscoverArchiveSubscribersPage';
 import { DiscoverPage } from '@/features/discover/DiscoverPage';
 import { DiscoverPostPage } from '@/features/discover/DiscoverPostPage';
 import { DiscoverSaversPage } from '@/features/discover/DiscoverSaversPage';
@@ -139,6 +140,10 @@ export const router = createBrowserRouter([
             ? [
                 { path: 'discover', element: <DiscoverPage /> },
                 { path: 'discover/archive/:archiveId', element: <DiscoverArchivePage /> },
+                {
+                  path: 'discover/archive/:archiveId/subscribers',
+                  element: <DiscoverArchiveSubscribersPage />,
+                },
                 { path: 'discover/post/:postId', element: <DiscoverPostPage /> },
                 { path: 'discover/post/:postId/savers', element: <DiscoverSaversPage /> },
               ]

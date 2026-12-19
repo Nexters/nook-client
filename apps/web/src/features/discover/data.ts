@@ -1,4 +1,5 @@
 import type { ArchiveColor } from '@/shared/ui/color-chip';
+import { qaPostTitle } from './titleQaFixture';
 /**
  * Discover 로컬 프로토타입 샘플(NOOK-411 · NOOK-417). 서버 API 가 아직 없어 화면 확인용
  * 데이터만 둔다. 장소는 로컬 프로토타입의 샘플 장소 ID 를 그대로 가리켜서, 장소를 누르면
@@ -94,6 +95,7 @@ export const DISCOVER_POSTS: DiscoverPost[] = [
   },
 ].map((post) => ({
   ...post,
+  title: qaPostTitle(post.id, post.title),
   authorHandle: '@abcde',
   image: img(post.image),
   caption: CAPTION,

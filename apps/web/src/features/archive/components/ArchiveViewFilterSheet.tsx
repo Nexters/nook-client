@@ -23,7 +23,7 @@ interface ArchiveViewFilterSheetProps {
 }
 
 /**
- * 아카이브 상세 `필터` 시트(NOOK-376) — 정렬·보기 옵션을 고르고 [적용하기]로 반영한다.
+ * 아카이브 상세 `아카이브 정렬` 시트(NOOK-376) — 정렬·보기 옵션을 고르고 [적용하기]로 반영한다.
  * 닫으면 만지던 선택은 버린다(지도 ArchiveFilterSheet 와 같은 규칙).
  */
 export function ArchiveViewFilterSheet({
@@ -44,7 +44,7 @@ export function ArchiveViewFilterSheet({
       {/* 탭바(z-60)보다 위 — 딤과 함께 바텀내비를 덮는다. */}
       <DrawerContent className="z-[70]" overlayClassName="z-[70]" showHandle={false}>
         <div className="flex items-center justify-between px-4 py-5">
-          <DrawerTitle className="text-h2 font-semibold text-gray-100">필터</DrawerTitle>
+          <DrawerTitle className="text-h2 font-semibold text-gray-100">아카이브 정렬</DrawerTitle>
           <button type="button" aria-label="닫기" onClick={() => onOpenChange(false)}>
             <Icon32Delete />
           </button>

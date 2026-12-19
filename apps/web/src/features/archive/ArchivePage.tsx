@@ -4,6 +4,7 @@ import { MainTabPageLayout } from '@/app/layouts/MainTabPageLayout';
 import { useIsAuthenticated } from '@/features/auth/session/AuthSessionProvider';
 import { useLoginGate } from '@/features/auth/session/useLoginGate';
 import { FirstSaveModal } from '@/features/onboarding/FirstSaveModal';
+import { env } from '@/shared/config/env';
 import { FloatingButton } from '@/shared/ui';
 import { ArchiveFormPage } from './ArchiveFormPage';
 import { useArchives, useHasSaveHistory } from './api/queries';
@@ -67,7 +68,14 @@ export function ArchivePage() {
               <ArchiveCard
                 key={archive.id}
                 archive={archive}
-                onClick={() => navigate(`/archive/${archive.id}`)}
+                onClick={() => {
+                  const token = archive.shareToken;
+                  navigate(
+                    env.localPrototype && token?.startsWith('local-discover-')
+                      ? `/discover/archive/${token.slice('local-discover-'.length)}`
+                      : `/archive/${archive.id}`,
+                  );
+                }}
               />
             ))}
           </div>

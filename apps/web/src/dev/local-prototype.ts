@@ -1,3 +1,4 @@
+import { DISCOVER_ARCHIVES, findDiscoverArchive } from '@/features/discover/data';
 import type { ApiRequestInit } from '@/shared/api/http';
 import { createPrototypeData, type PrototypeData } from './local-prototype-data';
 import {
@@ -284,7 +285,28 @@ export async function localPrototypeRequest(
   if (path === '/api/public/v1/app-version-policy') return success({ updateType: 'NONE' });
   if (/^\/shared-groups\/local-\d+$/.test(path)) return success(null);
   if (path === '/groups' || path === '/groups/owned') {
-    if (method === 'GET') return success(summaries());
+    if (method === 'GET') {
+      if (path === '/groups/owned')
+        return success(summaries().filter((group) => group.accessType === 'OWNED'));
+      const discoverGroups = DISCOVER_ARCHIVES.flatMap((archive, index) => {
+        const subscribers = db.discoverArchiveSubscribers?.[archive.id] ?? [];
+        if (!subscribers.some((subscriber) => subscriber.id === db.profile.id)) return [];
+        return [
+          {
+            id: -(index + 1),
+            name: archive.title,
+            color: 'GRAY',
+            accessType: 'SHARED',
+            shareToken: `local-discover-${archive.id}`,
+            postCount: archive.postIds.length,
+            subscriberCount: subscribers.length,
+            subscriberPreview: [],
+            thumbnailUrls: archive.covers,
+          },
+        ];
+      });
+      return success([...summaries(), ...discoverGroups]);
+    }
     if (method === 'POST') {
       const group = {
         id: Math.max(0, ...db.groups.map((item) => item.id)) + 1,
@@ -459,6 +481,26 @@ export async function localPrototypeRequest(
   }
   // Discover(NOOK-411) — 서버 API 가 아직 없어 로컬에서만 모사한다. 저장은 원본 구독이 아니라
   // 내 아카이브에 독립 저장본을 만든다.
+  const discoverArchiveMatch = path.match(/^\/discover\/archives\/([a-z-]+)\/subscribers$/);
+  if (discoverArchiveMatch) {
+    const archive = findDiscoverArchive(discoverArchiveMatch[1] ?? '');
+    if (!archive) throw new Error('아카이브를 찾을 수 없어요.');
+    const subscribers = db.discoverArchiveSubscribers?.[archive.id] ?? [];
+    if (method === 'POST' && !subscribers.some((subscriber) => subscriber.id === db.profile.id)) {
+      const { id, nickname, profileImageUrl } = db.profile;
+      subscribers.push({ id, nickname, profileImageUrl });
+      db.discoverArchiveSubscribers ??= {};
+      db.discoverArchiveSubscribers[archive.id] = subscribers;
+    }
+    if (method === 'GET' || method === 'POST')
+      return success({
+        saved: subscribers.some((subscriber) => subscriber.id === db.profile.id),
+        subscribers: subscribers.map(({ nickname, profileImageUrl }) => ({
+          nickname,
+          profileImageUrl,
+        })),
+      });
+  }
   if (path === '/discover/saved' && method === 'GET') return success(db.discoverSaved ?? {});
   const discoverSave = path.match(/^\/discover\/posts\/(\d+)\/save$/);
   if (discoverSave && method === 'POST') {

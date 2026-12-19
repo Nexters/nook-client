@@ -10,6 +10,10 @@ export interface PrototypeData {
   placeReminderEnabled?: boolean;
   /** Discover 원본 게시물 ID → 독립 저장한 내 게시물 ID. */
   discoverSaved?: Record<string, number>;
+  discoverArchiveSubscribers?: Record<
+    string,
+    Pick<MemberProfileResponse, 'id' | 'nickname' | 'profileImageUrl'>[]
+  >;
   profile: MemberProfileResponse;
   groups: GroupResponse[];
   places: PlaceDetailResponse[];
