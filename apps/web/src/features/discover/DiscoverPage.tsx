@@ -276,13 +276,13 @@ function MyFeed({
   onOpenArchive: (archiveId: number) => void;
 }) {
   return (
-    <main className="flex flex-col pb-24">
+    <main className="flex flex-col gap-6 pt-2 pb-24">
       {DISCOVER_FEED.map((item) => {
         const post = findDiscoverPost(item.postId);
         if (!post) return null;
         return (
-          <article key={item.id} className="flex flex-col">
-            <div className="flex flex-col gap-0.5 px-4 py-2">
+          <article key={item.id} className="flex flex-col gap-2 px-4">
+            <div className="flex flex-col gap-0.5">
               <p className="flex min-w-0 items-center gap-1 text-b2 text-gray-100">
                 <span className="shrink-0 font-mono text-e1">
                   <span className="text-gray-80">{item.actor}</span>님이
@@ -307,7 +307,7 @@ function MyFeed({
             <button
               type="button"
               onClick={() => onOpenPost(post)}
-              className="flex flex-col gap-2 px-4 py-3 text-left"
+              className="flex flex-col gap-2 text-left"
             >
               <span className="relative flex h-[212px] w-full items-center justify-center overflow-hidden rounded-sm border border-gray-20 bg-gray-10">
                 <img
@@ -324,7 +324,7 @@ function MyFeed({
                   className="absolute top-[7px] right-2"
                 />
               </span>
-              <span className="flex w-full min-w-0 flex-col">
+              <span className="flex w-full min-w-0 flex-col gap-0.5">
                 <span className="truncate text-b3 font-semibold text-gray-90">{post.title}</span>
                 <span className="flex items-center gap-1 font-mono text-e2 text-gray-60">
                   {post.authorHandle}
