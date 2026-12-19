@@ -75,7 +75,8 @@ export function DiscoverPostPage() {
                 <PlaceRow
                   key={query.data.place.id}
                   place={query.data.place}
-                  bookmarked={query.data.bookmarked}
+                  bookmarked={Boolean(savedPostId) && query.data.bookmarked}
+                  bookmarkDisabled={!savedPostId}
                   onBookmarkedChange={(bookmarked) =>
                     gate('장소를 저장하려면 로그인이 필요해요', () =>
                       togglePlace.mutate({ placeId: Number(query.data.place.id), bookmarked }),

@@ -25,6 +25,7 @@ export interface PlaceRowProps {
   place: Place;
   bookmarked?: boolean;
   onBookmarkedChange?: (bookmarked: boolean) => void;
+  bookmarkDisabled?: boolean;
   onClick?: () => void;
   /**
    * 넘기면 행을 왼쪽으로 밀어 삭제 버튼을 꺼낼 수 있다(Figma `장소 삭제`).
@@ -38,6 +39,7 @@ function PlaceRow({
   place,
   bookmarked = false,
   onBookmarkedChange,
+  bookmarkDisabled = false,
   onClick,
   onDelete,
   className,
@@ -86,6 +88,7 @@ function PlaceRow({
       {onBookmarkedChange ? (
         <button
           type="button"
+          disabled={bookmarkDisabled}
           onClick={() => onBookmarkedChange(!bookmarked)}
           aria-pressed={bookmarked}
           aria-label={`${place.name} 즐겨찾기`}

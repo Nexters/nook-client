@@ -510,11 +510,19 @@ export async function localPrototypeRequest(
     const existing = db.posts.find(
       (post) => post.postId === db.discoverSaved?.[discoverSave[1] ?? ''],
     );
+    const placeIds = new Set<number>(body.placeIds ?? []);
+    for (const place of db.places) {
+      if (placeIds.has(place.id)) place.bookmarked = true;
+    }
+    for (const post of db.posts) {
+      for (const place of post.places) {
+        if (placeIds.has(place.id)) place.bookmarked = true;
+      }
+    }
     if (existing) {
       existing.groups = postGroups(groupIds);
       return success({ postId: existing.postId });
     }
-    const placeIds: number[] = body.placeIds ?? [];
     const copy: PrototypeData['posts'][number] = {
       postId: Math.max(0, ...db.posts.map((post) => post.postId)) + 1,
       title: body.title,
@@ -525,7 +533,7 @@ export async function localPrototypeRequest(
       groups: postGroups(groupIds),
       hashtags: [],
       media: [{ sequence: 0, type: 'IMAGE', url: body.image }],
-      places: placeIds.flatMap((id, sequence) => {
+      places: [...placeIds].flatMap((id, sequence) => {
         const place = db.places.find((item) => item.id === id);
         return place ? [{ ...place, sequence }] : [];
       }),
