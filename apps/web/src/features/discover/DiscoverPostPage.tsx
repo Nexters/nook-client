@@ -1,17 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useHideBottomMenu } from '@/app/bottom-menu-visibility';
-import { PinnedHeaderLayout } from '@/app/layouts/PinnedHeaderLayout';
+import { PinnedHeaderLayout, PinnedHeaderTitle } from '@/app/layouts/PinnedHeaderLayout';
 import { useLoginGate } from '@/features/auth/session/useLoginGate';
 import { PlaceRow } from '@/features/place';
 import { ExpandableCaption } from '@/features/post/components/ExpandableCaption';
 import { OriginalPostLink } from '@/features/post/components/OriginalPostLink';
-import { PostImages } from '@/features/post/components/PostImages';
 import { SavePostSheet } from '@/features/share/components/SavePostSheet';
-import { Icon24ArchiveCheck } from '@/shared/icons/NookIcons';
+import { Icon16Share, Icon24ArchiveCheck } from '@/shared/icons/NookIcons';
 import { useToast } from '@/shared/toast';
-import { BackButton, Header } from '@/shared/ui';
+import { BackButton, Header, MoreMenu } from '@/shared/ui';
 import {
   useDiscoverPlaces,
   useDiscoverSaved,
@@ -32,6 +31,7 @@ export function DiscoverPostPage() {
   const { showToast } = useToast();
   const { gate, wall } = useLoginGate();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   useHideBottomMenu();
 
   const saved = useDiscoverSaved().data ?? {};
@@ -45,7 +45,25 @@ export function DiscoverPostPage() {
 
   return (
     <PinnedHeaderLayout
-      header={<Header left={<BackButton onClick={() => navigate(-1)} />} />}
+      // 헤더는 아카이브 게시물 상세(PostDetailPage)와 같다 — 스크롤하면 제목이 붙고, 오른쪽은 더보기.
+      // Discover 게시물은 내 것이 아니라 이동·삭제는 없고 공유만 둔다.
+      header={
+        <Header
+          left={<BackButton onClick={() => navigate(-1)} />}
+          title={<PinnedHeaderTitle target={titleRef}>{post.title}</PinnedHeaderTitle>}
+          right={
+            <MoreMenu
+              items={[
+                {
+                  label: '게시물 공유',
+                  icon: <Icon16Share />,
+                  onSelect: () => showToast({ variant: 'simple', title: '링크를 복사했어요' }),
+                },
+              ]}
+            />
+          }
+        />
+      }
       contentStyle={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
     >
       <main>
@@ -55,9 +73,20 @@ export function DiscoverPostPage() {
         >
           {savedCount}명이 저장함
         </Link>
-        <PostImages media={[{ type: 'IMAGE', url: post.image }]} onImageClick={() => {}} />
+        {/* Discover 게시물은 시안의 세로 4:5(343:429) 프레임에 cover 로 채운다 — 샘플 사진 중
+            가로 사진이 섞여 있어도 게시물마다 이미지 높이가 같게 보인다. */}
+        <div className="px-4">
+          <img
+            src={post.image}
+            alt=""
+            draggable={false}
+            className="aspect-[343/429] w-full rounded-sm bg-gray-10 object-cover"
+          />
+        </div>
         <div className="flex flex-col gap-2 px-4 pt-3">
-          <h1 className="text-h1 font-semibold text-gray-100">{post.title}</h1>
+          <h1 ref={titleRef} className="text-h1 font-semibold text-gray-100">
+            {post.title}
+          </h1>
           <ExpandableCaption caption={post.caption} />
           <OriginalPostLink
             label="@nook.official on instagram"

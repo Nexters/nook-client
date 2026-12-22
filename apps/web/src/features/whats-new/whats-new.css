@@ -113,3 +113,184 @@
     transition: none;
   }
 }
+
+/* Discover 추천 미리보기 — 실제 추천 탭을 둘러보는 순서를 한 바퀴 돈다.
+   큐레이션 행이 한 장 반쯤 옆으로 넘어가고 → 화면이 올라가 게시물을 보여주고 → 처음으로 돌아온다.
+   두 요소가 같은 6.5초 주기를 써서 서로 순서가 어긋나지 않는다. */
+.discover-preview-curation {
+  animation: discover-preview-curation 6.5s infinite;
+  will-change: transform;
+}
+.discover-preview-page {
+  animation: discover-preview-page 6.5s infinite;
+  will-change: transform;
+}
+@keyframes discover-preview-curation {
+  0%,
+  10% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  28%,
+  80% {
+    transform: translate3d(-240px, 0, 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes discover-preview-page {
+  0%,
+  38% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  54%,
+  80% {
+    transform: translate3d(0, -210px, 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+/* Discover 내 피드 미리보기 — 새 소식 한 칸만큼 위에 숨겨 두었다가 목록째 내려앉힌다.
+   높이를 바꾸지 않고 transform 만 움직여 레이아웃이 다시 계산되지 않는다. */
+.discover-preview-feed {
+  --discover-feed-item: 218px;
+  transform: translate3d(0, calc(var(--discover-feed-item) * -1), 0);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.discover-preview-feed .discover-preview-feed-new {
+  opacity: 0;
+  transition: opacity 320ms ease-out 140ms;
+}
+.discover-preview-feed[data-arrived="true"] {
+  transform: none;
+}
+.discover-preview-feed[data-arrived="true"] .discover-preview-feed-new {
+  opacity: 1;
+}
+
+/* Discover 아카이브 추가 미리보기 — 저장되면 앱 토스트처럼 아래에서 올라온다. */
+.discover-preview-toast {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 200ms ease-out,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.discover-preview-toast[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-preview-curation,
+  .discover-preview-page {
+    animation: none;
+  }
+  .discover-preview-feed,
+  .discover-preview-feed .discover-preview-feed-new,
+  .discover-preview-toast {
+    transition: opacity 200ms ease;
+    transform: none;
+  }
+}
+
+/* Discover 아카이브 추가 미리보기 — 저장 시트와 딤. 시트는 아래에서 올라오고 내려간다. */
+.discover-preview-dim {
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.discover-preview-dim[data-shown="true"] {
+  opacity: 1;
+}
+.discover-preview-sheet {
+  transform: translate3d(0, 100%, 0);
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.discover-preview-sheet[data-shown="true"] {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-preview-sheet {
+    transition: opacity 200ms ease;
+    transform: none;
+    opacity: 0;
+  }
+  .discover-preview-sheet[data-shown="true"] {
+    opacity: 1;
+  }
+}
+
+/* Discover 아카이브 추가 미리보기 — 화면 위쪽을 보여주다 아래로 내려가 플로팅 바를 보여준다. */
+.discover-preview-screen {
+  transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.discover-preview-screen[data-at="bottom"] {
+  transform: translate3d(0, var(--discover-screen-shift), 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-preview-screen {
+    transition: none;
+  }
+}
+
+/* 아카이브 추가 미리보기 — 한 회차가 끝나면 살짝 사라졌다가 새 회차가 나타난다. */
+.discover-preview-loop {
+  animation: discover-preview-loop-in 300ms ease-out both;
+  transition: opacity 300ms ease-out;
+}
+.discover-preview-loop[data-fading="true"] {
+  opacity: 0;
+}
+@keyframes discover-preview-loop-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-preview-loop {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* 터치 표시 — 뜨기(aim) → 누르기(press, 살짝 줄고 진해짐) → 떼기(release, 퍼지며 사라짐). */
+.discover-preview-touch {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out,
+    background-color 120ms ease-out;
+}
+.discover-preview-touch[data-state="aim"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.discover-preview-touch[data-state="press"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(0.82);
+  background-color: rgb(0 0 0 / 0.4);
+  transition-duration: 120ms;
+}
+.discover-preview-touch[data-state="release"] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.6);
+  transition-duration: 360ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-preview-touch {
+    transition: opacity 150ms linear;
+    transform: translate(-50%, -50%);
+  }
+  .discover-preview-touch[data-state] {
+    transform: translate(-50%, -50%);
+  }
+}

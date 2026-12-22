@@ -225,7 +225,13 @@ function CurationRow({ onOpen }: { onOpen: (archive: DiscoverArchive) => void })
  * Figma 147:70373 — 큰 사진 1장 + 작은 사진 2장 콜라주. 사진 아래 글자는 아카이브 게시물
  * 카드(CollectionCard)와 같은 타이포·간격을 쓴다. 공식 아카이브엔 인증 배지.
  */
-function CurationCard({ archive, onClick }: { archive: DiscoverArchive; onClick: () => void }) {
+export function CurationCard({
+  archive,
+  onClick,
+}: {
+  archive: DiscoverArchive;
+  onClick: () => void;
+}) {
   const [main, top, bottom] = archive.covers;
   return (
     <button

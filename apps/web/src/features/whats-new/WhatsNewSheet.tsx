@@ -1,7 +1,13 @@
 import './whats-new.css';
 import { type ReactNode, useState } from 'react';
 import { PlaceConnectionReminderCard } from '@/features/archive/components/PlaceConnectionReminder';
-import { Icon24Filter, Icon24MappinOn, Icon24Share } from '@/shared/icons/NookIcons';
+import {
+  Icon24ArchiveAdd,
+  Icon24Filter,
+  Icon24MappinOn,
+  Icon24Share,
+  Icon32DiscoverSelected,
+} from '@/shared/icons/NookIcons';
 import {
   Button,
   CarouselIndicator,
@@ -11,6 +17,11 @@ import {
   DrawerTitle,
   SwipePager,
 } from '@/shared/ui';
+import {
+  DiscoverFeedPreview,
+  DiscoverRecommendPreview,
+  DiscoverSavePreview,
+} from './DiscoverPreviews';
 import { PostSharePreview } from './PostSharePreview';
 import { ViewModePreview } from './ViewModePreview';
 
@@ -157,4 +168,35 @@ export const SAMPLE_WHATS_NEW: WhatsNewItem[] = [
       </div>
     ),
   },
+];
+
+/** Discover 탭 업데이트 안내 — 추천(큐레이션) → 아카이브 추가 → 내 피드 순으로 새 탭을 소개한다. */
+export const DISCOVER_WHATS_NEW: WhatsNewItem[] = [
+  {
+    id: 'discover-recommend',
+    icon: <Icon32DiscoverSelected />,
+    title: 'Discover 탭',
+    description: '큐레이션으로 키워드순으로 정리된\n장소를 만나보세요.',
+    preview: <DiscoverRecommendPreview />,
+  },
+  {
+    id: 'discover-save',
+    icon: <Icon24ArchiveAdd />,
+    title: '아카이브 추가',
+    description: '게시물과 장소를 탐색하며\n원하는 장소를 내 아카이브에 추가해보세요.',
+    preview: <DiscoverSavePreview />,
+  },
+  {
+    id: 'discover-feed',
+    icon: <Icon24Filter />,
+    title: '내 피드',
+    description: '추가한 아카이브에 새 게시물이 올라오면\n내 피드에서 모아 볼 수 있어요.',
+    preview: <DiscoverFeedPreview />,
+  },
+];
+
+/** 버전별 안내 — 첫 항목이 최신이고, 아직 보지 않았다면 자동으로 한 번 띄운다. */
+export const WHATS_NEW_RELEASES: { version: string; items: WhatsNewItem[] }[] = [
+  { version: '1.2.9', items: DISCOVER_WHATS_NEW },
+  { version: '1.4.0', items: SAMPLE_WHATS_NEW },
 ];
