@@ -1,0 +1,768 @@
+/* 개인 연말 결산 — 컬러 블록 스토리.
+   장마다 nook 포인트 색을 배경 전체에 깔고, 글자는 같은 색의 짙은 톤(ink)으로 맞춘다(파랑만 흰 글자).
+   등장 애니메이션은 transform·opacity 만 움직이는 CSS keyframes 이고, 장이 바뀔 때 다시 마운트돼 처음부터 재생된다.
+   누르고 있는 동안(.is-paused)은 진행 막대와 등장·흐름 애니메이션이 함께 멈춘다. */
+
+.recap {
+  --e: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.recap[data-key="blue"] {
+  --bg: var(--color-nook-blue);
+  --ink: #fff;
+  --sub: #ffffffcc;
+  --faint: #ffffff38;
+  --deep: #4a82f4;
+}
+.recap[data-key="yellow"] {
+  --bg: var(--color-yellow);
+  --ink: #3a2500;
+  --sub: #3a2500b3;
+  --faint: #3a250029;
+  --deep: #f59600;
+}
+.recap[data-key="green"] {
+  --bg: var(--color-green);
+  --ink: #0b3a29;
+  --sub: #0b3a29b8;
+  --faint: #0b3a2929;
+  --deep: #23a074;
+}
+.recap[data-key="pink"] {
+  --bg: var(--color-pink);
+  --ink: #4a0f2a;
+  --sub: #4a0f2ab8;
+  --faint: #4a0f2a24;
+  --deep: #fb7cb1;
+}
+.recap[data-key="purple"] {
+  --bg: var(--color-purple);
+  --ink: #21134a;
+  --sub: #21134ab8;
+  --faint: #21134a26;
+  --deep: #987be9;
+}
+.recap .ivory {
+  --ink: #fff4df;
+  --sub: #fff4dfcc;
+}
+
+/* 상단: 진행 막대(스토리 실밥) · 로고 · 닫기 */
+.recap-bars {
+  position: absolute;
+  z-index: 6;
+  left: 12px;
+  right: 12px;
+  top: calc(env(safe-area-inset-top) + 10px);
+  display: flex;
+  gap: 3px;
+}
+.recap-bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--faint);
+  overflow: hidden;
+}
+.recap-bars b {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.recap-bars .done b {
+  transform: none;
+}
+.recap-bars .now b {
+  animation: recap-progress var(--ms) linear forwards;
+}
+.recap-head {
+  position: absolute;
+  z-index: 6;
+  left: 20px;
+  right: 8px;
+  top: calc(env(safe-area-inset-top) + 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.recap-logo {
+  width: 52px;
+  height: 20px;
+  background: var(--ink);
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
+}
+.recap-close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.recap-close svg path {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.recap-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+.recap-tap {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+}
+.recap-tap.prev {
+  left: 0;
+}
+.recap-tap.next {
+  right: 0;
+}
+.recap-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.55;
+  background-size: 128px 128px;
+  background-image: var(--grain);
+}
+.recap-blob {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--deep);
+}
+
+/* 본문 */
+.recap-box {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 92px) 24px calc(env(safe-area-inset-bottom) + 40px);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+.recap .ey {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.recap .h {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.32;
+  word-break: keep-all;
+}
+.recap .p {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sub);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.recap .p b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.recap .mono {
+  font-family: var(--font-mono);
+}
+.recap .mt-auto {
+  margin-top: auto;
+}
+.recap .word {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+.recap .big {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  display: flex;
+  align-items: flex-end;
+}
+.recap .big .c {
+  margin: 0 -0.14em 0 -0.18em;
+}
+/* 숫자 뒤 단위: 숫자(Roboto Mono) 베이스라인에 맞춘다 */
+.recap .big .u {
+  font-family: var(--font-sans);
+  font-size: 0.44em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-left: 0.06em;
+  position: relative;
+  top: -0.03em;
+}
+
+/* 숫자 롤: 각 자리가 0→9 를 한 바퀴 돌고 제자리에 선다. 가로로는 자르지 않는다(자간이 좁아 글자가 칸 밖으로 나온다) */
+.recap .dg {
+  display: inline-block;
+  height: 1em;
+  clip-path: inset(0 -0.3em);
+}
+.recap .dg > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(var(--to));
+}
+.recap .dg > span > i {
+  font-style: normal;
+  height: 1em;
+  line-height: 1em;
+}
+
+/* 표지 */
+.recap-collage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + 100px);
+  height: 280px;
+}
+.recap-collage img {
+  position: absolute;
+  width: 116px;
+  height: 146px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 3px solid #fff;
+  box-shadow: 0 8px 20px #0b2a6b40;
+  background: var(--color-gray-20);
+  transform: rotate(var(--rr));
+}
+.recap-cover {
+  position: absolute;
+  z-index: 2;
+  left: 24px;
+  right: 24px;
+  bottom: calc(env(safe-area-inset-bottom) + 48px);
+}
+.recap-cover .ey {
+  font-size: 15px;
+}
+.recap-cover .big {
+  font-size: 128px;
+  margin: 4px 0 0 -6px;
+}
+.recap-cover .ln {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 12px;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+
+.recap .stat .big {
+  font-size: 88px;
+  margin: 6px 0 0 -3px;
+}
+.recap .rule {
+  height: 2px;
+  background: var(--faint);
+  margin: 28px 0;
+  transform-origin: left;
+}
+
+/* 월별 */
+.recap .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 240px;
+}
+.recap .bars div {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.recap .bars i {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  background: var(--faint);
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom;
+}
+.recap .bars .pk i {
+  background: var(--ink);
+}
+.recap .bars em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--sub);
+}
+.recap .bars .pk em {
+  color: var(--ink);
+  font-weight: 600;
+}
+.recap .bars small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.recap .bars .pk small {
+  color: var(--ink);
+}
+
+/* 처음 담은 곳(사진) */
+.recap-photo {
+  position: absolute;
+  inset: 0;
+}
+.recap-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.recap-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: linear-gradient(#0000004d, #0000);
+}
+.recap-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 50%,
+    color-mix(in srgb, var(--bg) 55%, transparent) 61%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 72%,
+    var(--bg) 84%
+  );
+}
+.recap-over {
+  position: absolute;
+  z-index: 2;
+  left: 24px;
+  right: 24px;
+  bottom: calc(env(safe-area-inset-bottom) + 48px);
+}
+.recap-over .eyc {
+  font-size: 15px;
+  font-weight: 700;
+}
+.recap-over .title {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.recap-over .sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+  margin-top: 2px;
+  word-break: keep-all;
+}
+.recap-over .title,
+.recap-over .eyc,
+.recap-over .sub {
+  text-shadow: 0 1px 12px #0b3a2933;
+}
+.recap .kws {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+.recap .kws span {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px #fff4df99;
+}
+.recap-photo-head .recap-logo {
+  background: #fff;
+}
+
+/* 동네 막대 */
+.recap .hoods {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.recap .hoods li {
+  display: grid;
+  grid-template-columns: 18px 60px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.recap .hoods i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.recap .hoods .bar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--faint);
+  position: relative;
+  overflow: hidden;
+}
+.recap .hoods .bar u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  background: var(--ink);
+  border-radius: 6px;
+  transform-origin: left;
+}
+.recap .hoods small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+}
+
+/* 장소 목록 */
+.recap .rows {
+  list-style: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.recap .rows li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.recap .rows img {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #ffffff55;
+  box-shadow: 0 0 0 2px #ffffff66;
+}
+.recap .rows .t {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.recap .rows b {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recap .rows .t span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+}
+
+/* 흐르는 줄(무드 태그 · 게시물 카드) */
+.recap .flow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 28px -24px 0;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000);
+  mask: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000);
+}
+.recap .track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  animation: recap-flow var(--t) linear infinite;
+}
+.recap .track.rev {
+  animation-direction: reverse;
+}
+.recap .tagc {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #ffffffb3;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.recap .tagc i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.recap .tagc.r1 {
+  background: var(--ink);
+  color: #fff;
+}
+.recap .tagc.r1 i {
+  color: #ffffffb3;
+}
+.recap .tagc.r2 {
+  background: #fff;
+}
+.recap .pcards .track {
+  gap: 12px;
+}
+.recap .pc {
+  width: 148px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.recap .pc img {
+  width: 148px;
+  height: 184px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #ffffff55;
+  box-shadow: 0 0 0 2px #ffffff80;
+}
+.recap .pc b {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  white-space: normal;
+}
+.recap .pc small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+
+/* 시간대 */
+.recap .hours {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 200px;
+}
+.recap .hours i {
+  flex: 1;
+  height: var(--h);
+  background: var(--faint);
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+}
+.recap .hours i.on {
+  background: var(--ink);
+}
+.recap .axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--sub);
+  margin-top: 6px;
+}
+
+/* 마지막 카드 */
+.recap .card {
+  margin-top: auto;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--color-gray-100);
+  padding: 24px 20px 22px;
+  box-shadow: 0 14px 30px #12307a40;
+}
+.recap .card .yr {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-nook-blue);
+}
+.recap .card .bg {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.recap .card hr {
+  border: 0;
+  border-top: 2px dashed var(--color-gray-20);
+  margin: 14px 0;
+}
+.recap .card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.recap .card dt {
+  font-size: 11px;
+  color: var(--color-gray-60);
+  font-weight: 600;
+}
+.recap .card dd {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* ── 등장 애니메이션 (transform·opacity 만) ── */
+.recap [data-a] {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--e);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+.recap [data-a="rise"] {
+  animation-name: recap-rise;
+}
+.recap [data-a="left"] {
+  animation-name: recap-left;
+}
+.recap [data-a="pop"] {
+  animation-name: recap-pop;
+  animation-duration: 1.1s;
+}
+.recap [data-a="drop"] {
+  animation-name: recap-drop;
+  animation-duration: 0.9s;
+}
+.recap [data-a="growy"] {
+  animation-name: recap-growy;
+  animation-duration: 0.9s;
+}
+.recap [data-a="growx"] {
+  animation-name: recap-growx;
+  animation-duration: 1s;
+}
+.recap [data-a="kb"] {
+  animation-name: recap-kb;
+  animation-duration: 4.5s;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.recap [data-a="card"] {
+  animation-name: recap-card;
+  animation-duration: 1s;
+}
+.recap .dg > span {
+  animation: recap-roll 1.4s cubic-bezier(0.3, 0.7, 0.15, 1) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+.recap.is-paused *,
+.recap.is-paused *::before,
+.recap.is-paused *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: 장마다 다른 animation 단축 속성보다 앞서 모두 멈춰야 한다 */
+  animation-play-state: paused !important;
+}
+
+@keyframes recap-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes recap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes recap-left {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+@keyframes recap-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes recap-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-48px) rotate(calc(var(--rr) + 12deg)) scale(1.1);
+  }
+}
+@keyframes recap-growy {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes recap-growx {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes recap-kb {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes recap-card {
+  from {
+    opacity: 0;
+    transform: translateY(48px) rotate(-5deg);
+  }
+}
+@keyframes recap-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes recap-flow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap [data-a],
+  .recap .dg > span,
+  .recap .track {
+    animation: none;
+  }
+}
+/* .flow 의 margin 이 .mt-auto 를 덮어서, 흐르는 줄을 아래로 붙일 때는 따로 지정한다 */
+.recap .flow.mt-auto {
+  margin-top: auto;
+}

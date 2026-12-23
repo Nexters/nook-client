@@ -53,6 +53,14 @@ const devRoutes = env.enableDevRoutes
           return { Component: DevSessionPage };
         },
       },
+      // 나의 nook 연말 결산. 결산 API 가 생기기 전까지 예시 데이터로만 그려서 dev 에서만 연다.
+      {
+        path: '/recap',
+        lazy: async () => {
+          const { RecapPage } = await import('@/features/recap/RecapPage');
+          return { Component: RecapPage };
+        },
+      },
       {
         path: '/dev/ui/*',
         lazy: async () => {
