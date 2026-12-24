@@ -55,6 +55,6 @@ describe('RecapPage', () => {
     for (let i = 1; i < RECAP_SLIDES.length; i++)
       fireEvent.click(screen.getByRole('button', { name: '다음 장' }));
     expect(current()).toHaveAccessibleName(`${RECAP_SLIDES.length} / ${RECAP_SLIDES.length}`);
-    expect(screen.getByText(/곳을 담았어요/)).toBeInTheDocument();
+    expect(screen.getByText(/함께 모아요/)).toBeInTheDocument();
   });
 });

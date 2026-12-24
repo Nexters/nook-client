@@ -3,6 +3,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { useNavigate } from 'react-router-dom';
 import nookLogo from '@/assets/logo/header_logo.svg';
 import { Icon24Close } from '@/shared/icons/NookIcons';
+import { backdropVars, RecapBackdropEditor, useRecapBackdrops } from './RecapBackdropEditor';
 import { RECAP_SLIDES } from './RecapSlides';
 import { MOCK_RECAP, type MyRecap } from './recapData';
 
@@ -43,10 +44,30 @@ export function RecapPage({ recap = MOCK_RECAP }: { recap?: MyRecap }) {
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // 로컬(dev 서버)에서만: 스페이스바로 멈춤·재생을 번갈아 한다. 누르고 있으면 멈추는 동작과 따로 쥔다.
+  const [spacePaused, setSpacePaused] = useState(false);
   const holdTimer = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const grain = useGrain();
   const slide = RECAP_SLIDES[index] ?? RECAP_SLIDES[0];
+  // 배경: 결산에 나오는 사진 한 장을 크게 흐려 깐다(장마다 돌아가며, 로컬 편집기로 장별로 고칠 수 있다).
+  const backdrops = useMemo(
+    () =>
+      [
+        recap.firstSave.imageUrl,
+        ...recap.hoodPlaces.map((p) => p.imageUrl),
+        ...recap.savedPosts.map((p) => p.imageUrl),
+        recap.nookTopPlace.imageUrl,
+        ...recap.hoodPostImages,
+      ].filter((src, i, all) => src && all.indexOf(src) === i),
+    [recap],
+  );
+  const backdropStore = useRecapBackdrops();
+  const bd = backdropStore.get(index);
+  const autoPhoto = index % Math.max(1, backdrops.length);
+  const backdrop = backdrops[bd.photo ?? autoPhoto] ?? backdrops[autoPhoto];
+  // 로컬(dev 서버)에서만: B 키나 오른쪽 아래 버튼으로 배경 편집기를 연다. 열려 있는 동안 스토리는 멈춘다.
+  const [editing, setEditing] = useState(false);
   const last = RECAP_SLIDES.length - 1;
 
   const go = useCallback((next: number) => setIndex(Math.max(0, Math.min(last, next))), [last]);
@@ -57,9 +78,18 @@ export function RecapPage({ recap = MOCK_RECAP }: { recap?: MyRecap }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement | null)?.tagName ?? '')) return;
+      if (import.meta.env.DEV && e.code === 'KeyB') {
+        setEditing((v) => !v);
+        return;
+      }
       if (e.key === 'ArrowRight') go(index + 1);
       else if (e.key === 'ArrowLeft') go(index - 1);
       else if (e.key === 'Escape') close();
+      else if (import.meta.env.DEV && e.code === 'Space') {
+        e.preventDefault();
+        setSpacePaused((v) => !v);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -88,12 +118,31 @@ export function RecapPage({ recap = MOCK_RECAP }: { recap?: MyRecap }) {
 
   return (
     <section
-      className={`recap ${paused ? 'is-paused' : ''}`}
+      className={`recap ${paused || spacePaused || editing ? 'is-paused' : ''}`}
       data-key={slide.key}
-      style={{ '--logo': `url("${nookLogo}")`, '--grain': grain } as CSSProperties}
+      data-tone={slide.tone ?? 'dark'}
+      style={
+        {
+          '--logo': `url("${nookLogo}")`,
+          '--grain': grain,
+          ...backdropVars(bd),
+        } as CSSProperties
+      }
       aria-roledescription="스토리"
       aria-label={`${recap.nickname}님의 nook ${recap.year} 결산`}
     >
+      <div className="recap-backdrop" aria-hidden>
+        {backdrop ? (
+          <img
+            key={backdrop}
+            src={backdrop}
+            alt=""
+            referrerPolicy="no-referrer"
+            draggable={false}
+          />
+        ) : null}
+        <i className="recap-tint" />
+      </div>
       <div className="recap-bars" aria-hidden>
         {RECAP_SLIDES.map((s, i) => (
           <i
@@ -141,6 +190,28 @@ export function RecapPage({ recap = MOCK_RECAP }: { recap?: MyRecap }) {
         onClick={tap(1)}
       />
       <div className="recap-grain" />
+      {import.meta.env.DEV ? (
+        editing ? (
+          <RecapBackdropEditor
+            index={index}
+            value={bd}
+            photos={backdrops}
+            autoPhoto={autoPhoto}
+            onChange={(patch) => backdropStore.set(index, patch)}
+            onReset={() => backdropStore.reset(index)}
+            onClose={() => setEditing(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="recap-bd-open"
+            onClick={() => setEditing(true)}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            배경 편집 (B)
+          </button>
+        )
+      ) : null}
     </section>
   );
 }

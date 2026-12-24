@@ -60,6 +60,8 @@ export interface MyRecap {
   hoods: [string, number][];
   /** 가장 많이 담은 구에서 저장한 장소 */
   hoodPlaces: RecapPlace[];
+  /** 가장 많이 담은 구의 장소가 들어 있는 내 게시물 썸네일 (최근 순 최대 5개) */
+  hoodPostImages: string[];
   /** [무드 태그, 장소 수] — 많은 순 상위 10개 */
   moods: [RecapMoodTag, number][];
   savedPosts: RecapPost[];
@@ -68,6 +70,17 @@ export interface MyRecap {
   busiestDay: { date: string; places: number };
   /** 누크 전체 사용자 중 저장 수 상위 % (서버 집계) */
   rankPercent: number;
+  /** 올해 누크에서 가장 많이 저장된 게시물, 많은 순 상위 3개 (서버 집계). 저장 수는 화면에 넣지 않는다. */
+  nookTopPosts: RecapNookPost[];
+  /** 올해 가장 많은 게시물에 등장한 장소 (서버 집계) */
+  nookTopPlace: RecapPlace & { postCount: number };
+}
+
+export interface RecapNookPost {
+  title: string;
+  /** 게시물에 담긴 장소 중 대표 동네 (예: "성동구 성수동") */
+  area: string;
+  imageUrl: string;
 }
 
 const CDN = 'https://d189zvfh4l5cs3.cloudfront.net/post-media/sha256/';
@@ -116,6 +129,13 @@ export const MOCK_RECAP: MyRecap = {
       imageUrl: `${CDN}9f/9f290ee4a97a93454adab62cb9450eafa38f97b08f57a40700e6770dc0dc389a.jpg`,
     },
   ],
+  hoodPostImages: [
+    `${CDN}06/06f523d4be815d4a35d2ebaaf3f87efe5aadb9839c65bfd2e1b8d6bf4e9f2d3d.jpg`,
+    `${CDN}6d/6d651b5f92c0c7d83519c474441cabdd2ab95fc4574439d5528de70ec09f8e0a.jpg`,
+    `${CDN}56/569232aa48e926a07d25f00e026963621aaeefc0dbe0860ce0879a06bcc9f515.jpg`,
+    `${CDN}73/73512aa3842c4424a6ae5dc0a25c2b7d89f9f954842289e214c7510877d450db.jpg`,
+    `${CDN}0c/0ce49f35a6674b8858e91b015dc06f5ccfeac38a885137e24a839db5b156de1c.jpg`,
+  ],
   moods: [
     ['CAFE', 41],
     ['DESSERT', 22],
@@ -153,6 +173,29 @@ export const MOCK_RECAP: MyRecap = {
   hours: [6, 3, 1, 0, 0, 0, 0, 1, 2, 3, 4, 5, 7, 6, 4, 3, 4, 6, 8, 10, 12, 15, 19, 11],
   busiestDay: { date: '11월 16일', places: 12 },
   rankPercent: 8,
+  nookTopPosts: [
+    {
+      title: '숨은 보석을 발견한 것 같은 정원뷰 레스토랑',
+      area: '종로구 부암동',
+      imageUrl: `${CDN}56/569232aa48e926a07d25f00e026963621aaeefc0dbe0860ce0879a06bcc9f515.jpg`,
+    },
+    {
+      title: '정동길 산책 코스의 한식 여정',
+      area: '중구 정동',
+      imageUrl: `${CDN}0c/0ce49f35a6674b8858e91b015dc06f5ccfeac38a885137e24a839db5b156de1c.jpg`,
+    },
+    {
+      title: '수락휴 숲속 휴식',
+      area: '노원구 상계동',
+      imageUrl: `${CDN}73/73512aa3842c4424a6ae5dc0a25c2b7d89f9f954842289e214c7510877d450db.jpg`,
+    },
+  ],
+  nookTopPlace: {
+    name: '하우스키루',
+    area: '마포구 성미산로',
+    postCount: 37,
+    imageUrl: `${PSTATIC}https%3A%2F%2Fldb-phinf.pstatic.net%2F20250822_10%2F1755831041480iqPh5_JPEG%2FIMG_1794.jpeg`,
+  },
 };
 
 /** 0~23시를 "오전 9시", "밤 10시"처럼 읽는다. */

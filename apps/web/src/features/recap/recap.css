@@ -49,9 +49,124 @@
   --faint: #21134a26;
   --deep: #987be9;
 }
-.recap .ivory {
-  --ink: #fff4df;
-  --sub: #fff4dfcc;
+/* 배경: 앱 바탕색(gray-10 · gray-0 · gray-20)을 흐려 섞은 밝은 바탕에, 그 장의 nook 색(--c1)을 한쪽에만 옅게 번지게 한다.
+   글자는 앱 기본 글자색(gray-100)·보조색(gray-70). 위 장별 색 중 --deep 만 강조색으로 남긴다. */
+.recap[data-key] {
+  --bg: var(--color-gray-10);
+  --ink: var(--color-gray-100);
+  --sub: var(--color-gray-70);
+  --faint: color-mix(in srgb, var(--color-gray-100) 12%, transparent);
+}
+.recap[data-key="yellow"] {
+  --c1: var(--color-yellow);
+}
+.recap[data-key="green"] {
+  --c1: var(--color-green);
+}
+.recap[data-key="pink"] {
+  --c1: var(--color-pink);
+}
+.recap[data-key="purple"] {
+  --c1: var(--color-purple);
+}
+.recap[data-key="blue"] {
+  --c1: var(--color-nook-blue);
+}
+/* 어두운 장(밤 10시 등): 사진을 흐려 깔고 미색 글자 */
+.recap[data-tone="dark"] {
+  /* 어두운 바탕에서는 흰 글자, 밝은 바탕에서만 검정 글자 */
+  --bg: #2a241d;
+  --ink: #fff;
+  --sub: #ffffffbf;
+  --faint: #ffffff38;
+}
+.recap-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.recap-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(
+      circle at 22% 18%,
+      color-mix(in srgb, var(--c1) 30%, var(--color-gray-10)) 0,
+      transparent 42%
+    ),
+    radial-gradient(circle at 84% 46%, var(--color-gray-0) 0, transparent 40%),
+    radial-gradient(circle at 30% 88%, var(--color-gray-20) 0, transparent 44%);
+  filter: blur(48px);
+  animation: recap-backdrop-drift 16s ease-in-out infinite alternate;
+}
+/* 위·아래를 옅게 밝혀 검정 글자가 어디서나 읽히게 한다 */
+.recap-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff33, #ffffff00 45%, #ffffff26);
+}
+.recap[data-tone="dark"] .recap-backdrop::before {
+  display: none;
+}
+.recap[data-tone="dark"] .recap-backdrop::after {
+  background: linear-gradient(180deg, #00000052, #0000001f 40%, #0000003d 100%);
+  opacity: var(--bd-shade, 0.5);
+}
+/* 어두운 장의 무드 태그: 반투명 유리 칩에 흰 글자, 1위만 흰 바탕·검정 글자 */
+.recap[data-tone="dark"] .tagc {
+  background: #ffffff24;
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+}
+.recap[data-tone="dark"] .tagc.r1 {
+  background: #fff;
+  color: var(--color-gray-100);
+}
+.recap[data-tone="dark"] .tagc.r1 i {
+  color: color-mix(in srgb, var(--color-gray-100) 70%, transparent);
+}
+.recap[data-tone="dark"] .tagc.r2 {
+  background: #ffffff4d;
+}
+.recap-backdrop img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  /* 값은 장별 배경 편집기(RecapBackdropEditor)가 --bd-* 로 넘긴다 */
+  filter: blur(var(--bd-blur, 60px)) saturate(var(--bd-sat, 0.6)) brightness(var(--bd-bright, 0.95));
+  transform: scale(var(--bd-zoom, 1));
+  animation: recap-backdrop-in 700ms ease both;
+}
+/* 편집기에서 고른 nook 시스템 색을 사진 위에 덮는다. 투명도 슬라이더(--bd-tint-amount)로 0~1 조절 */
+.recap-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--bd-tint, transparent);
+  opacity: var(--bd-tint-amount, 0);
+}
+@keyframes recap-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes recap-backdrop-drift {
+  to {
+    transform: translate(4%, -3%) rotate(8deg);
+  }
+}
+.recap-blob {
+  display: none;
+}
+
+.recap[data-tone="dark"] .ivory {
+  --ink: #fff;
+  --sub: #ffffffcc;
+  /* color 는 .recap 에서 계산된 값이 물려 내려오므로, 밝은 ink 를 여기서 다시 칠한다. */
+  color: var(--ink);
 }
 
 /* 상단: 진행 막대(스토리 실밥) · 로고 · 닫기 */
@@ -95,8 +210,9 @@
   justify-content: space-between;
 }
 .recap-logo {
-  width: 52px;
-  height: 20px;
+  /* 헤더 로고 원래 크기(header_logo.svg 84×32) */
+  width: 84px;
+  height: 32px;
   background: var(--ink);
   -webkit-mask: var(--logo) left center / contain no-repeat;
   mask: var(--logo) left center / contain no-repeat;
@@ -148,34 +264,34 @@
 /* 본문 */
 .recap-box {
   position: absolute;
-  inset: calc(env(safe-area-inset-top) + 92px) 24px calc(env(safe-area-inset-bottom) + 40px);
+  inset: calc(env(safe-area-inset-top) + 92px) 24px calc(env(safe-area-inset-bottom) + 96px);
   display: flex;
   flex-direction: column;
   z-index: 2;
 }
 .recap .ey {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--sub);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 .recap .h {
   font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.32;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   word-break: keep-all;
 }
 .recap .p {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--sub);
   line-height: 1.5;
   word-break: keep-all;
 }
 .recap .p b {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .recap .mono {
   font-family: var(--font-mono);
@@ -184,18 +300,23 @@
   margin-top: auto;
 }
 .recap .word {
-  font-size: 92px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1.05;
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+/* 위 작은 안내 글과 큰 단어 사이 4px (동네·달·시간 장 공통) */
+.recap .ey + .word {
+  margin-top: 4px;
 }
 .recap .big {
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.04em;
   display: flex;
-  align-items: flex-end;
+  /* 숫자·단위·%를 글자 아래선(베이스라인)에 맞춘다. 아랫변(flex-end)으로 맞추면 글꼴마다 아래 여백이 달라 어긋나 보인다. */
+  align-items: baseline;
 }
 .recap .big .c {
   margin: 0 -0.14em 0 -0.18em;
@@ -204,12 +325,10 @@
 .recap .big .u {
   font-family: var(--font-sans);
   font-size: 0.44em;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   margin-left: 0.06em;
-  position: relative;
-  top: -0.03em;
 }
 
 /* 숫자 롤: 각 자리가 0→9 를 한 바퀴 돌고 제자리에 선다. 가로로는 자르지 않는다(자간이 좁아 글자가 칸 밖으로 나온다) */
@@ -243,7 +362,8 @@
   height: 146px;
   object-fit: cover;
   border-radius: 4px;
-  border: 3px solid #fff;
+  /* 앱 게시물 썸네일(shared/ui/thumbnail)과 같은 테두리: 1px gray-20 */
+  border: 1px solid var(--color-gray-20);
   box-shadow: 0 8px 20px #0b2a6b40;
   background: var(--color-gray-20);
   transform: rotate(var(--rr));
@@ -253,26 +373,26 @@
   z-index: 2;
   left: 24px;
   right: 24px;
-  bottom: calc(env(safe-area-inset-bottom) + 48px);
+  bottom: calc(env(safe-area-inset-bottom) + 104px);
 }
 .recap-cover .ey {
-  font-size: 15px;
+  font-size: 18px;
 }
 .recap-cover .big {
-  font-size: 128px;
+  font-size: 96px;
   margin: 4px 0 0 -6px;
 }
 .recap-cover .ln {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
   margin-top: 12px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   word-break: keep-all;
 }
 
 .recap .stat .big {
-  font-size: 88px;
+  font-size: 64px;
   margin: 6px 0 0 -3px;
 }
 .recap .rule {
@@ -312,7 +432,7 @@
 .recap .bars em {
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sub);
 }
 .recap .bars .pk em {
@@ -320,7 +440,7 @@
   font-weight: 600;
 }
 .recap .bars small {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--sub);
 }
@@ -363,25 +483,35 @@
   z-index: 2;
   left: 24px;
   right: 24px;
-  bottom: calc(env(safe-area-inset-bottom) + 48px);
+  bottom: calc(env(safe-area-inset-bottom) + 104px);
 }
 .recap-over .eyc {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
 }
 .recap-over .title {
-  font-size: 52px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1.2;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   margin-top: 8px;
 }
 .recap-over .sub {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--sub);
   margin-top: 2px;
   word-break: keep-all;
+  line-height: 1.45;
+}
+.recap-over .sub .addr {
+  /* 주소는 문장에 이어 붙이지 않고 늘 다음 줄에 둔다 */
+  display: block;
+  margin-top: 2px;
+}
+/* 문단이 넘칠 때 마지막 줄에 한두 글자만 남지 않게 나눈다(어절 단위는 keep-all) */
+.recap p {
+  text-wrap: pretty;
 }
 .recap-over .title,
 .recap-over .eyc,
@@ -399,95 +529,85 @@
   align-items: center;
   padding: 0 10px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1.5px #fff4df99;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 .recap-photo-head .recap-logo {
   background: #fff;
 }
 
-/* 동네 막대 */
-.recap .hoods {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.recap .hoods li {
-  display: grid;
-  grid-template-columns: 18px 60px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 700;
-}
-.recap .hoods i {
-  font-style: normal;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sub);
-}
-.recap .hoods .bar {
-  height: 12px;
-  border-radius: 6px;
-  background: var(--faint);
+/* 동네 장: 이 동네 게시물 썸네일 겹침 */
+.recap .hood-thumbs {
   position: relative;
-  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+  margin: 20px 0 24px;
 }
-.recap .hoods .bar u {
+.recap .hood-thumbs img {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--w);
-  background: var(--ink);
-  border-radius: 6px;
-  transform-origin: left;
-}
-.recap .hoods small {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--sub);
+  width: 44%;
+  aspect-ratio: 1;
+  max-height: 56%;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-gray-20);
+  background: #ffffff55;
+  box-shadow: 0 10px 24px #3a250040;
+  transform: rotate(var(--rr));
 }
 
 /* 장소 목록 */
 .recap .rows {
+  /* 순위 목록: 번호 · 동그란 사진 · 이름, 줄마다 옅은 구분선 */
   list-style: none;
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  border-top: 1px solid var(--faint);
 }
 .recap .rows li {
   display: flex;
   align-items: center;
   gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--faint);
+}
+.recap .rows .n {
+  width: 18px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--sub);
 }
 .recap .rows img {
-  width: 96px;
-  height: 96px;
+  width: 64px;
+  height: 64px;
   flex: none;
-  border-radius: 4px;
+  border-radius: 50%;
   object-fit: cover;
   background: #ffffff55;
-  box-shadow: 0 0 0 2px #ffffff66;
 }
 .recap .rows .t {
   min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .recap .rows b {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 .recap .rows .t span {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--sub);
 }
@@ -517,15 +637,15 @@
   gap: 6px;
   padding: 0 18px;
   border-radius: 12px;
-  background: #ffffffb3;
+  background: #ffffffa6;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .recap .tagc i {
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--sub);
 }
@@ -554,11 +674,13 @@
   object-fit: cover;
   border-radius: 8px;
   background: #ffffff55;
-  box-shadow: 0 0 0 2px #ffffff80;
+  /* 바깥 그림자는 흐르는 줄(.flow, overflow: hidden)에 위·아래가 잘려서, 테두리를 사진 안쪽에 그린다. */
+  outline: 1px solid var(--color-gray-20);
+  outline-offset: -1px;
 }
 .recap .pc b {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   margin-top: 8px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -569,7 +691,7 @@
 }
 .recap .pc small {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sub);
   margin-top: 2px;
 }
@@ -595,51 +717,123 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--sub);
   margin-top: 6px;
 }
 
-/* 마지막 카드 */
-.recap .card {
+/* 마지막 장: 공유용 포스터. 사진이 있는 색 띠 + 상위 3 목록 두 줄 + 큰 숫자 둘. 칸 상자·구분선 없이 여백으로만 나눈다. */
+.recap .poster {
   margin-top: auto;
-  border-radius: 14px;
-  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fffaf1;
   color: var(--color-gray-100);
-  padding: 24px 20px 22px;
-  box-shadow: 0 14px 30px #12307a40;
+  box-shadow: 0 16px 32px #12307a47;
 }
-.recap .card .yr {
+.recap .poster-art {
+  position: relative;
+  height: 164px;
+  background:
+    radial-gradient(circle at 88% 120%, var(--color-yellow) 0 64px, transparent 65px),
+    radial-gradient(circle at 12% -30%, #3f74e6 0 120px, transparent 121px), var(--color-nook-blue);
+}
+.recap .poster-art .lock {
+  position: absolute;
+  left: 20px;
+  top: 18px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-nook-blue);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff;
 }
-.recap .card .bg {
-  font-size: 30px;
+.recap .poster-art .ph {
+  position: absolute;
+  right: 28px;
+  top: 28px;
+  width: 116px;
+  height: 116px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 4px solid #fff;
+  box-shadow: 0 8px 18px #0f2a6b40;
+  --rr: -5deg;
+  transform: rotate(var(--rr));
+}
+.recap .poster-art .ph.back {
+  right: 120px;
+  top: 52px;
+  width: 92px;
+  height: 92px;
+  --rr: 7deg;
+}
+.recap .poster-body {
+  padding: 18px 20px 18px;
+}
+.recap .poster .who {
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1.25;
-  margin-top: 2px;
+  letter-spacing: -0.04em;
 }
-.recap .card hr {
-  border: 0;
-  border-top: 2px dashed var(--color-gray-20);
-  margin: 14px 0;
-}
-.recap .card dl {
+.recap .poster .cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 12px;
+  margin-top: 16px;
 }
-.recap .card dt {
-  font-size: 11px;
+.recap .poster h4,
+.recap .poster dt {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--color-gray-60);
-  font-weight: 600;
 }
-.recap .card dd {
-  font-size: 17px;
+.recap .poster ol {
+  margin-top: 6px;
+  display: grid;
+  gap: 4px;
+}
+.recap .poster li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 16px;
   font-weight: 700;
+  white-space: nowrap;
+}
+.recap .poster li i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-nook-blue);
+}
+.recap .poster .totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.recap .poster dd {
+  margin-top: 2px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+.recap .poster .foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--color-gray-60);
+}
+.recap .poster .mark {
+  width: 56px;
+  height: 20px;
+  background: var(--color-nook-blue);
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
 }
 
 /* ── 등장 애니메이션 (transform·opacity 만) ── */
@@ -699,16 +893,19 @@
     transform: scaleX(1);
   }
 }
+/* 떠오르기·옆에서 들어오기: transitions.dev "Texts reveal" 처럼 살짝 흐렸다가 선명해진다(blur 4px → 0). */
 @keyframes recap-rise {
   from {
     opacity: 0;
     transform: translateY(16px);
+    filter: blur(4px);
   }
 }
 @keyframes recap-left {
   from {
     opacity: 0;
     transform: translateX(-20px);
+    filter: blur(4px);
   }
 }
 @keyframes recap-pop {
@@ -765,4 +962,124 @@
 /* .flow 의 margin 이 .mt-auto 를 덮어서, 흐르는 줄을 아래로 붙일 때는 따로 지정한다 */
 .recap .flow.mt-auto {
   margin-top: auto;
+}
+
+/* 로컬 전용 배경 편집기 */
+.recap-bd-open {
+  position: absolute;
+  z-index: 8;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #000000a6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.recap-bd-editor {
+  position: absolute;
+  z-index: 8;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #121214e6;
+  color: #fff;
+  font-size: 13px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  user-select: auto;
+}
+.recap-bd-head,
+.recap-bd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recap-bd-head button,
+.recap-bd-foot button {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  font-weight: 600;
+}
+.recap-bd-photos {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.recap-bd-photos button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.55;
+}
+.recap-bd-photos button[aria-pressed="true"] {
+  opacity: 1;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.recap-bd-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recap-bd-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+}
+.recap-bd-row input {
+  width: 100%;
+  accent-color: #fff;
+}
+.recap-bd-row output {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #ffffffb3;
+}
+.recap-bd-tints {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.recap-bd-tints span {
+  width: 52px;
+  color: #ffffffb3;
+}
+.recap-bd-tints button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.recap-bd-tints button[aria-pressed="true"],
+.recap-bd-none[aria-pressed="true"] {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.recap-bd-none {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  font-size: 12px;
 }

@@ -152,7 +152,10 @@ export function PlaceConnectionReminderCard({
   );
 }
 
-export function PlaceConnectionReminder() {
+/**
+ * `held` — 다른 배너(연말 결산)가 먼저 떠 있는 동안은 자리만 접어 두고, 그 배너를 닫으면 이어서 연다.
+ */
+export function PlaceConnectionReminder({ held = false }: { held?: boolean } = {}) {
   const authenticated = useIsAuthenticated();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -220,7 +223,7 @@ export function PlaceConnectionReminder() {
       {reminder.data && reminder.data.unlinkedPostCount > 0 ? (
         <PlaceConnectionReminderCard
           count={reminder.data.unlinkedPostCount}
-          visible={!dismissed && reminder.data.showBanner}
+          visible={!held && !dismissed && reminder.data.showBanner}
           thumbnails={
             textOnly
               ? []

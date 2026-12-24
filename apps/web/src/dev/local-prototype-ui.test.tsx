@@ -6,6 +6,8 @@ import { BottomMenuVisibilityProvider } from '@/app/bottom-menu-visibility';
 import { ArchiveDetailPage } from '@/features/archive/ArchiveDetailPage';
 import { ArchivePage } from '@/features/archive/ArchivePage';
 import { AuthSessionProvider } from '@/features/auth/session/AuthSessionProvider';
+import { RECAP_BANNER_DISMISSED_KEY } from '@/features/recap/RecapBanner';
+import { MOCK_RECAP } from '@/features/recap/recapData';
 import { SharedPostSharePage } from '@/features/share/SharedPostSharePage';
 import { ToastProvider } from '@/shared/toast';
 import { localPrototypeRequest } from './local-prototype';
@@ -18,6 +20,8 @@ vi.mock('@/shared/config/env', async (original) => {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  // 아카이브 탭은 결산 배너를 먼저 띄운다 — 장소 미연결 배너를 보는 테스트는 결산 배너를 닫은 상태에서 시작한다.
+  sessionStorage.setItem(RECAP_BANNER_DISMISSED_KEY, String(MOCK_RECAP.year));
 });
 
 it('shows the current archive components with local data and opens their real detail page', async () => {
@@ -100,6 +104,37 @@ it('offers the existing action toast and restores reminder settings on cancel', 
   expect(
     await screen.findByRole('region', { name: '장소 미연결 게시물 안내' }),
   ).toBeInTheDocument();
+});
+
+it('shows the recap banner first and the place reminder after closing it', async () => {
+  sessionStorage.removeItem(RECAP_BANNER_DISMISSED_KEY);
+  sessionStorage.setItem('nook.prototype.reminder', '2');
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <AuthSessionProvider>
+        <ToastProvider>
+          <BottomMenuVisibilityProvider value={{ hidden: false, setHidden: () => {} }}>
+            <MemoryRouter initialEntries={['/archive']}>
+              <ArchivePage />
+            </MemoryRouter>
+          </BottomMenuVisibilityProvider>
+        </ToastProvider>
+      </AuthSessionProvider>
+    </QueryClientProvider>,
+  );
+  expect(
+    await screen.findByRole('region', { name: `${MOCK_RECAP.year} 결산 안내` }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: '장소 미연결 게시물 안내' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '결산 안내 닫기' }));
+  expect(
+    await screen.findByRole('region', { name: '장소 미연결 게시물 안내' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('region', { name: `${MOCK_RECAP.year} 결산 안내` }),
+  ).not.toBeInTheDocument();
 });
 
 it('opens a single-post share and saves its places into an owned archive', async () => {

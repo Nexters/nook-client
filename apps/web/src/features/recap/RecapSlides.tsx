@@ -9,6 +9,8 @@ export interface RecapSlide {
   ms: number;
   /** 사진이 화면을 채우는 장. 로고를 흰색으로 그린다. */
   photo?: boolean;
+  /** 어두운 장: 결산 사진을 흐려 깔고 미색 글자를 쓴다. 없으면 nook 색을 흐려 섞은 밝은 바탕에 검정 글자. */
+  tone?: 'dark';
   render: (recap: MyRecap) => ReactNode;
 }
 
@@ -104,6 +106,15 @@ function MoodRow({
   );
 }
 
+/** 동네 장 썸네일 자리: [왼쪽 %, 위 %, 기울기°]. 뒤에 오는 사진이 앞에 겹친다. */
+const HOOD_THUMB_SPOTS: [number, number, number][] = [
+  [2, 4, -5],
+  [50, 0, 4],
+  [10, 46, 3],
+  [56, 40, -4],
+  [32, 26, -2],
+];
+
 export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
@@ -183,13 +194,13 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             <br />
             누크에 담은 장소
           </p>
-          <p className="big mt-auto" style={{ fontSize: 112, marginLeft: -5 }}>
+          <p className="big mt-auto" style={{ fontSize: 80, marginLeft: -4 }}>
             <Roll value={fmt(r.totals.places)} delay={0.3} />
             <span className="u" {...a('rise', 0.9)}>
               곳
             </span>
           </p>
-          <p className="p mt-auto" {...a('rise', 1.3)}>
+          <p className="p" {...a('rise', 1.3, { marginTop: 12, marginBottom: 'auto' })}>
             하루에 <b>한 곳</b> 꼴로 꾸준히 모았어요.
           </p>
         </div>
@@ -205,6 +216,11 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           그렇게
           <br />
           모인 것들
+        </p>
+        <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+          게시물 하나에서 장소를 평균
+          <br />
+          <b>{(r.totals.places / r.totals.posts).toFixed(1)}곳</b>씩 꺼내 담았어요.
         </p>
         <div className="stat mt-auto">
           <p className="p" {...a('rise', 0.3)}>
@@ -229,10 +245,6 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             </span>
           </p>
         </div>
-        <p className="p" {...a('rise', 1.7, { marginTop: 24 })}>
-          게시물 하나에서 장소를 평균 <b>{(r.totals.places / r.totals.posts).toFixed(1)}곳</b>씩
-          꺼내 담았어요.
-        </p>
       </div>
     ),
   },
@@ -253,7 +265,8 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             {r.firstSave.name}
           </p>
           <p className="sub" {...a('rise', 0.7)}>
-            {r.nickname}님의 누크는 여기서 시작됐어요 · {r.firstSave.area}
+            {r.nickname}님의 누크는 여기서 시작됐어요
+            <span className="addr">{r.firstSave.area}</span>
           </p>
           <div className="kws">
             {r.firstSave.moods.map((m, i) => (
@@ -305,35 +318,38 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
     key: 'yellow',
     ms: 4600,
     render: (r) => {
-      const max = r.hoods[0]?.[1] ?? 1;
       return (
         <div className="recap-box">
           <p className="ey" {...a('rise', 0.1)}>
             {r.nickname}님의 동네
           </p>
-          <p className="word" {...a('rise', 0.2, { fontSize: 84 })}>
+          <p className="word" {...a('rise', 0.2, { fontSize: 60 })}>
             {nameAt(r.hoods, 0)}
           </p>
-          <ol className="hoods mt-auto">
-            {r.hoods.map(([h, v], i) => (
-              <li key={h} {...a('rise', 0.5 + i * 0.08)}>
-                <i>{i + 1}</i>
-                <span>{h}</span>
-                <span className="bar">
-                  <u
-                    data-a="growx"
-                    style={
-                      {
-                        '--w': `${Math.round((v / max) * 100)}%`,
-                        '--d': (0.6 + i * 0.08).toFixed(2),
-                      } as Vars
-                    }
-                  />
-                </span>
-                <small>{fmt(v)}곳</small>
-              </li>
-            ))}
-          </ol>
+          <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+            올해 담은 장소 중 <b>{fmt(r.hoods[0]?.[1] ?? 0)}곳</b>이 {nameAt(r.hoods, 0)}에 있어요.
+          </p>
+          {/* 이 동네 장소가 담긴 게시물 썸네일을 살짝씩 기울여 겹쳐 둔다 */}
+          <div className="hood-thumbs" aria-hidden>
+            {r.hoodPostImages.slice(0, HOOD_THUMB_SPOTS.length).map((src, i) => {
+              const [left, top, rot] = HOOD_THUMB_SPOTS[i] ?? [0, 0, 0];
+              return (
+                <Img
+                  key={src}
+                  src={src}
+                  data-a="drop"
+                  style={
+                    {
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      '--rr': `${rot}deg`,
+                      '--d': (0.35 + i * 0.1).toFixed(2),
+                    } as Vars
+                  }
+                />
+              );
+            })}
+          </div>
         </div>
       );
     },
@@ -353,9 +369,11 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             <br />
             {r.nickname}님의 장소들
           </p>
+          {/* 장소 순위 목록 UI(번호 · 동그란 사진 · 이름 · 주소)는 결산 안에서 이 모양으로 통일한다 */}
           <ol className="rows">
             {r.hoodPlaces.map((p, i) => (
               <li key={p.name} {...a('left', 0.35 + i * 0.1)}>
+                <em className="n">{i + 1}</em>
                 <Img src={p.imageUrl} />
                 <div className="t">
                   <b>{p.name}</b>
@@ -378,14 +396,14 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           <br />
           가장 많이 찾았어요
         </p>
+        <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+          담은 장소에 붙은 무드 태그 순위예요.
+        </p>
         <div className="flow mt-auto" {...a('rise', 0.4)}>
           <MoodRow moods={r.moods} order={[1, 2, 3, 0]} seconds={22} />
           <MoodRow moods={r.moods} order={[4, 5, 2, 6]} seconds={26} reverse />
           <MoodRow moods={r.moods} order={[7, 8, 1, 9]} seconds={20} />
         </div>
-        <p className="p" {...a('rise', 0.7, { marginTop: 24 })}>
-          담은 장소에 붙은 무드 태그 순위예요.
-        </p>
       </div>
     ),
   },
@@ -407,6 +425,9 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             <br />
             담아 간 게시물
           </p>
+          <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+            게시물 <b>{fmt(r.totals.posts)}개</b>에서 장소를 꺼내 담았어요.
+          </p>
           <div className="flow pcards mt-auto" {...a('rise', 0.35)}>
             <div className="track" style={{ '--t': '26s' } as Vars}>
               {cards}
@@ -419,16 +440,66 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
               ))}
             </div>
           </div>
-          <p className="p" {...a('rise', 0.6, { marginTop: 24 })}>
-            게시물 <b>{fmt(r.totals.posts)}개</b>에서 장소를 꺼내 담았어요.
-          </p>
         </div>
       );
     },
   },
   {
+    key: 'yellow',
+    ms: 4800,
+    render: (r) => (
+      <div className="recap-box">
+        <p className="h" {...a('rise', 0.1)}>
+          올해 누크에서
+          <br />
+          가장 많이 저장된 게시물
+        </p>
+        <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+          사람들이 가장 많이 담아 간 게시물이에요.
+        </p>
+        <ol className="rows">
+          {r.nookTopPosts.map((p, i) => (
+            <li key={p.title} {...a('left', 0.35 + i * 0.1)}>
+              <em className="n">{i + 1}</em>
+              <Img src={p.imageUrl} />
+              <div className="t">
+                <b>{p.title}</b>
+                <span>{p.area}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ),
+  },
+  {
+    key: 'blue',
+    ms: 5200,
+    photo: true,
+    render: (r) => (
+      <>
+        <div className="recap-photo">
+          <Img src={r.nookTopPlace.imageUrl} data-a="kb" />
+        </div>
+        <div className="recap-over ivory">
+          <p className="eyc" {...a('rise', 0.4)}>
+            올해 가장 많은 게시물에 나온 곳
+          </p>
+          <p className="title" {...a('rise', 0.55)}>
+            {r.nookTopPlace.name}
+          </p>
+          <p className="sub" {...a('rise', 0.7)}>
+            게시물 {fmt(r.nookTopPlace.postCount)}개에 등장했어요
+            <span className="addr">{r.nookTopPlace.area}</span>
+          </p>
+        </div>
+      </>
+    ),
+  },
+  {
     key: 'green',
     ms: 4800,
+    tone: 'dark',
     render: (r) => {
       const max = Math.max(...r.hours);
       const peak = r.hours.indexOf(max);
@@ -437,8 +508,13 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           <p className="ey" {...a('rise', 0.1)}>
             가장 많이 담은 시간
           </p>
-          <p className="word" {...a('rise', 0.2, { fontSize: 84 })}>
+          <p className="word" {...a('rise', 0.2, { fontSize: 60 })}>
             {hourLabel(peak)}
+          </p>
+          <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
+            가장 바빴던 날은 <b>{r.busiestDay.date}</b>,
+            <br />
+            하루에 <b>{r.busiestDay.places}곳</b>을 담았어요.
           </p>
           <div className="mt-auto">
             <div className="hours">
@@ -465,11 +541,6 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
               <span>24시</span>
             </div>
           </div>
-          <p className="p" {...a('rise', 1.2, { marginTop: 20 })}>
-            가장 바빴던 날은 <b>{r.busiestDay.date}</b>,
-            <br />
-            하루에 <b>{r.busiestDay.places}곳</b>을 담았어요.
-          </p>
         </div>
       );
     },
@@ -487,7 +558,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           <p className="ey" {...a('rise', 0.1)}>
             누크에서 장소를 많이 담은 사람
           </p>
-          <p className="big mt-auto" style={{ fontSize: 112, marginLeft: -4 }}>
+          <p className="big mt-auto" style={{ fontSize: 80, marginLeft: -3 }}>
             <span className="u" {...a('rise', 0.2, { marginLeft: 0, marginRight: '0.12em' })}>
               상위
             </span>
@@ -496,7 +567,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
               %
             </span>
           </p>
-          <p className="p mt-auto" {...a('rise', 1.2)}>
+          <p className="p" {...a('rise', 1.2, { marginTop: 12, marginBottom: 'auto' })}>
             {r.nickname}님은 올해 누구보다 부지런히
             <br />
             좋은 장소를 모았어요.
@@ -508,7 +579,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
     ms: 8000,
-    render: (r) => (
+    render: () => (
       <>
         <i
           className="recap-blob"
@@ -520,31 +591,6 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
             <br />
             함께 모아요
           </p>
-          <div className="card" {...a('card', 0.35)}>
-            <p className="yr">
-              {r.nickname}님의 NOOK {r.year}
-            </p>
-            <p className="bg">{fmt(r.totals.places)}곳을 담았어요</p>
-            <hr />
-            <dl>
-              <div>
-                <dt>처음 담은 곳</dt>
-                <dd>{r.firstSave.name}</dd>
-              </div>
-              <div>
-                <dt>나의 동네</dt>
-                <dd>{nameAt(r.hoods, 0)}</dd>
-              </div>
-              <div>
-                <dt>나의 무드</dt>
-                <dd>{moodAt(r.moods, 0)}</dd>
-              </div>
-              <div>
-                <dt>가장 바빴던 날</dt>
-                <dd>{r.busiestDay.date}</dd>
-              </div>
-            </dl>
-          </div>
         </div>
       </>
     ),
