@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -723,9 +723,12 @@ describe('아카이브 화면', () => {
 
     it('Android 하드웨어 백도 같은 전환을 태운다', async () => {
       await openCreateFromList();
+      await vi.waitFor(() => expect(createForm()).toHaveClass('translate-y-0'));
 
       // 인터셉터가 받았으면 true — 히스토리 뒤로가기로 곧장 빠지지 않는다.
-      expect(runBackInterceptors()).toBe(true);
+      act(() => {
+        expect(runBackInterceptors()).toBe(true);
+      });
 
       expect(createForm()).toHaveClass('translate-y-full');
       await vi.waitFor(() => expect(createForm()).toBeNull());
