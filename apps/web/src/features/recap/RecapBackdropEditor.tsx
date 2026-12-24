@@ -91,7 +91,11 @@ export function useRecapBackdrops() {
     }
   }, [store]);
   const get = useCallback(
-    (index: number): RecapBackdrop => ({ ...DEFAULT_BACKDROP, ...store[index] }),
+    (index: number, base?: Partial<RecapBackdrop>): RecapBackdrop => ({
+      ...DEFAULT_BACKDROP,
+      ...base,
+      ...store[index],
+    }),
     [store],
   );
   const set = useCallback(

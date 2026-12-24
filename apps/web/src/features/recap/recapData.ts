@@ -3,7 +3,7 @@
  *
  * 로그인한 사용자 한 명의 저장 기록으로 계산한 값이다. 아직 결산 API 가 없어서 `MOCK_RECAP` 예시 값으로
  * 화면을 그린다. 대부분은 내 저장 목록(장소·게시물·저장 시각·태그·주소)만 있으면 계산할 수 있고,
- * 누크 전체와 비교하는 `rankPercent`(저장 수 상위 %)만 서버 집계가 필요하다.
+ * 누크 전체 순위(`nookTopPosts`, `nookTopPlace`)만 서버 집계가 필요하다.
  * 사용자 수 같은 누크 내부 숫자는 화면에 넣지 않는다.
  */
 
@@ -68,8 +68,6 @@ export interface MyRecap {
   /** 0~23시 저장 수 */
   hours: number[];
   busiestDay: { date: string; places: number };
-  /** 누크 전체 사용자 중 저장 수 상위 % (서버 집계) */
-  rankPercent: number;
   /** 올해 누크에서 가장 많이 저장된 게시물, 많은 순 상위 3개 (서버 집계). 저장 수는 화면에 넣지 않는다. */
   nookTopPosts: RecapNookPost[];
   /** 올해 가장 많은 게시물에 등장한 장소 (서버 집계) */
@@ -172,7 +170,6 @@ export const MOCK_RECAP: MyRecap = {
   ],
   hours: [6, 3, 1, 0, 0, 0, 0, 1, 2, 3, 4, 5, 7, 6, 4, 3, 4, 6, 8, 10, 12, 15, 19, 11],
   busiestDay: { date: '11월 16일', places: 12 },
-  rankPercent: 8,
   nookTopPosts: [
     {
       title: '숨은 보석을 발견한 것 같은 정원뷰 레스토랑',

@@ -63,7 +63,7 @@ export function RecapPage({ recap = MOCK_RECAP }: { recap?: MyRecap }) {
     [recap],
   );
   const backdropStore = useRecapBackdrops();
-  const bd = backdropStore.get(index);
+  const bd = backdropStore.get(index, slide.backdrop);
   const autoPhoto = index % Math.max(1, backdrops.length);
   const backdrop = backdrops[bd.photo ?? autoPhoto] ?? backdrops[autoPhoto];
   // 로컬(dev 서버)에서만: B 키나 오른쪽 아래 버튼으로 배경 편집기를 연다. 열려 있는 동안 스토리는 멈춘다.

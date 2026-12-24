@@ -1,4 +1,5 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from 'react';
+import type { RecapBackdrop } from './RecapBackdropEditor';
 import { hourLabel, MOOD_LABEL, type MyRecap, type RecapMoodTag } from './recapData';
 
 export type RecapColor = 'blue' | 'yellow' | 'green' | 'pink' | 'purple';
@@ -11,6 +12,8 @@ export interface RecapSlide {
   photo?: boolean;
   /** 어두운 장: 결산 사진을 흐려 깔고 미색 글자를 쓴다. 없으면 nook 색을 흐려 섞은 밝은 바탕에 검정 글자. */
   tone?: 'dark';
+  /** 이 장의 배경 기본값(사진 번호 · 색 등). 로컬 편집기에서 고친 값이 있으면 그쪽이 이긴다. */
+  backdrop?: Partial<RecapBackdrop>;
   render: (recap: MyRecap) => ReactNode;
 }
 
@@ -114,6 +117,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
     ms: 4800,
+    backdrop: { tint: 'nook-blue' },
     render: (r) => {
       const photos = [
         r.hoodPlaces[0],
@@ -177,6 +181,14 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'yellow',
     ms: 4600,
+    backdrop: {
+      shade: 0,
+      brightness: 1.24,
+      blur: 70,
+      tint: 'pink',
+      saturate: 1.05,
+      tintAmount: 0.55,
+    },
     render: (r) => (
       <>
         <i
@@ -205,6 +217,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'purple',
     ms: 4600,
+    backdrop: { photo: 3 },
     render: (r) => (
       <div className="recap-box">
         <p className="h" {...a('rise', 0.1)}>
@@ -277,6 +290,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'pink',
     ms: 4600,
+    backdrop: { tint: 'gray-30' },
     render: (r) => {
       const max = Math.max(...r.months.map((m) => m[1]));
       const peak = r.months.find((m) => m[1] === max)?.[0] ?? '';
@@ -312,6 +326,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'yellow',
     ms: 4600,
+    backdrop: { tint: 'ivory' },
     render: (r) => {
       return (
         <div className="recap-box">
@@ -368,6 +383,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
     ms: 4600,
+    backdrop: { tint: 'sky' },
     render: (r) => (
       <>
         <i
@@ -400,6 +416,8 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'pink',
     ms: 5000,
+    // 상위 % 장에 쓰던 배경: 회색 사진에 nook-blue 를 옅게 덮는다
+    backdrop: { photo: 4, tint: 'nook-blue' },
     render: (r) => (
       <div className="recap-box">
         <p className="h" {...a('rise', 0.1)}>
@@ -421,6 +439,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'purple',
     ms: 5200,
+    backdrop: { tint: 'red' },
     render: (r) => {
       const cards = r.savedPosts.map((p) => (
         <div key={p.title} className="pc">
@@ -555,37 +574,6 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
         </div>
       );
     },
-  },
-  {
-    key: 'yellow',
-    ms: 4600,
-    render: (r) => (
-      <>
-        <i
-          className="recap-blob"
-          {...a('pop', 0, { width: 280, height: 280, left: -120, bottom: -110 })}
-        />
-        <div className="recap-box">
-          <p className="ey" {...a('rise', 0.1)}>
-            누크에서 장소를 많이 담은 사람
-          </p>
-          <p className="big mt-auto" style={{ fontSize: 80, marginLeft: -3 }}>
-            <span className="u" {...a('rise', 0.2, { marginLeft: 0, marginRight: '0.12em' })}>
-              상위
-            </span>
-            <Roll value={String(r.rankPercent)} delay={0.3} />
-            <span className="u" {...a('rise', 0.9)}>
-              %
-            </span>
-          </p>
-          <p className="p" {...a('rise', 1.2, { marginTop: 12, marginBottom: 'auto' })}>
-            {r.nickname}님은 올해 누구보다 부지런히
-            <br />
-            좋은 장소를 모았어요.
-          </p>
-        </div>
-      </>
-    ),
   },
   {
     key: 'blue',
