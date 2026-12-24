@@ -649,7 +649,8 @@
 /* 표지: 지도처럼 깔린 칸 위에 연도와 누크 캐릭터가 켜진다 */
 .recap-pixmap {
   position: absolute;
-  inset: 0 -4px;
+  /* 양 끝 칸이 화면 밖으로 잘리지 않게 안쪽으로 둔다 */
+  inset: 0 6px;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 3px;

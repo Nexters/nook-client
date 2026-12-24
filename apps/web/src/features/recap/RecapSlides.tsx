@@ -145,6 +145,19 @@ const DIGIT_PIXELS: Record<string, string[]> = {
   '8': ['.##.', '#..#', '#..#', '.##.', '#..#', '#..#', '.##.'],
   '9': ['.##.', '#..#', '#..#', '.###', '...#', '...#', '.##.'],
 };
+/** 글자 픽셀 글꼴(가로 3칸, 세로 5칸) */
+const LETTER_PIXELS: Record<string, string[]> = {
+  R: ['##.', '#.#', '##.', '#.#', '#.#'],
+  E: ['###', '#..', '##.', '#..', '###'],
+  C: ['.##', '#..', '#..', '#..', '.##'],
+  A: ['.#.', '#.#', '###', '#.#', '#.#'],
+  P: ['##.', '#.#', '##.', '#..', '#..'],
+};
+/** 글자를 한 칸씩 띄워 이어 붙인 픽셀 그림 */
+const lettersPixels = (text: string) =>
+  Array.from({ length: 5 }, (_, y) =>
+    [...text].map((ch) => LETTER_PIXELS[ch]?.[y] ?? '...').join('.'),
+  );
 /** 숫자를 한 칸씩 띄워 이어 붙인 픽셀 그림 */
 const digitsPixels = (text: string) =>
   Array.from({ length: 7 }, (_, y) =>
@@ -152,8 +165,8 @@ const digitsPixels = (text: string) =>
   );
 
 /** 표지 칸판: 가로 칸 수, 세로 칸 수 */
-const MAP_COLS = 20;
-const MAP_ROWS = 46;
+const MAP_COLS = 21;
+const MAP_ROWS = 48;
 
 interface PixelShape {
   pixels: string[];
@@ -201,26 +214,17 @@ function PixelMap({ shapes }: { shapes: PixelShape[] }) {
 export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
-    ms: 6000,
+    ms: 9000,
     backdrop: { tint: 'nook-blue' },
     render: (r) => (
       <>
         <PixelMap
           shapes={[
-            { pixels: digitsPixels(String(r.year)), col: 1, row: 6, at: 0.7 },
-            { pixels: NOOK_PIXELS, col: 1, row: 15, at: 1.3 },
+            { pixels: digitsPixels(String(r.year)), col: 1, row: 6, at: 0.6 },
+            { pixels: lettersPixels('RECAP'), col: 1, row: 15, at: 0.95 },
+            { pixels: NOOK_PIXELS, col: 1, row: 24, at: 1.3 },
           ]}
         />
-        <div className="recap-cover">
-          <p className="ey" {...a('rise', 0.7)}>
-            {r.nickname}님의
-          </p>
-          <p className="ln" {...a('rise', 1.3)}>
-            올해 {r.nickname}님이 누크에 담은 장소를
-            <br />
-            함께 돌아볼게요
-          </p>
-        </div>
       </>
     ),
   },

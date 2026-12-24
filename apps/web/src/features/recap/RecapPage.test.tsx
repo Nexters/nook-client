@@ -3,7 +3,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { RecapPage } from './RecapPage';
 import { RECAP_SLIDES } from './RecapSlides';
-import { MOCK_RECAP } from './recapData';
 
 function setup() {
   return render(
@@ -24,7 +23,7 @@ describe('RecapPage', () => {
     expect(current()).toHaveAccessibleName(`1 / ${RECAP_SLIDES.length}`);
     expect(container.querySelectorAll('.recap-bars i')).toHaveLength(RECAP_SLIDES.length);
     expect(container.querySelector('.recap-bars .now')).not.toBeNull();
-    expect(screen.getByText(`${MOCK_RECAP.nickname}님의`)).toBeInTheDocument();
+    expect(container.querySelector('.recap-pixmap i.on')).not.toBeNull();
   });
 
   it('오른쪽을 누르면 다음 장, 왼쪽을 누르면 이전 장으로 간다', () => {
