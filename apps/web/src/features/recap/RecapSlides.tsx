@@ -179,6 +179,8 @@ interface PixelShape {
 /** 칸이 지도처럼 깔리고, 그 위에서 그림(연도 · 누크 캐릭터) 칸이 아래 줄부터 켜진다. 군데군데 칸이 깜빡인다. */
 function PixelMap({ shapes }: { shapes: PixelShape[] }) {
   const cells: ReactNode[] = [];
+  // 그림 칸이 모두 켜지는 시각(초). 그때까지만 배경 칸이 반짝인다.
+  let done = 0;
   for (let row = 0; row < MAP_ROWS; row += 1) {
     for (let col = 0; col < MAP_COLS; col += 1) {
       const shape = shapes.find((s) => s.pixels[row - s.row]?.[col - s.col] === '#');
@@ -189,6 +191,7 @@ function PixelMap({ shapes }: { shapes: PixelShape[] }) {
       const on = shape
         ? shape.at + (shape.pixels.length - (row - shape.row)) * 0.06 + (col % 3) * 0.03
         : 0;
+      done = Math.max(done, on + 0.5);
       cells.push(
         <i
           key={`${row}-${col}`}
@@ -206,7 +209,11 @@ function PixelMap({ shapes }: { shapes: PixelShape[] }) {
     }
   }
   return (
-    <div className="recap-pixmap" aria-hidden style={{ '--cols': MAP_COLS } as Vars}>
+    <div
+      className="recap-pixmap"
+      aria-hidden
+      style={{ '--cols': MAP_COLS, '--done': done.toFixed(2) } as Vars}
+    >
       {cells}
     </div>
   );

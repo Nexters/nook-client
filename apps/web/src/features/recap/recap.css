@@ -673,7 +673,10 @@
 .recap-pixmap i.blink {
   /* 반짝이는 칸은 표지가 뜨자마자 보인다: 깔리기를 기다리지 않고, 음수 지연으로 칸마다 다른 지점에서 시작한다 */
   opacity: 1;
-  animation: recap-cell-blink 4s ease-in-out calc(var(--bd) * -1s) infinite;
+  /* 그림이 다 켜지면(--done) 반짝임을 가라앉혀 멈춘다: 뒤에 오는 settle 이 blink 를 덮는다 */
+  animation:
+    recap-cell-blink 1.6s ease-in-out calc(var(--bd) * -0.4s) infinite,
+    recap-cell-settle 0.5s ease-out calc(var(--done) * 1s) forwards;
 }
 @keyframes recap-cell-in {
   to {
@@ -696,6 +699,12 @@
   }
   50% {
     background: #ffffffc2;
+  }
+}
+@keyframes recap-cell-settle {
+  to {
+    background: #ffffff14;
+    box-shadow: none;
   }
 }
 @keyframes recap-cell-blink {
