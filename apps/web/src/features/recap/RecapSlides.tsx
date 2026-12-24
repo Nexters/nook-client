@@ -197,7 +197,8 @@ function PixelMap({ shapes }: { shapes: PixelShape[] }) {
             {
               '--d': (dist * 0.04).toFixed(3),
               '--od': on.toFixed(3),
-              '--bd': ((seed * 0.37) % 4).toFixed(2),
+              // 반짝이는 칸마다 0~4초(한 주기)에 고르게 흩어 둔다.
+              '--bd': (((row * 13 + col * 29) % 40) / 10).toFixed(1),
             } as Vars
           }
         />,

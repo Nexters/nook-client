@@ -671,9 +671,9 @@
     recap-cell-breathe 3.2s ease-in-out calc(var(--od) * 1s + 0.6s) infinite;
 }
 .recap-pixmap i.blink {
-  animation:
-    recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards,
-    recap-cell-blink 4s ease-in-out calc(var(--bd) * 1s + 1.6s) infinite;
+  /* 반짝이는 칸은 표지가 뜨자마자 보인다: 깔리기를 기다리지 않고, 음수 지연으로 칸마다 다른 지점에서 시작한다 */
+  opacity: 1;
+  animation: recap-cell-blink 4s ease-in-out calc(var(--bd) * -1s) infinite;
 }
 @keyframes recap-cell-in {
   to {
