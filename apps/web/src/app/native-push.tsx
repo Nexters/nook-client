@@ -8,9 +8,13 @@ import { useToast } from '@/shared/toast';
 
 /** 양의 정수 문자열만 저장 게시물 ID 로 받는다. */
 const SAVED_POST_ID = /^[1-9]\d*$/;
+/** 연말 결산 공개 알림의 `data.type`(NOOK-494) — 서버와 합의 전 임시 값. */
+const RECAP_PUSH_TYPE = 'YEARLY_RECAP';
 
 /**
- * 알림을 탭해 앱을 연 경우(콜드 스타트 포함) 내 저장 게시물 상세로 이동한다.
+ * 알림을 탭해 앱을 연 경우(콜드 스타트 포함) 알림 종류에 맞는 화면으로 이동한다.
+ *
+ * 연말 결산 공개 알림은 결산 화면으로, 게시물 처리 알림은 내 저장 게시물 상세로 간다.
  * `data.postId` 는 원본 게시물 ID 라 내 상세 ID 와 다르다 — 수신자별 `savedPostId` 를 쓴다
  * (서버 계약, BE #260). 이 값이 없는 구형 알림이나 잘못된 값은 원본 ID 로 열지 않고
  * 아카이브 목록으로 보낸다.
@@ -26,6 +30,10 @@ export function NativePushHost() {
       if (message.type !== 'PUSH_NOTIFICATION_OPENED') return;
 
       const { data } = message.payload;
+      if (data.type === RECAP_PUSH_TYPE) {
+        navigate('/recap');
+        return;
+      }
       if (data.type !== 'POST_PROCESSING') return;
 
       const savedPostId = data.savedPostId;

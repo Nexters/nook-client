@@ -1,0 +1,19 @@
+/* 결산 배너 사진 — 카드가 열린 뒤 아래에서 하나씩 떠올라 제 각도로 기운다(transform·opacity 만). */
+.recap-banner-photo {
+  opacity: 0;
+  transform: translateY(14px) rotate(0deg) scale(0.92);
+  transform-origin: center bottom;
+  transition:
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease-out;
+}
+.reminder-reveal[data-revealed="true"] .recap-banner-photo {
+  opacity: 1;
+  transform: rotate(var(--recap-photo-rotate, 0deg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-banner-photo {
+    transform: rotate(var(--recap-photo-rotate, 0deg));
+    transition: opacity 200ms ease;
+  }
+}

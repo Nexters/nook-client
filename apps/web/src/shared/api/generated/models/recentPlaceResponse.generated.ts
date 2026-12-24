@@ -7,6 +7,7 @@
 import type { RecentPlaceResponseAccessType } from './recentPlaceResponseAccessType.generated';
 import type { RecentPlaceResponseCategoryGroup } from './recentPlaceResponseCategoryGroup.generated';
 import type { RecentPlaceResponseThumbnailParsingStatus } from './recentPlaceResponseThumbnailParsingStatus.generated';
+import type { SharedPlaceOwnerProfileResponse } from './sharedPlaceOwnerProfileResponse.generated';
 
 export interface RecentPlaceResponse {
   /** 장소 접근 유형. 공유 그룹 구독으로만 접근하는 장소는 SHARED입니다. */
@@ -33,6 +34,8 @@ export interface RecentPlaceResponse {
   longitude: number;
   /** 장소명 */
   name: string;
+  /** 선택된 공유 아카이브 소유자 프로필. 최대 3개 */
+  sharedOwnerProfiles: SharedPlaceOwnerProfileResponse[];
   /**
    * 공유 그룹 접근 토큰. accessType이 SHARED일 때만 내려가고 내 장소면 null입니다.
    * @nullable

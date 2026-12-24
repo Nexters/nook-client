@@ -56,7 +56,7 @@ export function PlaceConnectionReminderCard({
   const [readySources, setReadySources] = useState<ReadonlySet<string>>(() => new Set());
   const photos = thumbnails.slice(0, Math.min(count, 3));
   const revealed = instant || (delayElapsed && photos.every((src) => readySources.has(src)));
-  if (revealed && rememberReveal) revealedThisSession = true;
+  if (revealed && visible && rememberReveal) revealedThisSession = true;
   const markReady = (src: string) =>
     setReadySources((previous) => (previous.has(src) ? previous : new Set(previous).add(src)));
 
@@ -164,23 +164,25 @@ export function PlaceConnectionReminderCard({
  * - 서버 `showBanner`(설정 ON + 대상 1개 이상) 이고 X 로 24시간 숨긴 중이 아니면 보인다.
  * - X: 토스트 없이 24시간 숨김(기기 기준). 숨김 여부는 진입할 때 읽는다 — 24시간이 지나면
  *   "다음 아카이브 진입 시" 다시 보인다(보고 있는 중에 불쑥 나타나지 않는다).
+ * - `held`: 먼저 뜬 다른 배너(연말 결산)가 있는 동안 접어 두고, 그 배너가 닫히면 이어서 연다.
  * - 다시 보지 않음: 설정 OFF + 안내 토스트. 토스트의 취소는 설정을 되돌려 배너를 다시 연다.
  */
-export function PlaceConnectionReminder() {
+export function PlaceConnectionReminder({ held = false }: { held?: boolean }) {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const reminder = usePlaceReminder();
   const updateReminder = useUpdatePlaceReminder();
   const [hidden, setHidden] = useState(isReminderHidden);
   const count = reminder.data?.unlinkedPostCount ?? 0;
-  const visible = Boolean(reminder.data?.showBanner) && !hidden;
-  const posts = useUnlinkedPosts(visible);
+  const wanted = Boolean(reminder.data?.showBanner) && !hidden;
+  const visible = wanted && !held;
+  const posts = useUnlinkedPosts(wanted);
 
   // 대상이 없으면 접힐 자리도 없다. 설정 OFF 여도 수는 오므로, 그때는 접힌 채로 둬서
   // 토스트의 취소로 되살릴 때 그 자리에서 펼쳐지게 한다.
   if (count < 1) return null;
   // 사진 목록이 오기 전에 열면 사진 없는 카드로 열렸다가 사진이 붙으며 한 번 더 늘어난다.
-  if (visible && posts.isPending) return null;
+  if (wanted && posts.isPending) return null;
 
   const restore = () => {
     clearReminderHidden();

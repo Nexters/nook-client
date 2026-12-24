@@ -41,4 +41,8 @@ export type SearchSavedPlacesParams = {
    * NEAREST 필수: 사용자 GPS 경도
    */
   longitude?: number;
+  /**
+   * 지도의 내 아카이브 및 공유받은 아카이브 필터. groupId와 함께 지정할 수 없습니다.
+   */
+  groupIds?: number[];
 };
