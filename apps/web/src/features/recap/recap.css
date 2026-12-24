@@ -646,6 +646,99 @@
   color: var(--sub);
 }
 
+/* 표지: 지도처럼 깔린 칸 위에 연도와 누크 캐릭터가 켜진다 */
+.recap-pixmap {
+  position: absolute;
+  inset: 0 -4px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 3px;
+  align-content: start;
+  pointer-events: none;
+}
+.recap-pixmap i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: #ffffff14;
+  opacity: 0;
+  animation: recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards;
+}
+.recap-pixmap i.on {
+  animation:
+    recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards,
+    recap-cell-on 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--od) * 1s) forwards,
+    recap-cell-breathe 3.2s ease-in-out calc(var(--od) * 1s + 0.6s) infinite;
+}
+.recap-pixmap i.blink {
+  animation:
+    recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards,
+    recap-cell-blink 4s ease-in-out calc(var(--bd) * 1s + 1.6s) infinite;
+}
+@keyframes recap-cell-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes recap-cell-on {
+  from {
+    background: #ffffff14;
+  }
+  to {
+    background: #fffffff0;
+    box-shadow: 0 0 12px #ffffff66;
+  }
+}
+@keyframes recap-cell-breathe {
+  0%,
+  100% {
+    background: #fffffff0;
+  }
+  50% {
+    background: #ffffffc2;
+  }
+}
+@keyframes recap-cell-blink {
+  0%,
+  70%,
+  100% {
+    background: #ffffff14;
+  }
+  80% {
+    background: #ffffffb0;
+    box-shadow: 0 0 10px #ffffff4d;
+  }
+}
+
+/* 마지막 장: 장소 사진이 비스듬히 쌓인 채 계속 흐른다 */
+.recap-pile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: rotate(-6deg);
+  -webkit-mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000);
+  mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000);
+}
+.recap-pile .track {
+  gap: 12px;
+  padding: 8px 0;
+}
+.recap-pile img {
+  width: 108px;
+  height: 136px;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 4px;
+  /* 앱 게시물 썸네일과 같은 테두리: 1px gray-20 */
+  border: 1px solid var(--color-gray-20);
+  background: var(--color-gray-20);
+  box-shadow: 0 8px 20px #0000003d;
+  transform: rotate(var(--rr));
+}
+
 /* 흐르는 줄(무드 태그 · 게시물 카드) */
 .recap .flow {
   display: flex;
@@ -1005,7 +1098,8 @@
 @media (prefers-reduced-motion: reduce) {
   .recap [data-a],
   .recap .dg > span,
-  .recap .track {
+  .recap .track,
+  .recap-pixmap i {
     animation: none;
   }
 }

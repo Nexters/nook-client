@@ -113,70 +113,116 @@ function MoodRow({
 const HOOD_RING_COUNT = 5;
 const HOOD_RING_RADIUS = 108;
 
+/** 누크 로고 캐릭터를 로고 픽셀 2칸 = 1칸으로 옮긴 그림. # 이 켜지는 칸이다. */
+const NOOK_PIXELS = [
+  '......######......',
+  '...############...',
+  '..#############...',
+  '..#############...',
+  '..##############..',
+  '.###############..',
+  '.################.',
+  '.#######.##.#####.',
+  '.#######.##.#####.',
+  '.################.',
+  '##################',
+  '.###############..',
+  '...############...',
+  '....###########...',
+  '....##########....',
+  '.....###...###....',
+];
+/** 숫자 픽셀 글꼴(가로 4칸, 세로 7칸) */
+const DIGIT_PIXELS: Record<string, string[]> = {
+  '0': ['.##.', '#..#', '#..#', '#..#', '#..#', '#..#', '.##.'],
+  '1': ['.##.', '..#.', '..#.', '..#.', '..#.', '..#.', '.###'],
+  '2': ['.##.', '#..#', '...#', '..#.', '.#..', '#...', '####'],
+  '3': ['###.', '...#', '...#', '.##.', '...#', '...#', '###.'],
+  '4': ['#..#', '#..#', '#..#', '####', '...#', '...#', '...#'],
+  '5': ['####', '#...', '#...', '###.', '...#', '...#', '###.'],
+  '6': ['.##.', '#...', '#...', '###.', '#..#', '#..#', '.##.'],
+  '7': ['####', '...#', '...#', '..#.', '.#..', '.#..', '.#..'],
+  '8': ['.##.', '#..#', '#..#', '.##.', '#..#', '#..#', '.##.'],
+  '9': ['.##.', '#..#', '#..#', '.###', '...#', '...#', '.##.'],
+};
+/** 숫자를 한 칸씩 띄워 이어 붙인 픽셀 그림 */
+const digitsPixels = (text: string) =>
+  Array.from({ length: 7 }, (_, y) =>
+    [...text].map((ch) => DIGIT_PIXELS[ch]?.[y] ?? '....').join('.'),
+  );
+
+/** 표지 칸판: 가로 칸 수, 세로 칸 수 */
+const MAP_COLS = 20;
+const MAP_ROWS = 46;
+
+interface PixelShape {
+  pixels: string[];
+  col: number;
+  row: number;
+  /** 이 그림이 켜지기 시작하는 시각(초) */
+  at: number;
+}
+
+/** 칸이 지도처럼 깔리고, 그 위에서 그림(연도 · 누크 캐릭터) 칸이 아래 줄부터 켜진다. 군데군데 칸이 깜빡인다. */
+function PixelMap({ shapes }: { shapes: PixelShape[] }) {
+  const cells: ReactNode[] = [];
+  for (let row = 0; row < MAP_ROWS; row += 1) {
+    for (let col = 0; col < MAP_COLS; col += 1) {
+      const shape = shapes.find((s) => s.pixels[row - s.row]?.[col - s.col] === '#');
+      // 고정된 의사 난수: 다시 그려도 같은 칸이 깜빡인다.
+      const seed = (row * 37 + col * 61 + row * col * 7) % 101;
+      const blink = !shape && seed < 6;
+      const dist = Math.hypot(col - MAP_COLS / 2, (row - MAP_ROWS / 2) * 0.6);
+      const on = shape
+        ? shape.at + (shape.pixels.length - (row - shape.row)) * 0.06 + (col % 3) * 0.03
+        : 0;
+      cells.push(
+        <i
+          key={`${row}-${col}`}
+          className={shape ? 'on' : blink ? 'blink' : undefined}
+          style={
+            {
+              '--d': (dist * 0.04).toFixed(3),
+              '--od': on.toFixed(3),
+              '--bd': ((seed * 0.37) % 4).toFixed(2),
+            } as Vars
+          }
+        />,
+      );
+    }
+  }
+  return (
+    <div className="recap-pixmap" aria-hidden style={{ '--cols': MAP_COLS } as Vars}>
+      {cells}
+    </div>
+  );
+}
+
 export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
-    ms: 4800,
+    ms: 6000,
     backdrop: { tint: 'nook-blue' },
-    render: (r) => {
-      const photos = [
-        r.hoodPlaces[0],
-        r.savedPosts[0],
-        r.firstSave,
-        r.hoodPlaces[1],
-        r.savedPosts[1],
-        r.hoodPlaces[2],
-        r.savedPosts[3],
-      ]
-        .flatMap((p) => (p ? [p.imageUrl] : []))
-        .filter((src, i, all) => all.indexOf(src) === i);
-      const spots: [number, number, number][] = [
-        [-22, 18, -8],
-        [68, 0, 5],
-        [164, 26, -4],
-        [266, 4, 7],
-        [26, 112, 4],
-        [134, 120, 2],
-        [240, 108, -5],
-      ];
-      return (
-        <>
-          <div className="recap-collage">
-            {photos.slice(0, spots.length).map((src, i) => {
-              const [left, top, rot] = spots[i] ?? [0, 0, 0];
-              return (
-                <Img
-                  key={src}
-                  src={src}
-                  data-a="drop"
-                  style={
-                    {
-                      left,
-                      top,
-                      '--rr': `${rot}deg`,
-                      '--d': (0.1 + i * 0.12).toFixed(2),
-                    } as Vars
-                  }
-                />
-              );
-            })}
-          </div>
-          <div className="recap-cover">
-            <p className="ey" {...a('rise', 0.7)}>
-              {r.nickname}님의
-            </p>
-            <p className="big">
-              <Roll value={String(r.year)} delay={0.75} />
-            </p>
-            <p className="ln" {...a('rise', 1.3)}>
-              올해 {r.nickname}님이 누크에 담은 장소를
-              <br />
-              함께 돌아볼게요
-            </p>
-          </div>
-        </>
-      );
-    },
+    render: (r) => (
+      <>
+        <PixelMap
+          shapes={[
+            { pixels: digitsPixels(String(r.year)), col: 1, row: 6, at: 0.7 },
+            { pixels: NOOK_PIXELS, col: 1, row: 15, at: 1.3 },
+          ]}
+        />
+        <div className="recap-cover">
+          <p className="ey" {...a('rise', 0.7)}>
+            {r.nickname}님의
+          </p>
+          <p className="ln" {...a('rise', 1.3)}>
+            올해 {r.nickname}님이 누크에 담은 장소를
+            <br />
+            함께 돌아볼게요
+          </p>
+        </div>
+      </>
+    ),
   },
   {
     key: 'yellow',
@@ -578,20 +624,53 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
     key: 'blue',
     ms: 8000,
-    render: () => (
-      <>
-        <i
-          className="recap-blob"
-          {...a('pop', 0, { width: 320, height: 320, left: -140, top: -150 })}
-        />
-        <div className="recap-box">
-          <p className="h" {...a('rise', 0.1)}>
-            내년에도 좋은 장소를
-            <br />
-            함께 모아요
-          </p>
-        </div>
-      </>
-    ),
+    render: (r) => {
+      const photos = r.placePhotos.length > 0 ? r.placePhotos : [r.firstSave.imageUrl];
+      // 줄마다 시작 사진을 밀어 같은 사진이 세로로 겹쳐 보이지 않게 한다.
+      const row = (shift: number) => {
+        const list = photos.map((_, i) => photos[(i + shift) % photos.length] ?? '');
+        // 한 바퀴(-50%)가 화면보다 길도록 최소 8장을 채운다.
+        while (list.length < 8) list.push(...list.slice(0, 8 - list.length));
+        return list;
+      };
+      return (
+        <>
+          <i
+            className="recap-blob"
+            {...a('pop', 0, { width: 320, height: 320, left: -140, top: -150 })}
+          />
+          <div className="recap-box">
+            <p className="h" {...a('rise', 0.1)}>
+              내년에도 좋은 장소를
+              <br />
+              함께 모아요
+            </p>
+          </div>
+          <div className="recap-pile" aria-hidden>
+            {[
+              { shift: 0, t: '38s', rev: false },
+              { shift: 5, t: '30s', rev: true },
+              { shift: 10, t: '44s', rev: false },
+            ].map(({ shift, t, rev }, ri) => {
+              const list = row(shift);
+              return (
+                <div key={shift} className="pile-row" {...a('rise', 0.3 + ri * 0.15)}>
+                  <div className={`track${rev ? ' rev' : ''}`} style={{ '--t': t } as Vars}>
+                    {[...list, ...list].map((src, i) => (
+                      <Img
+                        // biome-ignore lint/suspicious/noArrayIndexKey: 같은 사진이 두 번 들어가 순서로 구분한다
+                        key={i}
+                        src={src}
+                        style={{ '--rr': `${((i * 7 + ri * 3) % 11) - 5}deg` } as Vars}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      );
+    },
   },
 ];

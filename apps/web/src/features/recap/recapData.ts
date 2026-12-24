@@ -62,6 +62,8 @@ export interface MyRecap {
   hoodPlaces: RecapPlace[];
   /** 가장 많이 담은 구의 장소가 들어 있는 내 게시물 썸네일 (최근 순 최대 5개) */
   hoodPostImages: string[];
+  /** 마지막 장에 흘려 보내는 장소 사진들. 서버에 있는 장소 사진에서 받는다 (서버). */
+  placePhotos: string[];
   /** [무드 태그, 장소 수] — 많은 순 상위 10개 */
   moods: [RecapMoodTag, number][];
   savedPosts: RecapPost[];
@@ -127,6 +129,25 @@ export const MOCK_RECAP: MyRecap = {
       imageUrl: `${CDN}9f/9f290ee4a97a93454adab62cb9450eafa38f97b08f57a40700e6770dc0dc389a.jpg`,
     },
   ],
+  // 목업: 서버 장소 사진 대신 이 결산의 장소 사진과 앱에 들어 있는 장소 사진을 섞어 쓴다.
+  get placePhotos() {
+    return [
+      this.firstSave.imageUrl,
+      '/discover/place_iso.jpg',
+      ...this.hoodPlaces.map((p) => p.imageUrl),
+      '/discover/thumb_seongbuk.jpg',
+      '/discover/place_permanent.jpg',
+      this.nookTopPlace.imageUrl,
+      '/discover/thumb_noksapyeong.jpg',
+      '/discover/thumb_place.jpg',
+      '/whats-new/pangyo-cafe.jpg',
+      '/discover/thumb_eulji.jpg',
+      '/discover/thumb_green.jpg',
+      '/prototype/hours/place.jpg',
+      '/discover/thumb_healing.jpg',
+      '/discover/thumb_place_tall.jpg',
+    ].filter((src, i, all) => all.indexOf(src) === i);
+  },
   hoodPostImages: [
     `${CDN}06/06f523d4be815d4a35d2ebaaf3f87efe5aadb9839c65bfd2e1b8d6bf4e9f2d3d.jpg`,
     `${CDN}6d/6d651b5f92c0c7d83519c474441cabdd2ab95fc4574439d5528de70ec09f8e0a.jpg`,
