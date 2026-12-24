@@ -329,7 +329,7 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
             올해 담은 장소 중 <b>{fmt(r.hoods[0]?.[1] ?? 0)}곳</b>이 {nameAt(r.hoods, 0)}에 있어요.
           </p>
-          {/* 이 동네 장소가 담긴 게시물 썸네일을 살짝씩 기울여 겹쳐 둔다 */}
+          {/* 이 동네 장소가 담긴 게시물 썸네일이 화면 앞에서 한 장씩 빨려 들어와 기울어진 채 차곡차곡 쌓인다 */}
           <div className="hood-thumbs" aria-hidden>
             {r.hoodPostImages.slice(0, HOOD_THUMB_SPOTS.length).map((src, i) => {
               const [left, top, rot] = HOOD_THUMB_SPOTS[i] ?? [0, 0, 0];
@@ -337,13 +337,17 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
                 <Img
                   key={src}
                   src={src}
-                  data-a="drop"
+                  data-a="suck"
                   style={
                     {
                       left: `${left}%`,
                       top: `${top}%`,
                       '--rr': `${rot}deg`,
-                      '--d': (0.35 + i * 0.1).toFixed(2),
+                      // 화면 밖(아래·옆)에서 크게 기운 채 날아 들어와 한 장씩 자리에 겹쳐 쌓인다.
+                      '--fx': `${[520, -520, 480, -480, 40][i] ?? 0}px`,
+                      '--fy': `${[420, 520, -380, 600, 760][i] ?? 600}px`,
+                      '--fr': `${[38, -42, 30, -34, 24][i] ?? 30}deg`,
+                      '--d': (0.3 + i * 0.14).toFixed(2),
                     } as Vars
                   }
                 />

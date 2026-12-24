@@ -77,8 +77,12 @@
   /* 어두운 바탕에서는 흰 글자, 밝은 바탕에서만 검정 글자 */
   --bg: #2a241d;
   --ink: #fff;
-  --sub: #ffffffbf;
+  --sub: #ffffff8c;
   --faint: #ffffff38;
+}
+/* 보조 글자: 반투명 흰색을 그냥 겹치면 배경과 섞여 탁해진다. plus-lighter 로 배경에 빛처럼 더한다. */
+.recap[data-tone="dark"] :is(.ey, .p, .eyc, .sub, .axis, .rows .t span) {
+  mix-blend-mode: plus-lighter;
 }
 .recap-backdrop {
   position: absolute;
@@ -267,7 +271,8 @@
   inset: calc(env(safe-area-inset-top) + 92px) 24px calc(env(safe-area-inset-bottom) + 96px);
   display: flex;
   flex-direction: column;
-  z-index: 2;
+  /* z-index 를 주지 않는다: 쌓임 맥락을 만들면 보조 글자의 plus-lighter 가 배경과 섞이지 못한다 */
+  z-index: auto;
 }
 .recap .ey {
   font-size: 20px;
@@ -370,7 +375,8 @@
 }
 .recap-cover {
   position: absolute;
-  z-index: 2;
+  /* z-index 를 주지 않는다: 쌓임 맥락을 만들면 보조 글자의 plus-lighter 가 배경과 섞이지 못한다 */
+  z-index: auto;
   left: 24px;
   right: 24px;
   bottom: calc(env(safe-area-inset-bottom) + 104px);
@@ -480,7 +486,8 @@
 }
 .recap-over {
   position: absolute;
-  z-index: 2;
+  /* z-index 를 주지 않는다: 쌓임 맥락을 만들면 보조 글자의 plus-lighter 가 배경과 섞이지 못한다 */
+  z-index: auto;
   left: 24px;
   right: 24px;
   bottom: calc(env(safe-area-inset-bottom) + 104px);
@@ -857,6 +864,12 @@
   animation-name: recap-drop;
   animation-duration: 0.9s;
 }
+.recap [data-a="suck"] {
+  animation-name: recap-suck;
+  animation-duration: 0.9s;
+  /* 빠르게 빨려 들어와 자리에서 살짝 눌렸다 멈춘다 */
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 .recap [data-a="growy"] {
   animation-name: recap-growy;
   animation-duration: 0.9s;
@@ -918,6 +931,18 @@
   from {
     opacity: 0;
     transform: translateY(-48px) rotate(calc(var(--rr) + 12deg)) scale(1.1);
+  }
+}
+@keyframes recap-suck {
+  0% {
+    transform: translate(var(--fx, 0), var(--fy, 0)) rotate(calc(var(--rr) + var(--fr, 30deg)))
+      scale(1.7);
+  }
+  80% {
+    transform: translate(0, 0) rotate(var(--rr)) scale(0.98);
+  }
+  100% {
+    transform: rotate(var(--rr)) scale(1);
   }
 }
 @keyframes recap-growy {
