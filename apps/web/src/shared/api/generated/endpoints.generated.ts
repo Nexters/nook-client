@@ -53,6 +53,7 @@ import type {
   ListPlacesParams,
   ListPostsParams,
   ListSavedPostsParams,
+  MapActivityRequest,
   OnboardingEventRequest,
   PlaceDetailParams,
   PlacesParams,
@@ -530,6 +531,25 @@ export const listOwned = async (
   });
 };
 
+export const getRecord1Url = () => {
+  return `/api/v1/map-activity/events`;
+};
+
+/**
+ * @summary 지도·공유 행동 기록
+ */
+export const record1 = async (
+  mapActivityRequest: MapActivityRequest,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<void> => {
+  return orvalMutator<void>(getRecord1Url(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mapActivityRequest),
+  });
+};
+
 export const getGet2Url = () => {
   return `/api/v1/me/place-connection-reminder`;
 };
@@ -907,6 +927,15 @@ export const getSearchSavedPlacesUrl = (params: SearchSavedPlacesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['groupIds'];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value));
     }
