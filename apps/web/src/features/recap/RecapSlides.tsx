@@ -106,14 +106,9 @@ function MoodRow({
   );
 }
 
-/** 동네 장 썸네일 자리: [왼쪽 %, 위 %, 기울기°]. 뒤에 오는 사진이 앞에 겹친다. */
-const HOOD_THUMB_SPOTS: [number, number, number][] = [
-  [2, 4, -5],
-  [50, 0, 4],
-  [10, 46, 3],
-  [56, 40, -4],
-  [32, 26, -2],
-];
+/** 동네 장 썸네일 원: 장 수와 원 반지름(px). 바깥에서 모여든 뒤 원 전체가 아주 느리게 돈다. */
+const HOOD_RING_COUNT = 5;
+const HOOD_RING_RADIUS = 108;
 
 export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
   {
@@ -329,30 +324,42 @@ export const RECAP_SLIDES: [RecapSlide, ...RecapSlide[]] = [
           <p className="p" {...a('rise', 0.25, { marginTop: 12 })}>
             올해 담은 장소 중 <b>{fmt(r.hoods[0]?.[1] ?? 0)}곳</b>이 {nameAt(r.hoods, 0)}에 있어요.
           </p>
-          {/* 이 동네 장소가 담긴 게시물 썸네일이 화면 앞에서 한 장씩 빨려 들어와 기울어진 채 차곡차곡 쌓인다 */}
-          <div className="hood-thumbs" aria-hidden>
-            {r.hoodPostImages.slice(0, HOOD_THUMB_SPOTS.length).map((src, i) => {
-              const [left, top, rot] = HOOD_THUMB_SPOTS[i] ?? [0, 0, 0];
-              return (
-                <Img
-                  key={src}
-                  src={src}
-                  data-a="suck"
-                  style={
-                    {
-                      left: `${left}%`,
-                      top: `${top}%`,
-                      '--rr': `${rot}deg`,
-                      // 화면 밖(아래·옆)에서 크게 기운 채 날아 들어와 한 장씩 자리에 겹쳐 쌓인다.
-                      '--fx': `${[520, -520, 480, -480, 40][i] ?? 0}px`,
-                      '--fy': `${[420, 520, -380, 600, 760][i] ?? 600}px`,
-                      '--fr': `${[38, -42, 30, -34, 24][i] ?? 30}deg`,
-                      '--d': (0.3 + i * 0.14).toFixed(2),
-                    } as Vars
-                  }
-                />
-              );
-            })}
+          {/* 이 동네 게시물 썸네일: 바깥에서 원 위 자리로 천천히 모여들고, 모인 뒤에는 원이 느리게 돈다 */}
+          <div className="hood-ring" aria-hidden>
+            <div className="orbit">
+              {r.hoodPostImages.slice(0, HOOD_RING_COUNT).map((src, i, all) => {
+                const deg = (360 / all.length) * i;
+                const rad = (deg * Math.PI) / 180;
+                // 자기 자리에서 원 바깥쪽으로 더 멀리(화면 밖) 떨어진 곳에서 출발한다
+                const out = 300;
+                return (
+                  <div
+                    key={src}
+                    className="slot"
+                    style={
+                      {
+                        '--x': `${Math.round(Math.sin(rad) * HOOD_RING_RADIUS)}px`,
+                        '--y': `${Math.round(-Math.cos(rad) * HOOD_RING_RADIUS)}px`,
+                      } as Vars
+                    }
+                  >
+                    <span className="up">
+                      <Img
+                        src={src}
+                        data-a="gather"
+                        style={
+                          {
+                            '--ox': `${Math.round(Math.sin(rad) * out)}px`,
+                            '--oy': `${Math.round(-Math.cos(rad) * out)}px`,
+                            '--d': (0.3 + i * 0.12).toFixed(2),
+                          } as Vars
+                        }
+                      />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       );

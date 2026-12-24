@@ -84,6 +84,11 @@
 .recap[data-tone="dark"] :is(.ey, .p, .eyc, .sub, .axis, .rows .t span) {
   mix-blend-mode: plus-lighter;
 }
+/* 타이틀도 빛처럼 더한다. 완전한 흰색은 더해도 흰색이라, 살짝 덜 밝게 두어 배경 색이 비쳐 보이게 한다. */
+.recap[data-tone="dark"] :is(.h, .word, .big, .ln, .recap-over .title, .rows b) {
+  color: #ffffffe0;
+  mix-blend-mode: plus-lighter;
+}
 .recap-backdrop {
   position: absolute;
   inset: 0;
@@ -544,24 +549,46 @@
   background: #fff;
 }
 
-/* 동네 장: 이 동네 게시물 썸네일 겹침 */
-.recap .hood-thumbs {
+/* 동네 장: 이 동네 게시물 썸네일을 원 위에 똑바로 세워 두고, 원 전체가 아주 느리게 돈다 */
+.recap .hood-ring {
   position: relative;
   flex: 1;
-  min-height: 0;
-  margin: 20px 0 24px;
+  min-height: 300px;
+  margin: 16px 0 8px;
 }
-.recap .hood-thumbs img {
+.recap .hood-ring .orbit {
   position: absolute;
-  width: 44%;
-  aspect-ratio: 1;
-  max-height: 56%;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  animation: recap-spin 60s linear infinite;
+}
+.recap .hood-ring .slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(var(--x), var(--y));
+}
+/* 원이 돌아도 사진은 똑바로 서 있게 반대로 돈다(등장 애니메이션은 안쪽 img 에 따로 건다) */
+.recap .hood-ring .up {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: recap-spin 60s linear infinite reverse;
+}
+.recap .hood-ring img {
+  position: absolute;
+  left: -52px;
+  top: -52px;
+  width: 104px;
+  max-width: none;
+  height: 104px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid var(--color-gray-20);
   background: #ffffff55;
-  box-shadow: 0 10px 24px #3a250040;
-  transform: rotate(var(--rr));
+  box-shadow: 0 10px 24px #00000033;
 }
 
 /* 장소 목록 */
@@ -864,11 +891,10 @@
   animation-name: recap-drop;
   animation-duration: 0.9s;
 }
-.recap [data-a="suck"] {
-  animation-name: recap-suck;
-  animation-duration: 0.9s;
-  /* 빠르게 빨려 들어와 자리에서 살짝 눌렸다 멈춘다 */
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+.recap [data-a="gather"] {
+  animation-name: recap-gather;
+  animation-duration: 1.6s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 .recap [data-a="growy"] {
   animation-name: recap-growy;
@@ -933,16 +959,15 @@
     transform: translateY(-48px) rotate(calc(var(--rr) + 12deg)) scale(1.1);
   }
 }
-@keyframes recap-suck {
-  0% {
-    transform: translate(var(--fx, 0), var(--fy, 0)) rotate(calc(var(--rr) + var(--fr, 30deg)))
-      scale(1.7);
+@keyframes recap-gather {
+  from {
+    opacity: 0;
+    transform: translate(var(--ox, 0), var(--oy, 0)) scale(1.1);
   }
-  80% {
-    transform: translate(0, 0) rotate(var(--rr)) scale(0.98);
-  }
-  100% {
-    transform: rotate(var(--rr)) scale(1);
+}
+@keyframes recap-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes recap-growy {
