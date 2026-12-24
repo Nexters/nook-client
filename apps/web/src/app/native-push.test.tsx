@@ -23,6 +23,7 @@ function renderHost() {
           <Routes>
             <Route path="/map" element={<LocationProbe />} />
             <Route path="/archive" element={<LocationProbe />} />
+            <Route path="/recap" element={<LocationProbe />} />
             <Route path="/post/:postId" element={<LocationProbe />} />
           </Routes>
         </MemoryRouter>
@@ -73,6 +74,14 @@ describe('푸시로 게시물 상세에 들어갈 때', () => {
     receivePush({ type: 'POST_PROCESSING', postId: '101', savedPostId: '7' });
 
     expect(queryClient.getQueryState(postQueryKeys.detail(8))?.isInvalidated).toBe(false);
+  });
+});
+
+describe('연말 결산 공개 푸시', () => {
+  it('누르면 결산 화면을 연다', () => {
+    renderHost();
+    receivePush({ type: 'YEARLY_RECAP' });
+    expect(screen.getByTestId('path').textContent).toBe('/recap');
   });
 });
 

@@ -1,0 +1,119 @@
+/* 로컬 전용 배경 편집기 */
+.recap-bd-open {
+  position: absolute;
+  z-index: 8;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #000000a6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.recap-bd-editor {
+  position: absolute;
+  z-index: 8;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #121214e6;
+  color: #fff;
+  font-size: 13px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  user-select: auto;
+}
+.recap-bd-head,
+.recap-bd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recap-bd-head button,
+.recap-bd-foot button {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  font-weight: 600;
+}
+.recap-bd-photos {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.recap-bd-photos button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.55;
+}
+.recap-bd-photos button[aria-pressed="true"] {
+  opacity: 1;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.recap-bd-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recap-bd-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+}
+.recap-bd-row input {
+  width: 100%;
+  accent-color: #fff;
+}
+.recap-bd-row output {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #ffffffb3;
+}
+.recap-bd-tints {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.recap-bd-tints span {
+  width: 52px;
+  color: #ffffffb3;
+}
+.recap-bd-tints button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.recap-bd-tints button[aria-pressed="true"],
+.recap-bd-none[aria-pressed="true"] {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.recap-bd-none {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  font-size: 12px;
+}
