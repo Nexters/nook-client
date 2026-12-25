@@ -10,16 +10,22 @@ import type {
   ApiResponseAppVersionPolicyResponse,
   ApiResponseAuthActionResponse,
   ApiResponseConnectedPlaceResponse,
+  ApiResponseDiscoverCurationResponse,
+  ApiResponseDiscoverPageResponse,
+  ApiResponseDiscoverPostResponse,
   ApiResponseGroupPlacePageResponse,
   ApiResponseGroupPostPageResponse,
   ApiResponseGroupResponse,
   ApiResponseGroupShareLinkResponse,
   ApiResponseGroupSubscriberPageResponse,
+  ApiResponseGroupVisibilityResponse,
   ApiResponseLinkResponse,
+  ApiResponseListDiscoverTopicResponse,
   ApiResponseListGroupResponse,
   ApiResponseListMapPlaceResponse,
   ApiResponseMemberActionResponse,
   ApiResponseMemberProfileResponse,
+  ApiResponseNotificationInboxResponse,
   ApiResponsePlaceDetailResponse,
   ApiResponsePlacePostPageResponse,
   ApiResponsePlaceReminderResponse,
@@ -39,10 +45,13 @@ import type {
   ApiResponseSocialAuthResponse,
   ApiResponseTokenResponse,
   ApiResponseUnit,
+  ArchiveParams,
+  ChangeGroupVisibilityRequest,
   ConnectPostPlaceRequest,
   CreateGroupRequest,
   CreatePostRequest,
   CreateProfileImageUploadRequest,
+  CurationParams,
   DeletePushTokenRequest,
   GetDetailParams,
   GetMapPlacesParams,
@@ -50,6 +59,7 @@ import type {
   GetRecentPlacesParams,
   List1Params,
   List2Params,
+  List3Params,
   ListPlacesParams,
   ListPostsParams,
   ListSavedPostsParams,
@@ -58,6 +68,7 @@ import type {
   PlaceDetailParams,
   PlacesParams,
   PostsParams,
+  RecommendationsParams,
   RefreshTokenRequest,
   RegisterPushTokenRequest,
   ReplaceSavedPostGroupsRequest,
@@ -70,6 +81,7 @@ import type {
   SocialAuthRequest,
   UpdateGroupRequest,
   UpdateMemberProfileRequest,
+  UpdateNotificationPreferenceRequest,
   UpdatePlaceBookmarkRequest,
   UpdatePlaceMemoRequest,
   UpdatePlaceReminderRequest,
@@ -92,18 +104,190 @@ export const getPolicy = async (
   });
 };
 
-export const getGet4Url = (token: string) => {
+export const getPostUrl = (archiveId: number, id: number) => {
+  return `/api/public/v1/archive-directory/archives/${archiveId}/posts/${id}`;
+};
+
+/**
+ * @summary 전체 공개 아카이브의 게시물 웹 상세
+ */
+export const post = async (
+  archiveId: number,
+  id: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<string> => {
+  return orvalMutator<string>(getPostUrl(archiveId, id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getArchiveUrl = (id: number, params?: ArchiveParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/public/v1/archive-directory/archives/${id}?${stringifiedParams}`
+    : `/api/public/v1/archive-directory/archives/${id}`;
+};
+
+/**
+ * @summary 전체 공개 아카이브의 검색용 웹 페이지
+ */
+export const archive = async (
+  id: number,
+  params?: ArchiveParams,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<string> => {
+  return orvalMutator<string>(getArchiveUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getPlaceUrl = (id: number) => {
+  return `/api/public/v1/archive-directory/places/${id}`;
+};
+
+/**
+ * @summary 전체 공개 아카이브에 포함된 장소 카드
+ */
+export const place = async (
+  id: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<string> => {
+  return orvalMutator<string>(getPlaceUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSitemapUrl = () => {
+  return `/api/public/v1/archive-directory/sitemap.xml`;
+};
+
+/**
+ * @summary 전체 공개 페이지 URL 목록
+ */
+export const sitemap = async (options?: Parameters<typeof orvalMutator>[1]): Promise<string> => {
+  return orvalMutator<string>(getSitemapUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCurationsUrl = () => {
+  return `/api/public/v1/discover/curations`;
+};
+
+/**
+ * @summary 현재 Discover 큐레이션 목록
+ */
+export const curations = async (
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseListDiscoverTopicResponse> => {
+  return orvalMutator<ApiResponseListDiscoverTopicResponse>(getCurationsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCurationUrl = (id: string, params?: CurationParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/public/v1/discover/curations/${id}?${stringifiedParams}`
+    : `/api/public/v1/discover/curations/${id}`;
+};
+
+/**
+ * @summary 큐레이션의 게시물과 장소 카드 조회
+ */
+export const curation = async (
+  id: string,
+  params?: CurationParams,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseDiscoverCurationResponse> => {
+  return orvalMutator<ApiResponseDiscoverCurationResponse>(getCurationUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getCurationPostUrl = (id: string, postId: number) => {
+  return `/api/public/v1/discover/curations/${id}/posts/${postId}`;
+};
+
+/**
+ * @summary 공유 큐레이션에 속한 게시물 상세 조회
+ */
+export const curationPost = async (
+  id: string,
+  postId: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseDiscoverPostResponse> => {
+  return orvalMutator<ApiResponseDiscoverPostResponse>(getCurationPostUrl(id, postId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getRecommendationsUrl = (params?: RecommendationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/public/v1/discover/recommendations?${stringifiedParams}`
+    : `/api/public/v1/discover/recommendations`;
+};
+
+/**
+ * @summary 로그인 없이 Discover 추천 목록 조회
+ */
+export const recommendations = async (
+  params?: RecommendationsParams,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseDiscoverPageResponse> => {
+  return orvalMutator<ApiResponseDiscoverPageResponse>(getRecommendationsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGet5Url = (token: string) => {
   return `/api/public/v1/groups/${token}`;
 };
 
 /**
  * @summary 공유 그룹 정보 조회
  */
-export const get4 = async (
+export const get5 = async (
   token: string,
   options?: Parameters<typeof orvalMutator>[1],
 ): Promise<ApiResponseGroupResponse> => {
-  return orvalMutator<ApiResponseGroupResponse>(getGet4Url(token), {
+  return orvalMutator<ApiResponseGroupResponse>(getGet5Url(token), {
     ...options,
     method: 'GET',
   });
@@ -248,18 +432,18 @@ export const shared = async (
   });
 };
 
-export const getGet3Url = (token: string) => {
+export const getGet4Url = (token: string) => {
   return `/api/public/v1/post-shares/${token}`;
 };
 
 /**
  * @summary 게시물 공유 스냅샷 공개 조회; 로그인 시 내 저장 여부도 반환
  */
-export const get3 = async (
+export const get4 = async (
   token: string,
   options?: Parameters<typeof orvalMutator>[1],
 ): Promise<ApiResponseResponse> => {
-  return orvalMutator<ApiResponseResponse>(getGet3Url(token), {
+  return orvalMutator<ApiResponseResponse>(getGet4Url(token), {
     ...options,
     method: 'GET',
   });
@@ -316,6 +500,23 @@ export const refresh = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(refreshTokenRequest),
+  });
+};
+
+export const getDetailUrl = (postId: number) => {
+  return `/api/v1/discover/posts/${postId}`;
+};
+
+/**
+ * @summary 로그인 후 Discover 추천 게시물 상세 조회
+ */
+export const detail = async (
+  postId: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseDiscoverPostResponse> => {
+  return orvalMutator<ApiResponseDiscoverPostResponse>(getDetailUrl(postId), {
+    ...options,
+    method: 'GET',
   });
 };
 
@@ -485,7 +686,7 @@ export const issue = async (
   });
 };
 
-export const getList2Url = (groupId: number, params?: List2Params) => {
+export const getList3Url = (groupId: number, params?: List3Params) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -504,14 +705,51 @@ export const getList2Url = (groupId: number, params?: List2Params) => {
 /**
  * @summary 내가 열람 가능한 아카이브를 추가한 사람 조회
  */
-export const list2 = async (
+export const list3 = async (
   groupId: number,
-  params?: List2Params,
+  params?: List3Params,
   options?: Parameters<typeof orvalMutator>[1],
 ): Promise<ApiResponseGroupSubscriberPageResponse> => {
-  return orvalMutator<ApiResponseGroupSubscriberPageResponse>(getList2Url(groupId, params), {
+  return orvalMutator<ApiResponseGroupSubscriberPageResponse>(getList3Url(groupId, params), {
     ...options,
     method: 'GET',
+  });
+};
+
+export const getGet3Url = (groupId: number) => {
+  return `/api/v1/groups/${groupId}/visibility`;
+};
+
+/**
+ * @summary 내 아카이브 공개 범위 조회
+ */
+export const get3 = async (
+  groupId: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseGroupVisibilityResponse> => {
+  return orvalMutator<ApiResponseGroupVisibilityResponse>(getGet3Url(groupId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getChangeUrl = (groupId: number) => {
+  return `/api/v1/groups/${groupId}/visibility`;
+};
+
+/**
+ * @summary 내 아카이브 공개 범위 변경
+ */
+export const change = async (
+  groupId: number,
+  changeGroupVisibilityRequest: ChangeGroupVisibilityRequest,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseGroupVisibilityResponse> => {
+  return orvalMutator<ApiResponseGroupVisibilityResponse>(getChangeUrl(groupId), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(changeGroupVisibilityRequest),
   });
 };
 
@@ -547,6 +785,71 @@ export const record1 = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(mapActivityRequest),
+  });
+};
+
+export const getList2Url = (params?: List2Params) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/me/notifications?${stringifiedParams}`
+    : `/api/v1/me/notifications`;
+};
+
+/**
+ * @summary 알림 이력과 미읽음 여부 조회
+ */
+export const list2 = async (
+  params?: List2Params,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseNotificationInboxResponse> => {
+  return orvalMutator<ApiResponseNotificationInboxResponse>(getList2Url(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReadUrl = (notificationId: number) => {
+  return `/api/v1/me/notifications/${notificationId}/read`;
+};
+
+/**
+ * @summary 내 알림 읽음 처리
+ */
+export const read = async (
+  notificationId: number,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<void> => {
+  return orvalMutator<void>(getReadUrl(notificationId), {
+    ...options,
+    method: 'PATCH',
+  });
+};
+
+export const getSetPlaceConnectionUrl = () => {
+  return `/api/v1/me/notifications/place-connection-preference`;
+};
+
+/**
+ * @summary 주간 장소 미연결 알림 설정 변경
+ */
+export const setPlaceConnection = async (
+  updateNotificationPreferenceRequest: UpdateNotificationPreferenceRequest,
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<void> => {
+  return orvalMutator<void>(getSetPlaceConnectionUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateNotificationPreferenceRequest),
   });
 };
 

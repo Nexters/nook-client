@@ -15,9 +15,9 @@ import {
 } from '@/features/post/api';
 import type { PostDetail } from '@/features/post/types';
 import {
-  get3 as getPostShareEndpoint,
+  get4 as getPostShareEndpoint,
   // 생성기가 다른 `get` 들과 이름이 겹쳐 붙인 접미사다 — 여기서만 풀어준다.
-  get4 as getSharedArchiveEndpoint,
+  get5 as getSharedArchiveEndpoint,
   places as listSharedPlacesEndpoint,
   posts as listSharedPostsEndpoint,
   shared as listSharedSubscribersEndpoint,

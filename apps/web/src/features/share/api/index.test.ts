@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const endpoints = vi.hoisted(() => ({
-  get4: vi.fn(),
+  get5: vi.fn(),
   posts: vi.fn(),
   places: vi.fn(),
   subscribe: vi.fn(),
   postDetail: vi.fn(),
   save: vi.fn(),
-  get3: vi.fn(),
+  get4: vi.fn(),
 }));
 
 const fetchPostDetailMock = vi.hoisted(() => vi.fn());
@@ -50,7 +50,7 @@ const META_RESPONSE = {
 
 describe('share fetchers', () => {
   beforeEach(() => {
-    endpoints.get4.mockReset().mockResolvedValue(META_RESPONSE);
+    endpoints.get5.mockReset().mockResolvedValue(META_RESPONSE);
     endpoints.posts.mockReset().mockResolvedValue({
       resultType: 'SUCCESS',
       success: { items: [], hasNext: false, totalElements: 0, ownerNickname: 'ehoidi' },
@@ -61,7 +61,7 @@ describe('share fetchers', () => {
 
   it('메타는 인증 없이 조회하고 Archive 모델로 변환한다', async () => {
     const archive = await fetchSharedArchive('tok-123');
-    expect(endpoints.get4).toHaveBeenCalledWith('tok-123');
+    expect(endpoints.get5).toHaveBeenCalledWith('tok-123');
     expect(archive).toMatchObject({ id: 27, name: '카페', owner: { nickname: 'ehoidi' } });
   });
 
@@ -158,21 +158,21 @@ describe('share fetchers', () => {
     });
 
     it('저장 안 한 사람은 스냅샷만 — 내 게시물을 조회하지 않는다', async () => {
-      endpoints.get3.mockResolvedValue(snapshot(null));
+      endpoints.get4.mockResolvedValue(snapshot(null));
       const detail = await fetchPostShare('ptok');
       expect(detail.archives).toEqual([]);
       expect(fetchPostDetailMock).not.toHaveBeenCalled();
     });
 
     it('같은 원본을 저장한 사람은 내 게시물의 아카이브를 채운다', async () => {
-      endpoints.get3.mockResolvedValue(snapshot(22));
+      endpoints.get4.mockResolvedValue(snapshot(22));
       const detail = await fetchPostShare('ptok');
       expect(fetchPostDetailMock).toHaveBeenCalledWith(22);
       expect(detail.archives).toEqual(MINE);
     });
 
     it('내 게시물 조회가 실패해도 공유 화면은 그린다', async () => {
-      endpoints.get3.mockResolvedValue(snapshot(22));
+      endpoints.get4.mockResolvedValue(snapshot(22));
       fetchPostDetailMock.mockRejectedValue(new Error('boom'));
       const detail = await fetchPostShare('ptok');
       expect(detail.title).toBe('초록뷰 카페');
