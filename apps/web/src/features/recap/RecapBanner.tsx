@@ -17,14 +17,27 @@ const PHOTO_CARDS = [
   { right: 10, top: 38, rotate: 6 },
   { right: -30, top: 58, rotate: -3 },
 ];
+/** 이보다 적게 담았으면 결산에 볼 내용이 적어 배너를 띄우지 않는다. */
+const MIN_PLACES = 5;
 /** 이번 앱 실행에서 이미 펼쳐 보였는지 — 결산을 보고 돌아와도 등장 애니메이션을 다시 돌리지 않는다. */
 let revealedThisSession = false;
+
+/** 배너 노출 기간 — 결산 연도의 12월 28일부터 이듬해 1월 31일까지(KST). */
+function isBannerPeriod(year: number): boolean {
+  const now = Date.now();
+  return (
+    now >= Date.parse(`${year}-12-28T00:00:00+09:00`) &&
+    now < Date.parse(`${year + 1}-02-01T00:00:00+09:00`)
+  );
+}
 
 /** 아카이브 탭의 결산 배너 상태. 아래 배너가 순서를 맞출 수 있게 `blocking` 을 함께 준다. */
 export function useRecapBanner() {
   const { data: recap, isPending } = useMyRecap();
   const [dismissed, setDismissed] = useState(false);
-  const available = Boolean(recap && recap.totals.places > 0);
+  const available = Boolean(
+    recap && recap.totals.places >= MIN_PLACES && isBannerPeriod(recap.year),
+  );
   const visible = Boolean(recap && available && !dismissed && !isRecapBannerDismissed(recap.year));
 
   return {
