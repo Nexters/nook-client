@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BottomMenuVisibilityProvider } from '@/app/bottom-menu-visibility';
 import { ArchiveDetailPage } from '@/features/archive/ArchiveDetailPage';
 import { ArchiveFormPage } from '@/features/archive/ArchiveFormPage';
@@ -841,6 +841,7 @@ describe('아카이브 화면', () => {
     const reminder = () => screen.queryByRole('region', { name: '장소 미연결 게시물 안내' });
 
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T12:00:00+09:00') });
       recapMocks.fetchMyRecap.mockResolvedValue(MOCK_RECAP);
       mocks.fetchPlaceReminder.mockResolvedValue({
         enabled: true,
@@ -848,6 +849,7 @@ describe('아카이브 화면', () => {
         unlinkedPostCount: 5,
       });
     });
+    afterEach(() => vi.useRealTimers());
 
     it('누르면 결산 화면으로 간다', async () => {
       renderArchiveRoutes('/archive');
@@ -877,10 +879,38 @@ describe('아카이브 화면', () => {
       expect(recapBanner()).toBeNull();
     });
 
-    it('올해 담은 장소가 없으면 뜨지 않는다', async () => {
+    it.each(['2026-12-28T00:00:00+09:00', '2027-01-31T23:59:59+09:00'])(
+      '노출 기간의 처음과 끝(%s)에는 뜬다',
+      async (now) => {
+        vi.setSystemTime(new Date(now));
+        renderArchiveRoutes('/archive');
+        await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
+      },
+    );
+
+    it.each(['2026-12-27T23:59:59+09:00', '2027-02-01T00:00:00+09:00'])(
+      '노출 기간 밖(%s)이면 장소 미연결 배너만 뜬다',
+      async (now) => {
+        vi.setSystemTime(new Date(now));
+        renderArchiveRoutes('/archive');
+        await vi.waitFor(() => expect(reminder()).toBeInTheDocument());
+        expect(recapBanner()).toBeNull();
+      },
+    );
+
+    it('담은 장소가 5곳이면 뜬다', async () => {
       recapMocks.fetchMyRecap.mockResolvedValue({
         ...MOCK_RECAP,
-        totals: { places: 0, posts: 0, archives: 0 },
+        totals: { places: 5, posts: 2, archives: 1 },
+      });
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
+    });
+
+    it('담은 장소가 5곳보다 적으면 장소 미연결 배너만 뜬다', async () => {
+      recapMocks.fetchMyRecap.mockResolvedValue({
+        ...MOCK_RECAP,
+        totals: { places: 4, posts: 2, archives: 1 },
       });
       renderArchiveRoutes('/archive');
       await vi.waitFor(() => expect(reminder()).toBeInTheDocument());
