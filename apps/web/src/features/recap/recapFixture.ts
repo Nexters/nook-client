@@ -116,6 +116,7 @@ export const MOCK_RECAP: MyRecap = {
     },
   ],
   nookTopPlace: {
+    postCount: 37,
     name: '하우스키루',
     area: '마포구 성미산로',
     imageUrl: `${PSTATIC}https%3A%2F%2Fldb-phinf.pstatic.net%2F20250822_10%2F1755831041480iqPh5_JPEG%2FIMG_1794.jpeg`,
