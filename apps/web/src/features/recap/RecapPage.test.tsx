@@ -106,7 +106,7 @@ describe('결산 스토리', () => {
     expect(current()).toHaveAccessibleName('1 / 13');
   });
 
-  it('모든 장을 넘겨 볼 수 있고 누크 내부 집계 숫자는 나오지 않는다', () => {
+  it('모든 장을 넘겨 볼 수 있다', () => {
     const { container } = renderStory();
     let text = '';
     for (let i = 1; i < 13; i++) {
@@ -115,7 +115,13 @@ describe('결산 스토리', () => {
     }
     expect(current()).toHaveAccessibleName('13 / 13');
     expect(screen.getByText(/함께 모아요/)).toBeInTheDocument();
-    expect(text).not.toMatch(/등장했어요|NaN|Infinity|undefined/);
+    expect(text).not.toMatch(/NaN|Infinity|undefined/);
+  });
+
+  it('가장 많은 게시물에 나온 곳은 등장한 게시물 수를 함께 보여준다', () => {
+    renderStory();
+    for (let i = 1; i < 11; i++) next();
+    expect(screen.getByText(/게시물 37개에 등장했어요/)).toBeInTheDocument();
   });
 
   it('게시물이 0건이면 평균 문구를 숨긴다', () => {

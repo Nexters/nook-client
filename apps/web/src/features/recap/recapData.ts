@@ -49,7 +49,7 @@ export interface RecapNookPost {
 
 /**
  * 개인 연말 결산 데이터. 값이 비었거나 없는 항목은 그 장을 건너뛴다(`recapSlides`).
- * 사용자 수·전체 저장 수 같은 누크 내부 숫자는 화면에 내지 않으므로 여기에도 두지 않는다.
+ * 사용자 수·게시물 저장 순위의 저장 수 같은 누크 내부 숫자는 화면에 내지 않으므로 여기에도 두지 않는다.
  */
 export interface MyRecap {
   year: number;
@@ -73,8 +73,8 @@ export interface MyRecap {
   busiestDay: { date: string; places: number } | null;
   /** 올해 누크에서 가장 많이 저장된 게시물, 많은 순 상위 3개 */
   nookTopPosts: RecapNookPost[];
-  /** 올해 가장 많은 게시물에 등장한 장소 */
-  nookTopPlace: RecapPlace | null;
+  /** 올해 가장 많은 게시물에 등장한 장소. `postCount` 는 등장한 게시물 수로, 화면에 보여준다(NOOK-483). */
+  nookTopPlace: (RecapPlace & { postCount: number }) | null;
 }
 
 /** 결산 장에 나오는 사진 — 흐린 배경과 배너 사진이 함께 쓴다. */

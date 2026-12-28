@@ -110,6 +110,7 @@ describe('아카이브 화면', () => {
   beforeEach(() => {
     // 보기·정렬 설정(아카이브별 localStorage)이 다음 테스트로 새지 않게 한다.
     localStorage.clear();
+    sessionStorage.clear();
     recapMocks.fetchMyRecap.mockReset().mockResolvedValue(null);
     mocks.fetchArchives.mockReset().mockResolvedValue(ARCHIVES);
     mocks.fetchArchivePosts
@@ -869,14 +870,20 @@ describe('아카이브 화면', () => {
       expect(reminder()).toBeInTheDocument();
     });
 
-    it('닫으면 그해에는 다시 들어와도 뜨지 않는다', async () => {
+    it('닫으면 앱을 쓰는 동안 숨기고, 앱을 다시 켜면 다시 뜬다', async () => {
       const first = renderArchiveRoutes('/archive');
       fireEvent.click(await screen.findByRole('button', { name: '결산 안내 닫기' }));
       first.unmount();
 
-      renderArchiveRoutes('/archive');
+      const second = renderArchiveRoutes('/archive');
       expect(await screen.findByText('올해 저장한 장소 128곳 돌아보기')).toBeInTheDocument();
       expect(recapBanner()).toBeNull();
+      second.unmount();
+
+      // 앱을 다시 켜면 sessionStorage 는 비고 localStorage 는 남는다.
+      sessionStorage.clear();
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
     });
 
     it.each(['2026-12-28T00:00:00+09:00', '2027-01-31T23:59:59+09:00'])(

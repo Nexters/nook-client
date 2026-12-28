@@ -562,7 +562,8 @@ export function recapSlides(recap: MyRecap, nickname: string): RecapSlide[] {
           title={nookTopPlace.name}
         >
           <p className="sub" {...a('rise', 0.7)}>
-            {nookTopPlace.area}
+            게시물 {fmt(nookTopPlace.postCount)}개에 등장했어요
+            <span className="addr">{nookTopPlace.area}</span>
           </p>
         </PhotoSlide>
       ),
