@@ -3,7 +3,7 @@ import type { MyRecap } from './recapData';
 const CDN = 'https://d189zvfh4l5cs3.cloudfront.net/post-media/sha256/';
 const PSTATIC = 'https://search.pstatic.net/common/?src=';
 
-/** 결산 API(NOOK-477 · NOOK-495)가 나오기 전까지 개발 환경에서 쓰는 예시 값. */
+/** 테스트에서 쓰는 예시 결산. */
 export const MOCK_RECAP: MyRecap = {
   year: 2026,
   totals: { places: 128, posts: 46, archives: 6 },

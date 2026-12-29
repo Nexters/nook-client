@@ -8,8 +8,8 @@ import { useToast } from '@/shared/toast';
 
 /** 양의 정수 문자열만 저장 게시물 ID 로 받는다. */
 const SAVED_POST_ID = /^[1-9]\d*$/;
-/** 연말 결산 공개 알림의 `data.type`(NOOK-494) — 서버와 합의 전 임시 값. */
-const RECAP_PUSH_TYPE = 'YEARLY_RECAP';
+/** 연말 결산 공개 알림의 `data.type`(NOOK-494). */
+const RECAP_PUSH_TYPE = 'RECAP';
 
 /**
  * 알림을 탭해 앱을 연 경우(콜드 스타트 포함) 알림 종류에 맞는 화면으로 이동한다.

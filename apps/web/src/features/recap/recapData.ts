@@ -1,30 +1,110 @@
-/** 장소 무드 태그. 서버 enum 값을 그대로 쓴다. */
-export type RecapMoodTag =
-  | 'AESTHETIC'
-  | 'COZY'
-  | 'QUIET'
-  | 'CALM'
-  | 'VINTAGE'
-  | 'DATE'
-  | 'SOLO'
-  | 'DESSERT'
-  | 'CAKE'
-  | 'GOOD_FOOD'
-  | 'CAFE';
-
-export const MOOD_LABEL: Record<RecapMoodTag, string> = {
+/** 장소 태그 코드 → 이름. 결산 API 는 코드만 줘서 서버 `PlaceTag` 의 이름을 옮겨 둔다. */
+export const MOOD_LABEL = {
   AESTHETIC: '감성적인',
   COZY: '아늑한',
   QUIET: '조용한',
   CALM: '차분한',
+  WARM: '따뜻한',
+  NEAT: '정갈한',
+  CLEAN: '깔끔한',
+  SOPHISTICATED: '세련된',
+  HIP: '힙한',
   VINTAGE: '빈티지한',
+  RETRO: '레트로한',
+  EXOTIC: '이국적인',
+  LUXURIOUS: '고급스러운',
+  CASUAL: '캐주얼한',
+  ROMANTIC: '로맨틱한',
+  LIVELY: '활기찬',
+  COMFORTABLE: '편안한',
+  DISTINCTIVE: '독특한',
+  NATURAL: '자연스러운',
+  DREAMY: '몽환적인',
+  COMPACT: '아담한',
+  SPACIOUS: '넓은',
+  PLEASANT: '쾌적한',
+  OPEN: '개방적인',
+  PRIVATE: '프라이빗한',
+  GOOD_LIGHTING: '채광 좋은',
+  GOOD_VIEW: '뷰 좋은',
+  FULL_WINDOW: '통창',
+  WINDOW_SEAT: '창가',
+  TERRACE: '테라스',
+  ROOFTOP: '루프탑',
+  OUTDOOR: '야외',
+  GARDEN: '정원',
+  HANOK: '한옥',
+  OCEAN_VIEW: '오션뷰',
+  RIVER_VIEW: '리버뷰',
+  CITY_VIEW: '시티뷰',
+  FOREST_VIEW: '숲뷰',
+  INTERIOR: '인테리어',
+  PHOTO_ZONE: '포토존',
   DATE: '데이트',
+  GROUP: '모임',
+  BLIND_DATE: '소개팅',
   SOLO: '혼자',
+  SOLO_DINING: '혼밥',
+  SOLO_CAFE: '혼카페',
+  WORK: '작업',
+  STUDY: '공부',
+  GOOD_FOR_CONVERSATION: '대화하기 좋은',
+  READING: '독서',
+  ANNIVERSARY: '기념일',
+  BIRTHDAY: '생일',
+  FAMILY: '가족모임',
+  COMPANY_DINNER: '회식',
+  FRIEND_GATHERING: '친구모임',
+  PET_FRIENDLY: '반려동물',
+  WITH_KIDS: '아이와',
+  OUTING: '나들이',
+  TRAVEL: '여행',
+  DRIVE: '드라이브',
+  HIDDEN_GEM: '숨은명소',
+  HOT_PLACE: '핫플',
+  NEW_OPENING: '신상',
+  LOCAL: '로컬',
+  WAITING: '웨이팅',
+  RESERVATION_REQUIRED: '예약필수',
+  RESERVATION_AVAILABLE: '예약가능',
+  GOOD_VALUE: '가성비',
+  UNIQUE: '특별한',
+  PHOTOGENIC: '사진찍기 좋은',
+  REVISIT: '재방문',
+  LONG_ESTABLISHED: '오래된',
+  OLD_SCHOOL: '노포',
+  FAMOUS: '유명한',
+  FRIENDLY: '친절한',
+  RELAXED: '여유로운',
+  CROWDED: '북적이는',
+  ACCESSIBLE: '접근성 좋은',
+  PARKING: '주차가능',
+  LATE_NIGHT: '심야',
+  BRUNCH: '브런치',
+  BAKERY: '베이커리',
   DESSERT: '디저트',
+  COFFEE: '커피',
   CAKE: '케이크',
+  WINE: '와인',
+  COCKTAIL: '칵테일',
+  WHISKEY: '위스키',
+  TRADITIONAL_LIQUOR: '전통주',
+  VEGAN: '비건',
+  VEGETARIAN: '채식',
+  FINE_DINING: '파인다이닝',
+  COURSE_MEAL: '코스요리',
+  OMAKASE: '오마카세',
+  DINING_BAR: '다이닝바',
+  PUB: '펍',
+  TEA_ROOM: '티룸',
   GOOD_FOOD: '맛집',
+  BAR: '술집',
   CAFE: '카페',
-};
+  GENEROUS: '푸짐한',
+  FAST: '빠른',
+} as const;
+
+export type RecapMoodTag = keyof typeof MOOD_LABEL;
 
 export interface RecapPlace {
   name: string;
