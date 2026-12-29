@@ -22,6 +22,18 @@ export function AwaitSession({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** 로그인해야 볼 수 있는 화면. 게스트는 로그인하고 나면 보려던 화면으로 돌아온다. */
+export function RequireAuthenticated({ children }: { children: ReactNode }) {
+  const { status } = useAuthSession();
+  const location = useLocation();
+
+  if (status === 'bootstrapping') return null;
+  if (status !== 'authenticated') {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+  return children;
+}
+
 /** 로그인한 사용자가 로그인 화면으로 오면 원래 있던 화면으로 되돌린다. */
 export function RedirectAuthenticated({ children }: { children: ReactNode }) {
   const { status } = useAuthSession();

@@ -13,7 +13,7 @@ import {
   listPlaces as listArchivePlacesEndpoint,
   listPosts as listArchivePostsEndpoint,
   // 생성기가 `/groups` 의 `list` 와 이름이 겹쳐 붙인 `1` 접미사다 — 여기서만 풀어준다.
-  list2 as listArchiveSubscribersEndpoint,
+  list3 as listArchiveSubscribersEndpoint,
   list as listArchivesEndpoint,
   list1 as listUnlinkedPostsEndpoint,
   type PlaceReminderResponse,

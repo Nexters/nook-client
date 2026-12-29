@@ -4,6 +4,7 @@ import { MainTabPageLayout } from '@/app/layouts/MainTabPageLayout';
 import { useIsAuthenticated } from '@/features/auth/session/AuthSessionProvider';
 import { useLoginGate } from '@/features/auth/session/useLoginGate';
 import { FirstSaveModal } from '@/features/onboarding/FirstSaveModal';
+import { RecapBanner, useRecapBanner } from '@/features/recap/RecapBanner';
 import { FloatingButton } from '@/shared/ui';
 import { ArchiveFormPage } from './ArchiveFormPage';
 import { useArchives, useHasSaveHistory } from './api/queries';
@@ -21,6 +22,8 @@ export function ArchivePage() {
   const { gate, wall } = useLoginGate();
   const { data, isPending, isError } = useArchives();
   const archives = isAuthenticated ? data : [GUEST_ARCHIVE];
+  // 배너는 한 번에 하나 — 결산 배너를 닫으면 장소 미연결 배너가 이어서 뜬다.
+  const recapBanner = useRecapBanner();
   // 생성 화면은 이 목록 위에 얹는 오버레이다(`ArchiveFormPage` 주석 참고) — 그래서 열림
   // 상태의 주인이 URL 이 아니라 이 컴포넌트다.
   const [creating, setCreating] = useState(false);
@@ -52,7 +55,14 @@ export function ArchivePage() {
         // 하단 탭바(60px) + FAB 가 마지막 카드를 가리지 않도록 스크롤 끝에 여백을 둔다.
         style={{ paddingBottom: 'calc(7.5rem + env(safe-area-inset-bottom))' }}
       >
-        {isAuthenticated ? <PlaceConnectionReminder /> : null}
+        {isAuthenticated && recapBanner.recap ? (
+          <RecapBanner
+            recap={recapBanner.recap}
+            visible={recapBanner.visible}
+            onDismiss={recapBanner.dismiss}
+          />
+        ) : null}
+        {isAuthenticated ? <PlaceConnectionReminder held={recapBanner.blocking} /> : null}
         {/* 로딩 중에는 빈 상태 문구가 잠깐 스쳐 지나가지 않도록 카드 자리만 스켈레톤으로 채운다.
             게스트는 쿼리를 돌리지 않아 계속 pending 이라, 먼저 갈라 기본 아카이브를 그린다. */}
         {isAuthenticated && isPending ? (

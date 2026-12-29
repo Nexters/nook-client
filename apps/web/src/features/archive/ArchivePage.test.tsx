@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BottomMenuVisibilityProvider } from '@/app/bottom-menu-visibility';
 import { ArchiveDetailPage } from '@/features/archive/ArchiveDetailPage';
 import { ArchiveFormPage } from '@/features/archive/ArchiveFormPage';
 import { ArchivePage } from '@/features/archive/ArchivePage';
 import type { Archive } from '@/features/archive/types';
+import { MOCK_RECAP } from '@/features/recap/recapFixture';
 import { onBackGestureChange } from '@/shared/lib/backGesture';
 import { runBackInterceptors } from '@/shared/lib/backInterceptors';
 import { ToastProvider } from '@/shared/toast';
@@ -67,8 +68,10 @@ const mocks = vi.hoisted(() => ({
   updatePlaceReminder: vi.fn(),
   fetchUnlinkedPosts: vi.fn(),
 }));
+const recapMocks = vi.hoisted(() => ({ fetchMyRecap: vi.fn() }));
 
 vi.mock('@/features/archive/api', () => mocks);
+vi.mock('@/features/recap/api', () => recapMocks);
 
 function renderArchiveRoutes(initialPath: string) {
   const queryClient = new QueryClient({
@@ -96,6 +99,7 @@ function renderArchiveRoutes(initialPath: string) {
           <Route path="/archive/:archiveId/edit" element={<ArchiveFormPage mode="edit" />} />
           <Route path="/shared/:token/post/:postId" element={<div>공유 게시물 상세</div>} />
           <Route path="/map" element={<MapRouteProbe />} />
+          <Route path="/recap" element={<div>결산 화면</div>} />
         </Routes>
       </MemoryRouter>,
     ),
@@ -106,6 +110,8 @@ describe('아카이브 화면', () => {
   beforeEach(() => {
     // 보기·정렬 설정(아카이브별 localStorage)이 다음 테스트로 새지 않게 한다.
     localStorage.clear();
+    sessionStorage.clear();
+    recapMocks.fetchMyRecap.mockReset().mockResolvedValue(null);
     mocks.fetchArchives.mockReset().mockResolvedValue(ARCHIVES);
     mocks.fetchArchivePosts
       .mockReset()
@@ -718,9 +724,12 @@ describe('아카이브 화면', () => {
 
     it('Android 하드웨어 백도 같은 전환을 태운다', async () => {
       await openCreateFromList();
+      await vi.waitFor(() => expect(createForm()).toHaveClass('translate-y-0'));
 
       // 인터셉터가 받았으면 true — 히스토리 뒤로가기로 곧장 빠지지 않는다.
-      expect(runBackInterceptors()).toBe(true);
+      act(() => {
+        expect(runBackInterceptors()).toBe(true);
+      });
 
       expect(createForm()).toHaveClass('translate-y-full');
       await vi.waitFor(() => expect(createForm()).toBeNull());
@@ -825,6 +834,101 @@ describe('아카이브 화면', () => {
       expect(
         await screen.findByRole('region', { name: '장소 미연결 게시물 안내' }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('연말 결산 배너(NOOK-480)', () => {
+    const recapBanner = () => screen.queryByRole('region', { name: '2026 결산 안내' });
+    const reminder = () => screen.queryByRole('region', { name: '장소 미연결 게시물 안내' });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T12:00:00+09:00') });
+      recapMocks.fetchMyRecap.mockResolvedValue(MOCK_RECAP);
+      mocks.fetchPlaceReminder.mockResolvedValue({
+        enabled: true,
+        showBanner: true,
+        unlinkedPostCount: 5,
+      });
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('누르면 결산 화면으로 간다', async () => {
+      renderArchiveRoutes('/archive');
+      expect(await screen.findByText('올해 저장한 장소 128곳 돌아보기')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '결산 보러가기' }));
+      expect(screen.getByText('결산 화면')).toBeInTheDocument();
+    });
+
+    it('떠 있는 동안 장소 미연결 배너를 접어 두고, 닫으면 이어서 연다', async () => {
+      renderArchiveRoutes('/archive');
+      await screen.findByText('5개');
+      expect(recapBanner()).toBeInTheDocument();
+      expect(reminder()).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: '결산 안내 닫기' }));
+      expect(recapBanner()).toBeNull();
+      expect(reminder()).toBeInTheDocument();
+    });
+
+    it('닫으면 앱을 쓰는 동안 숨기고, 앱을 다시 켜면 다시 뜬다', async () => {
+      const first = renderArchiveRoutes('/archive');
+      fireEvent.click(await screen.findByRole('button', { name: '결산 안내 닫기' }));
+      first.unmount();
+
+      const second = renderArchiveRoutes('/archive');
+      expect(await screen.findByText('올해 저장한 장소 128곳 돌아보기')).toBeInTheDocument();
+      expect(recapBanner()).toBeNull();
+      second.unmount();
+
+      // 앱을 다시 켜면 sessionStorage 는 비고 localStorage 는 남는다.
+      sessionStorage.clear();
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
+    });
+
+    it.each(['2026-12-28T00:00:00+09:00', '2027-01-31T23:59:59+09:00'])(
+      '노출 기간의 처음과 끝(%s)에는 뜬다',
+      async (now) => {
+        vi.setSystemTime(new Date(now));
+        renderArchiveRoutes('/archive');
+        await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
+      },
+    );
+
+    it.each(['2026-12-27T23:59:59+09:00', '2027-02-01T00:00:00+09:00'])(
+      '노출 기간 밖(%s)이면 장소 미연결 배너만 뜬다',
+      async (now) => {
+        vi.setSystemTime(new Date(now));
+        renderArchiveRoutes('/archive');
+        await vi.waitFor(() => expect(reminder()).toBeInTheDocument());
+        expect(recapBanner()).toBeNull();
+      },
+    );
+
+    it('담은 장소가 5곳이면 뜬다', async () => {
+      recapMocks.fetchMyRecap.mockResolvedValue({
+        ...MOCK_RECAP,
+        totals: { places: 5, posts: 2, archives: 1 },
+      });
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(recapBanner()).toBeInTheDocument());
+    });
+
+    it('담은 장소가 5곳보다 적으면 장소 미연결 배너만 뜬다', async () => {
+      recapMocks.fetchMyRecap.mockResolvedValue({
+        ...MOCK_RECAP,
+        totals: { places: 4, posts: 2, archives: 1 },
+      });
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(reminder()).toBeInTheDocument());
+      expect(recapBanner()).toBeNull();
+    });
+
+    it('결산 조회에 실패해도 장소 미연결 배너는 뜬다', async () => {
+      recapMocks.fetchMyRecap.mockRejectedValue(new Error('500'));
+      renderArchiveRoutes('/archive');
+      await vi.waitFor(() => expect(reminder()).toBeInTheDocument());
+      expect(recapBanner()).toBeNull();
     });
   });
 });

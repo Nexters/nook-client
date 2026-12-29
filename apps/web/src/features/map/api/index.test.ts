@@ -34,6 +34,7 @@ const RECENT_PLACE_BASE: RecentPlaceResponse = {
   categoryGroup: 'CAFE',
   latitude: 37.56,
   longitude: 126.92,
+  sharedOwnerProfiles: [],
   tags: [],
   thumbnailParsingStatus: 'COMPLETED',
   thumbnailUrl: 'https://img.example/ongi.jpg',
@@ -121,6 +122,7 @@ const PAGE: SavedPlaceSearchPageResponse = {
       latitude: 37.5446,
 
       longitude: 127.0557,
+      sharedOwnerProfiles: [],
       name: '하우스 오브 와일드',
       address: '서울 성동구 성수이로 118',
       category: '카페',
@@ -178,6 +180,7 @@ describe('toSavedPlaceSearchPage', () => {
           latitude: 37.5563,
 
           longitude: 126.9237,
+          sharedOwnerProfiles: [],
           name: '썸네일 없는 곳',
           address: '서울 마포구',
           category: null,
@@ -202,6 +205,7 @@ describe('toSavedPlaceSearchPage', () => {
           latitude: 37.3825,
 
           longitude: 127.1189,
+          sharedOwnerProfiles: [],
           name: '탐석과 사랑',
           address: '경기 성남시 분당구',
           category: null,
@@ -226,6 +230,7 @@ describe('toSavedPlaceSearchPage', () => {
           latitude: 37.5665,
 
           longitude: 126.978,
+          sharedOwnerProfiles: [],
           name: '이름만 있는 곳',
           address: '',
           category: '카페',
@@ -283,6 +288,7 @@ describe('fetchMapPins', () => {
     categoryGroup: 'BAKERY',
     latitude: 37.5,
     longitude: 127,
+    sharedOwnerProfiles: [],
     tags: [],
     thumbnailParsingStatus: 'COMPLETED',
   };

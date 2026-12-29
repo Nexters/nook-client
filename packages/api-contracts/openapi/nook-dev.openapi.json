@@ -130,6 +130,154 @@
         ],
         "type": "object"
       },
+      "ApiResponseDiscoverCurationResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiscoverCurationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponseDiscoverPageResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiscoverPageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponseDiscoverPostResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DiscoverPostResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponseGlobalRecap": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GlobalRecap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
       "ApiResponseGroupPlacePageResponse": {
         "description": "공통 API 응답",
         "properties": {
@@ -315,6 +463,43 @@
         ],
         "type": "object"
       },
+      "ApiResponseGroupVisibilityResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupVisibilityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
       "ApiResponseLinkResponse": {
         "description": "공통 API 응답",
         "properties": {
@@ -344,6 +529,43 @@
               {
                 "type": "null"
               }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListDiscoverTopicResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "description": "성공 응답 본문",
+            "items": {
+              "$ref": "#/components/schemas/DiscoverTopicResponse"
+            },
+            "type": [
+              "array",
+              "null"
             ]
           }
         },
@@ -488,6 +710,80 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MemberProfileResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponseNotificationInboxResponse": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationInboxResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponsePersonalRecap": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalRecap"
               },
               {
                 "type": "null"
@@ -1244,6 +1540,39 @@
         ],
         "type": "object"
       },
+      "BusyDay": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "places": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "places"
+        ],
+        "type": "object"
+      },
+      "ChangeGroupVisibilityRequest": {
+        "properties": {
+          "visibility": {
+            "description": "전체 공개 PUBLIC, 링크 공개 LINK_ONLY, 비공개 PRIVATE",
+            "enum": [
+              "PUBLIC",
+              "LINK_ONLY",
+              "PRIVATE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "visibility"
+        ],
+        "type": "object"
+      },
       "ConnectedPlaceResponse": {
         "properties": {
           "placeId": {
@@ -1369,6 +1698,270 @@
         },
         "required": [
           "token"
+        ],
+        "type": "object"
+      },
+      "DiscoverCardResponse": {
+        "properties": {
+          "authorIdentifier": {
+            "description": "Instagram 원작자 계정",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "원본 게시물의 누크 식별자",
+            "format": "int64",
+            "type": "integer"
+          },
+          "placeCount": {
+            "description": "연결된 고유 장소 수",
+            "format": "int64",
+            "type": "integer"
+          },
+          "thumbnailUrl": {
+            "description": "대표 썸네일 주소",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "게시물 제목",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "placeCount"
+        ],
+        "type": "object"
+      },
+      "DiscoverCurationResponse": {
+        "properties": {
+          "nextOffset": {
+            "description": "다음 게시물 위치",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nextPlaceOffset": {
+            "description": "다음 장소 위치",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "places": {
+            "description": "중복을 제거한 장소 카드 페이지",
+            "items": {
+              "$ref": "#/components/schemas/DiscoverPlaceResponse"
+            },
+            "type": "array"
+          },
+          "posts": {
+            "description": "게시물 페이지",
+            "items": {
+              "$ref": "#/components/schemas/DiscoverCardResponse"
+            },
+            "type": "array"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/DiscoverTopicResponse",
+            "description": "큐레이션 정보"
+          }
+        },
+        "required": [
+          "places",
+          "posts",
+          "topic"
+        ],
+        "type": "object"
+      },
+      "DiscoverPageResponse": {
+        "properties": {
+          "items": {
+            "description": "현재 열람 가능한 게시물 카드",
+            "items": {
+              "$ref": "#/components/schemas/DiscoverCardResponse"
+            },
+            "type": "array"
+          },
+          "nextOffset": {
+            "description": "다음 페이지 위치",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sessionId": {
+            "description": "추천 세션 식별자",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "sessionId"
+        ],
+        "type": "object"
+      },
+      "DiscoverPlaceResponse": {
+        "properties": {
+          "city": {
+            "description": "도시명",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "장소 식별자",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "장소명",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DiscoverPostResponse": {
+        "properties": {
+          "caption": {
+            "description": "Instagram 원문 캡션",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "places": {
+            "description": "게시물에 포함된 장소 카드 목록",
+            "items": {
+              "$ref": "#/components/schemas/DiscoverPlaceResponse"
+            },
+            "type": "array"
+          },
+          "post": {
+            "$ref": "#/components/schemas/DiscoverCardResponse",
+            "description": "게시물 요약"
+          },
+          "saverCount": {
+            "description": "전체 공개 아카이브의 고유 저장자 수",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "places",
+          "post",
+          "saverCount"
+        ],
+        "type": "object"
+      },
+      "DiscoverTopicResponse": {
+        "properties": {
+          "category": {
+            "description": "장소 업종 그룹",
+            "enum": [
+              "CAFE",
+              "SHOPPING",
+              "RESTAURANT",
+              "BAKERY",
+              "BAR",
+              "LODGING",
+              "TOURISM",
+              "ETC"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "큐레이션 식별자",
+            "format": "uuid",
+            "type": "string"
+          },
+          "placeCount": {
+            "description": "큐레이션의 고유 장소 수",
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "description": "테마 제목",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "id",
+          "placeCount",
+          "title"
+        ],
+        "type": "object"
+      },
+      "FirstSave": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "moods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "savedOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "moods",
+          "name",
+          "savedOn"
+        ],
+        "type": "object"
+      },
+      "GlobalRecap": {
+        "properties": {
+          "nookTopPlace": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TopPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nookTopPosts": {
+            "items": {
+              "$ref": "#/components/schemas/RecapPost"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "nookTopPosts"
         ],
         "type": "object"
       },
@@ -1845,6 +2438,23 @@
         ],
         "type": "object"
       },
+      "GroupVisibilityResponse": {
+        "properties": {
+          "visibility": {
+            "description": "현재 아카이브 공개 범위",
+            "enum": [
+              "PUBLIC",
+              "LINK_ONLY",
+              "PRIVATE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "visibility"
+        ],
+        "type": "object"
+      },
       "LinkResponse": {
         "properties": {
           "sharedAt": {
@@ -1858,6 +2468,90 @@
         "required": [
           "sharedAt",
           "token"
+        ],
+        "type": "object"
+      },
+      "MapActivityRequest": {
+        "properties": {
+          "entryScreen": {
+            "description": "진입 화면 식별자. 최대 40자의 소문자, 숫자, 밑줄",
+            "type": "string"
+          },
+          "eventId": {
+            "description": "행동마다 생성한 UUID. 재시도 시 같은 값 사용",
+            "format": "uuid",
+            "type": "string"
+          },
+          "externalMapApp": {
+            "description": "선택한 외부 지도 앱",
+            "enum": [
+              "NAVER",
+              "KAKAO",
+              "APPLE"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "행동 유형",
+            "enum": [
+              "MAP_TAB_OPEN",
+              "PLACE_SHEET_OPEN",
+              "SHARE_SHEET_OPEN",
+              "EXTERNAL_MAP_OPEN"
+            ],
+            "type": "string"
+          },
+          "occurredAt": {
+            "description": "발생 시각 UTC. 미래 및 30일을 지난 이벤트 제외",
+            "format": "date-time",
+            "type": "string"
+          },
+          "placeId": {
+            "description": "장소 시트 또는 외부 지도 이동의 장소 ID",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "platform": {
+            "description": "앱 플랫폼",
+            "enum": [
+              "IOS",
+              "ANDROID",
+              "WEB"
+            ],
+            "type": "string"
+          },
+          "shareTarget": {
+            "description": "공유 시트 대상 종류",
+            "enum": [
+              "POST",
+              "ARCHIVE"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shareTargetId": {
+            "description": "공유 시트 대상 ID",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "entryScreen",
+          "eventId",
+          "name",
+          "occurredAt",
+          "platform"
         ],
         "type": "object"
       },
@@ -1922,6 +2616,13 @@
             "description": "장소명",
             "type": "string"
           },
+          "sharedOwnerProfiles": {
+            "description": "선택된 공유 아카이브 소유자 프로필. 최대 3개",
+            "items": {
+              "$ref": "#/components/schemas/SharedPlaceOwnerProfileResponse"
+            },
+            "type": "array"
+          },
           "shareToken": {
             "description": "공유 그룹 접근 토큰. accessType이 SHARED일 때만 내려가고 내 장소면 null입니다.",
             "type": [
@@ -1962,6 +2663,7 @@
           "latitude",
           "longitude",
           "name",
+          "sharedOwnerProfiles",
           "tags",
           "thumbnailParsingStatus"
         ],
@@ -2014,6 +2716,39 @@
         ],
         "type": "object"
       },
+      "NotificationInboxResponse": {
+        "properties": {
+          "hasUnread": {
+            "description": "미읽음 알림이 한 건 이상 있는지",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "최근 생성순 알림 목록",
+            "items": {
+              "$ref": "#/components/schemas/PlaceConnectionNotificationResponse"
+            },
+            "type": "array"
+          },
+          "nextBeforeId": {
+            "description": "다음 페이지 요청의 beforeId",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "placeConnectionEnabled": {
+            "description": "주간 장소 미연결 알림 생성 여부",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hasUnread",
+          "items",
+          "placeConnectionEnabled"
+        ],
+        "type": "object"
+      },
       "OnboardingEventRequest": {
         "properties": {
           "eventId": {
@@ -2039,6 +2774,139 @@
           "eventId",
           "eventName",
           "occurredAt"
+        ],
+        "type": "object"
+      },
+      "PersonalRecap": {
+        "properties": {
+          "busiestDay": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusyDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstSave": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FirstSave"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hoodPlaces": {
+            "items": {
+              "$ref": "#/components/schemas/SavedPlace"
+            },
+            "type": "array"
+          },
+          "hoodPostImages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hoods": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "moods": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "placePhotos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "savedPosts": {
+            "items": {
+              "$ref": "#/components/schemas/SavedPost"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RecapTotals"
+          },
+          "year": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hoodPlaces",
+          "hoodPostImages",
+          "hoods",
+          "hours",
+          "months",
+          "moods",
+          "nickname",
+          "placePhotos",
+          "savedPosts",
+          "totals",
+          "year"
+        ],
+        "type": "object"
+      },
+      "PlaceConnectionNotificationResponse": {
+        "properties": {
+          "createdAt": {
+            "description": "알림 생성 시각",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "알림 식별자",
+            "format": "int64",
+            "type": "integer"
+          },
+          "readAt": {
+            "description": "읽음 시각. 미읽음이면 null",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unlinkedPostCount": {
+            "description": "알림 생성 당시 장소 미연결 게시물 수",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "unlinkedPostCount"
         ],
         "type": "object"
       },
@@ -2835,6 +3703,47 @@
         ],
         "type": "object"
       },
+      "RecapPost": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "title"
+        ],
+        "type": "object"
+      },
+      "RecapTotals": {
+        "properties": {
+          "archives": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "places": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "posts": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "archives",
+          "places",
+          "posts"
+        ],
+        "type": "object"
+      },
       "RecentPlaceResponse": {
         "properties": {
           "accessType": {
@@ -2895,6 +3804,13 @@
             "description": "장소명",
             "type": "string"
           },
+          "sharedOwnerProfiles": {
+            "description": "선택된 공유 아카이브 소유자 프로필. 최대 3개",
+            "items": {
+              "$ref": "#/components/schemas/SharedPlaceOwnerProfileResponse"
+            },
+            "type": "array"
+          },
           "shareToken": {
             "description": "공유 그룹 접근 토큰. accessType이 SHARED일 때만 내려가고 내 장소면 null입니다.",
             "type": [
@@ -2935,6 +3851,7 @@
           "latitude",
           "longitude",
           "name",
+          "sharedOwnerProfiles",
           "tags",
           "thumbnailParsingStatus"
         ],
@@ -3128,6 +4045,25 @@
         ],
         "type": "object"
       },
+      "SavedPlace": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "name"
+        ],
+        "type": "object"
+      },
       "SavedPlaceSearchGroupResponse": {
         "properties": {
           "color": {
@@ -3209,6 +4145,13 @@
             "description": "장소명",
             "type": "string"
           },
+          "sharedOwnerProfiles": {
+            "description": "선택된 공유 아카이브 소유자 프로필. 최대 3개",
+            "items": {
+              "$ref": "#/components/schemas/SharedPlaceOwnerProfileResponse"
+            },
+            "type": "array"
+          },
           "shareToken": {
             "description": "공유 그룹 접근 토큰. accessType이 SHARED일 때만 내려가고 내 장소면 null입니다.",
             "type": [
@@ -3231,7 +4174,8 @@
           "id",
           "latitude",
           "longitude",
-          "name"
+          "name",
+          "sharedOwnerProfiles"
         ],
         "type": "object"
       },
@@ -3284,6 +4228,25 @@
           "size",
           "totalElements",
           "totalPages"
+        ],
+        "type": "object"
+      },
+      "SavedPost": {
+        "properties": {
+          "imageUrl": {
+            "type": "string"
+          },
+          "savedOn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "imageUrl",
+          "savedOn",
+          "title"
         ],
         "type": "object"
       },
@@ -3409,6 +4372,10 @@
               "string",
               "null"
             ]
+          },
+          "unavailable": {
+            "description": "권리자 차단으로 기존 저장본에 안내만 표시하는지 여부",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3421,7 +4388,8 @@
           "postId",
           "processingPercent",
           "processingStatus",
-          "savedAt"
+          "savedAt",
+          "unavailable"
         ],
         "type": "object"
       },
@@ -3695,13 +4663,18 @@
               "string",
               "null"
             ]
+          },
+          "unavailable": {
+            "description": "권리자 차단으로 기존 저장본에 안내만 표시하는지 여부",
+            "type": "boolean"
           }
         },
         "required": [
           "postId",
           "processingPercent",
           "processingStatus",
-          "savedAt"
+          "savedAt",
+          "unavailable"
         ],
         "type": "object"
       },
@@ -3763,6 +4736,18 @@
         "required": [
           "postId"
         ],
+        "type": "object"
+      },
+      "SharedPlaceOwnerProfileResponse": {
+        "properties": {
+          "profileImageUrl": {
+            "description": "소유자의 프로필 이미지 URL. 기본 프로필은 null",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "SnapshotResponse": {
@@ -3897,6 +4882,30 @@
         ],
         "type": "object"
       },
+      "TopPlace": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "postCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "name",
+          "postCount"
+        ],
+        "type": "object"
+      },
       "UpdateGroupRequest": {
         "properties": {
           "color": {
@@ -3960,6 +4969,21 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "UpdateNotificationPreferenceRequest": {
+        "properties": {
+          "enabled": {
+            "description": "주간 장소 미연결 알림 생성 여부",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enabled"
+        ],
         "type": "object"
       },
       "UpdatePlaceBookmarkRequest": {
@@ -4090,9 +5114,313 @@
         ]
       }
     },
+    "/api/public/v1/archive-directory/archives/{archiveId}/posts/{id}": {
+      "get": {
+        "operationId": "post",
+        "parameters": [
+          {
+            "description": "아카이브 식별자",
+            "in": "path",
+            "name": "archiveId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "게시물 식별자",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "전체 공개 아카이브의 게시물 웹 상세",
+        "tags": [
+          "public-archive-directory-controller"
+        ]
+      }
+    },
+    "/api/public/v1/archive-directory/archives/{id}": {
+      "get": {
+        "operationId": "archive",
+        "parameters": [
+          {
+            "description": "아카이브 식별자",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "게시물·장소 목록 페이지",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "전체 공개 아카이브의 검색용 웹 페이지",
+        "tags": [
+          "public-archive-directory-controller"
+        ]
+      }
+    },
+    "/api/public/v1/archive-directory/places/{id}": {
+      "get": {
+        "operationId": "place",
+        "parameters": [
+          {
+            "description": "장소 식별자",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "전체 공개 아카이브에 포함된 장소 카드",
+        "tags": [
+          "public-archive-directory-controller"
+        ]
+      }
+    },
+    "/api/public/v1/archive-directory/sitemap.xml": {
+      "get": {
+        "operationId": "sitemap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "전체 공개 페이지 URL 목록",
+        "tags": [
+          "public-archive-directory-controller"
+        ]
+      }
+    },
+    "/api/public/v1/discover/curations": {
+      "get": {
+        "operationId": "curations",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListDiscoverTopicResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "현재 Discover 큐레이션 목록",
+        "tags": [
+          "public-discover-controller"
+        ]
+      }
+    },
+    "/api/public/v1/discover/curations/{id}": {
+      "get": {
+        "operationId": "curation",
+        "parameters": [
+          {
+            "description": "큐레이션 식별자",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "게시물 페이지 위치",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "장소 페이지 위치",
+            "in": "query",
+            "name": "placeOffset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDiscoverCurationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "큐레이션의 게시물과 장소 카드 조회",
+        "tags": [
+          "public-discover-controller"
+        ]
+      }
+    },
+    "/api/public/v1/discover/curations/{id}/posts/{postId}": {
+      "get": {
+        "operationId": "curationPost",
+        "parameters": [
+          {
+            "description": "큐레이션 식별자",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "게시물 식별자",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDiscoverPostResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "공유 큐레이션에 속한 게시물 상세 조회",
+        "tags": [
+          "public-discover-controller"
+        ]
+      }
+    },
+    "/api/public/v1/discover/recommendations": {
+      "get": {
+        "operationId": "recommendations",
+        "parameters": [
+          {
+            "description": "기존 추천 세션 ID. 생략하면 새 추천 세션",
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "다음 페이지의 시작 위치. 첫 페이지는 0",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDiscoverPageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "로그인 없이 Discover 추천 목록 조회",
+        "tags": [
+          "public-discover-controller"
+        ]
+      }
+    },
     "/api/public/v1/groups/{token}": {
       "get": {
-        "operationId": "get_4",
+        "operationId": "get_5",
         "parameters": [
           {
             "description": "공유 링크 토큰",
@@ -4406,7 +5734,7 @@
     },
     "/api/public/v1/post-shares/{token}": {
       "get": {
-        "operationId": "get_3",
+        "operationId": "get_4",
         "parameters": [
           {
             "in": "path",
@@ -4515,6 +5843,39 @@
         "summary": "로그인 토큰 재발급",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/discover/posts/{postId}": {
+      "get": {
+        "operationId": "detail",
+        "parameters": [
+          {
+            "description": "게시물 식별자",
+            "in": "path",
+            "name": "postId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDiscoverPostResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "로그인 후 Discover 추천 게시물 상세 조회",
+        "tags": [
+          "discover-post-controller"
         ]
       }
     },
@@ -4816,7 +6177,7 @@
     },
     "/api/v1/groups/{groupId}/subscribers": {
       "get": {
-        "operationId": "list_2",
+        "operationId": "list_3",
         "parameters": [
           {
             "description": "아카이브 식별자",
@@ -4873,6 +6234,80 @@
         ]
       }
     },
+    "/api/v1/groups/{groupId}/visibility": {
+      "get": {
+        "operationId": "get_3",
+        "parameters": [
+          {
+            "description": "아카이브 식별자",
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGroupVisibilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "내 아카이브 공개 범위 조회",
+        "tags": [
+          "group-visibility-controller"
+        ]
+      },
+      "patch": {
+        "operationId": "change",
+        "parameters": [
+          {
+            "description": "아카이브 식별자",
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeGroupVisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGroupVisibilityResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "내 아카이브 공개 범위 변경",
+        "tags": [
+          "group-visibility-controller"
+        ]
+      }
+    },
     "/api/v1/groups/owned": {
       "get": {
         "operationId": "listOwned",
@@ -4891,6 +6326,124 @@
         "summary": "저장 가능한 내 그룹 목록 조회",
         "tags": [
           "Group"
+        ]
+      }
+    },
+    "/api/v1/map-activity/events": {
+      "post": {
+        "operationId": "record_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "지도·공유 행동 기록",
+        "tags": [
+          "map-activity-controller"
+        ]
+      }
+    },
+    "/api/v1/me/notifications": {
+      "get": {
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "description": "다음 페이지에서 조회할 알림 ID 상한",
+            "in": "query",
+            "name": "beforeId",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "한 페이지에 표시할 알림 1~100건",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseNotificationInboxResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "알림 이력과 미읽음 여부 조회",
+        "tags": [
+          "notification-controller"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/{notificationId}/read": {
+      "patch": {
+        "operationId": "read",
+        "parameters": [
+          {
+            "description": "읽을 알림 식별자",
+            "in": "path",
+            "name": "notificationId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "내 알림 읽음 처리",
+        "tags": [
+          "notification-controller"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/place-connection-preference": {
+      "patch": {
+        "operationId": "setPlaceConnection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "주간 장소 미연결 알림 설정 변경",
+        "tags": [
+          "notification-controller"
         ]
       }
     },
@@ -5637,6 +7190,19 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "description": "지도의 내 아카이브 및 공유받은 아카이브 필터. groupId와 함께 지정할 수 없습니다.",
+            "in": "query",
+            "name": "groupIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "type": "array"
+            }
           }
         ],
         "responses": {
@@ -6303,6 +7869,46 @@
         "summary": "내 아카이브의 장소 미연결 게시물 목록 조회",
         "tags": [
           "Post"
+        ]
+      }
+    },
+    "/api/v1/recaps/2026/global": {
+      "get": {
+        "operationId": "global",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGlobalRecap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "global-recap-controller"
+        ]
+      }
+    },
+    "/api/v1/recaps/2026/me": {
+      "get": {
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePersonalRecap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "personal-recap-controller"
         ]
       }
     },

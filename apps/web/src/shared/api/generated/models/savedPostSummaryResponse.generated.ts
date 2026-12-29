@@ -38,4 +38,6 @@ export interface SavedPostSummaryResponse {
    * @nullable
    */
   title?: string | null;
+  /** 권리자 차단으로 기존 저장본에 안내만 표시하는지 여부 */
+  unavailable: boolean;
 }

@@ -7,6 +7,7 @@ import {
   AuthEntryRedirect,
   AwaitSession,
   RedirectAuthenticated,
+  RequireAuthenticated,
   RequireOnboarding,
 } from '@/features/auth/session/AuthRouteGuards';
 
@@ -60,6 +61,14 @@ function renderRoutes(initialEntry: InitialEntry, onAppRender = vi.fn()) {
             <AwaitSession>
               <p>아카이브 상세</p>
             </AwaitSession>
+          }
+        />
+        <Route
+          path="/recap"
+          element={
+            <RequireAuthenticated>
+              <p>결산 화면</p>
+            </RequireAuthenticated>
           }
         />
         <Route
@@ -193,6 +202,17 @@ describe('인증 라우트 가드', () => {
 
     expect(screen.getByText('앱 화면')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/map');
+  });
+
+  it('로그인이 필요한 화면은 게스트를 로그인으로 보내고, 로그인하면 그 화면으로 돌아온다', () => {
+    session.status = 'anonymous';
+    const view = renderRoutes('/recap');
+    expect(screen.getByText('로그인 화면')).toBeInTheDocument();
+    view.unmount();
+
+    session.status = 'authenticated';
+    renderRoutes({ pathname: '/login', state: { from: '/recap' } });
+    expect(screen.getByText('결산 화면')).toBeInTheDocument();
   });
 
   it('온보딩에 직접 들어와도 로그인하지 않았으면 로그인 화면으로 보낸다', () => {

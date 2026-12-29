@@ -15,6 +15,7 @@ import {
   AuthEntryRedirect,
   AwaitSession,
   RedirectAuthenticated,
+  RequireAuthenticated,
   RequireOnboarding,
 } from '@/features/auth/session/AuthRouteGuards';
 import { MapPage } from '@/features/map/MapPage';
@@ -28,6 +29,7 @@ import { SettingsPage } from '@/features/my/SettingsPage';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { OnboardingEventSyncHost } from '@/features/onboarding/onboardingEvents';
 import { PostDetailPage } from '@/features/post/PostDetailPage';
+import { RecapPage } from '@/features/recap/RecapPage';
 import { SharedArchivePage } from '@/features/share/SharedArchivePage';
 import { SharedArchiveSubscribersPage } from '@/features/share/SharedArchiveSubscribersPage';
 import { SharedPostDetailPage } from '@/features/share/SharedPostDetailPage';
@@ -91,6 +93,15 @@ export const router = createBrowserRouter([
           <RequireOnboarding>
             <OnboardingPage />
           </RequireOnboarding>
+        ),
+      },
+      // 연말 결산 스토리(NOOK-473). 하단 탭 없이 전체 화면이라 ProtectedAppLayout 밖에 둔다.
+      {
+        path: 'recap',
+        element: (
+          <RequireAuthenticated>
+            <RecapPage />
+          </RequireAuthenticated>
         ),
       },
       {

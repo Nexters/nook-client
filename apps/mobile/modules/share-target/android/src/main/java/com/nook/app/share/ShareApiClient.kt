@@ -152,7 +152,9 @@ class ShareApiClient(private val context: Context) {
         return requireSuccess(response)
     }
 
-    private fun refresh(failedRevision: Int): ShareSession? {
+    // 파일 잠금은 같은 프로세스 안에서 겹치면 기다리지 않고 OverlappingFileLockException 을 던진다.
+    // 공유 창은 열리자마자 두 요청을 함께 보내므로, 앱 안에서는 refreshLock 으로 먼저 줄을 세운다.
+    private fun refresh(failedRevision: Int): ShareSession? = synchronized(refreshLock) {
         val lockFile = File(context.filesDir, "session-refresh.lock")
         FileChannel.open(lockFile.toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
             channel.lock().use {
@@ -215,6 +217,7 @@ class ShareApiClient(private val context: Context) {
 
     private companion object {
         const val TAG = "NookShare"
+        val refreshLock = Any()
     }
 }
 

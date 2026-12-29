@@ -7,14 +7,11 @@
 
 export type List2Params = {
   /**
-   * 페이지 번호. 0부터 시작합니다.
-   * @minimum 0
+   * 다음 페이지에서 조회할 알림 ID 상한
    */
-  page?: number;
+  beforeId?: number;
   /**
-   * 페이지당 사용자 수. 최대 100명입니다.
-   * @minimum 1
-   * @maximum 100
+   * 한 페이지에 표시할 알림 1~100건
    */
   size?: number;
 };
