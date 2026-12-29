@@ -173,3 +173,12 @@ describe('결산 화면 진입', () => {
     expect(await screen.findByText('아카이브')).toBeInTheDocument();
   });
 });
+
+it('사진이 없는 장소는 빈 주소로 부르지 않는다', () => {
+  const { container } = renderStory({
+    ...EMPTY_RECAP,
+    nookTopPlace: { name: '하우스키루', area: '마포구 성미산로', imageUrl: '', postCount: 2 },
+  });
+  next();
+  expect(container.querySelector('.recap-photo img')?.getAttribute('src')).toMatch(/^data:image/);
+});

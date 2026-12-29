@@ -63,9 +63,14 @@ function Roll({ value, delay = 0 }: { value: string; delay?: number }) {
   );
 }
 
+/** 사진이 없는 항목은 투명 이미지로 자리와 배경색만 남긴다. */
+const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
 function Img({ src, ...rest }: { src: string } & ImgHTMLAttributes<HTMLImageElement>) {
   // 네이버 플레이스 이미지는 리퍼러가 있으면 막혀서 늘 no-referrer 로 부른다.
-  return <img src={src} alt="" referrerPolicy="no-referrer" draggable={false} {...rest} />;
+  return (
+    <img src={src || BLANK_IMAGE} alt="" referrerPolicy="no-referrer" draggable={false} {...rest} />
+  );
 }
 
 /**
@@ -139,7 +144,8 @@ function RankRows({ rows }: { rows: { title: string; area: string; imageUrl: str
   return (
     <ol className="rows">
       {rows.map((row, i) => (
-        <li key={`${row.title}-${row.imageUrl}`} {...a('left', 0.35 + i * 0.1)}>
+        // biome-ignore lint/suspicious/noArrayIndexKey: 순서가 고정된 순위 목록
+        <li key={i} {...a('left', 0.35 + i * 0.1)}>
           <em className="n">{i + 1}</em>
           <Img src={row.imageUrl} />
           <div className="t">
@@ -420,7 +426,8 @@ export function recapSlides(recap: MyRecap, nickname: string): RecapSlide[] {
                   data-a="growy"
                   style={
                     {
-                      '--h': `${Math.round((count / monthMax) * 100)}%`,
+                      // 숫자와 달 이름 몫(약 20%)을 남겨야 큰 막대끼리도 높이 차이가 난다.
+                      '--h': `${Math.round((count / monthMax) * 80)}%`,
                       '--d': (0.4 + i * 0.08).toFixed(2),
                     } as Vars
                   }

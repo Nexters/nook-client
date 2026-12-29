@@ -264,6 +264,7 @@
 }
 .recap .bars div {
   flex: 1;
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -293,12 +294,20 @@
   font-weight: 600;
 }
 .recap .bars small {
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
   color: var(--sub);
 }
 .recap .bars .pk small {
   color: var(--ink);
+}
+/* 달이 많으면 "12월"이 막대 폭에 들어가게 줄인다 */
+.recap .bars:has(div:nth-child(9)) {
+  gap: 4px;
+}
+.recap .bars:has(div:nth-child(9)) :is(small, em) {
+  font-size: 11px;
 }
 
 /* 처음 담은 곳(사진) */
@@ -374,11 +383,13 @@
 }
 .recap .kws {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 16px;
 }
 .recap .kws span {
   height: 30px;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   padding: 0 10px;
