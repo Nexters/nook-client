@@ -13,6 +13,7 @@ import type {
   ApiResponseDiscoverCurationResponse,
   ApiResponseDiscoverPageResponse,
   ApiResponseDiscoverPostResponse,
+  ApiResponseGlobalRecap,
   ApiResponseGroupPlacePageResponse,
   ApiResponseGroupPostPageResponse,
   ApiResponseGroupResponse,
@@ -26,6 +27,7 @@ import type {
   ApiResponseMemberActionResponse,
   ApiResponseMemberProfileResponse,
   ApiResponseNotificationInboxResponse,
+  ApiResponsePersonalRecap,
   ApiResponsePlaceDetailResponse,
   ApiResponsePlacePostPageResponse,
   ApiResponsePlaceReminderResponse,
@@ -1582,6 +1584,32 @@ export const list1 = async (
   options?: Parameters<typeof orvalMutator>[1],
 ): Promise<ApiResponseSavedPostPageResponse> => {
   return orvalMutator<ApiResponseSavedPostPageResponse>(getList1Url(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGlobalUrl = () => {
+  return `/api/v1/recaps/2026/global`;
+};
+
+export const global = async (
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponseGlobalRecap> => {
+  return orvalMutator<ApiResponseGlobalRecap>(getGlobalUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getMeUrl = () => {
+  return `/api/v1/recaps/2026/me`;
+};
+
+export const me = async (
+  options?: Parameters<typeof orvalMutator>[1],
+): Promise<ApiResponsePersonalRecap> => {
+  return orvalMutator<ApiResponsePersonalRecap>(getMeUrl(), {
     ...options,
     method: 'GET',
   });

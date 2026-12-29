@@ -241,6 +241,43 @@
         ],
         "type": "object"
       },
+      "ApiResponseGlobalRecap": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GlobalRecap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
       "ApiResponseGroupPlacePageResponse": {
         "description": "공통 API 응답",
         "properties": {
@@ -710,6 +747,43 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/NotificationInboxResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resultType"
+        ],
+        "type": "object"
+      },
+      "ApiResponsePersonalRecap": {
+        "description": "공통 API 응답",
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resultType": {
+            "description": "응답 결과 유형",
+            "enum": [
+              "SUCCESS",
+              "FAIL"
+            ],
+            "type": "string"
+          },
+          "success": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalRecap"
               },
               {
                 "type": "null"
@@ -1466,6 +1540,22 @@
         ],
         "type": "object"
       },
+      "BusyDay": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "places": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "places"
+        ],
+        "type": "object"
+      },
       "ChangeGroupVisibilityRequest": {
         "properties": {
           "visibility": {
@@ -1818,6 +1908,60 @@
           "id",
           "placeCount",
           "title"
+        ],
+        "type": "object"
+      },
+      "FirstSave": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "moods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "savedOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "moods",
+          "name",
+          "savedOn"
+        ],
+        "type": "object"
+      },
+      "GlobalRecap": {
+        "properties": {
+          "nookTopPlace": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TopPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nookTopPosts": {
+            "items": {
+              "$ref": "#/components/schemas/RecapPost"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "nookTopPosts"
         ],
         "type": "object"
       },
@@ -2630,6 +2774,106 @@
           "eventId",
           "eventName",
           "occurredAt"
+        ],
+        "type": "object"
+      },
+      "PersonalRecap": {
+        "properties": {
+          "busiestDay": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusyDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstSave": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FirstSave"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hoodPlaces": {
+            "items": {
+              "$ref": "#/components/schemas/SavedPlace"
+            },
+            "type": "array"
+          },
+          "hoodPostImages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hoods": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "moods": {
+            "items": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "placePhotos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "savedPosts": {
+            "items": {
+              "$ref": "#/components/schemas/SavedPost"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RecapTotals"
+          },
+          "year": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hoodPlaces",
+          "hoodPostImages",
+          "hoods",
+          "hours",
+          "months",
+          "moods",
+          "nickname",
+          "placePhotos",
+          "savedPosts",
+          "totals",
+          "year"
         ],
         "type": "object"
       },
@@ -3459,6 +3703,47 @@
         ],
         "type": "object"
       },
+      "RecapPost": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "title"
+        ],
+        "type": "object"
+      },
+      "RecapTotals": {
+        "properties": {
+          "archives": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "places": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "posts": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "archives",
+          "places",
+          "posts"
+        ],
+        "type": "object"
+      },
       "RecentPlaceResponse": {
         "properties": {
           "accessType": {
@@ -3760,6 +4045,25 @@
         ],
         "type": "object"
       },
+      "SavedPlace": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "name"
+        ],
+        "type": "object"
+      },
       "SavedPlaceSearchGroupResponse": {
         "properties": {
           "color": {
@@ -3924,6 +4228,25 @@
           "size",
           "totalElements",
           "totalPages"
+        ],
+        "type": "object"
+      },
+      "SavedPost": {
+        "properties": {
+          "imageUrl": {
+            "type": "string"
+          },
+          "savedOn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "imageUrl",
+          "savedOn",
+          "title"
         ],
         "type": "object"
       },
@@ -4556,6 +4879,30 @@
         "required": [
           "accessToken",
           "refreshToken"
+        ],
+        "type": "object"
+      },
+      "TopPlace": {
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "postCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area",
+          "imageUrl",
+          "name",
+          "postCount"
         ],
         "type": "object"
       },
@@ -7522,6 +7869,46 @@
         "summary": "내 아카이브의 장소 미연결 게시물 목록 조회",
         "tags": [
           "Post"
+        ]
+      }
+    },
+    "/api/v1/recaps/2026/global": {
+      "get": {
+        "operationId": "global",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGlobalRecap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "global-recap-controller"
+        ]
+      }
+    },
+    "/api/v1/recaps/2026/me": {
+      "get": {
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePersonalRecap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "personal-recap-controller"
         ]
       }
     },
