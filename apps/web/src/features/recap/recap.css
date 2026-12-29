@@ -504,72 +504,9 @@
   position: absolute;
   /* 양 끝 칸이 화면 밖으로 잘리지 않게 안쪽으로 둔다 */
   inset: 0 6px;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  gap: 3px;
-  align-content: start;
+  width: calc(100% - 12px);
+  height: 100%;
   pointer-events: none;
-}
-.recap-pixmap i {
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: #ffffff14;
-  opacity: 0;
-  animation: recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards;
-}
-.recap-pixmap i.on {
-  animation:
-    recap-cell-in 0.6s ease-out calc(var(--d) * 1s) forwards,
-    recap-cell-on 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--od) * 1s) forwards,
-    recap-cell-breathe 3.2s ease-in-out calc(var(--od) * 1s + 0.6s) infinite;
-}
-.recap-pixmap i.blink {
-  /* 반짝이는 칸은 표지가 뜨자마자 보인다: 깔리기를 기다리지 않고, 음수 지연으로 칸마다 다른 지점에서 시작한다 */
-  opacity: 1;
-  /* 그림이 다 켜지면(--done) 반짝임을 가라앉혀 멈춘다: 뒤에 오는 settle 이 blink 를 덮는다 */
-  animation:
-    recap-cell-blink 1.6s ease-in-out calc(var(--bd) * -0.4s) infinite,
-    recap-cell-settle 0.5s ease-out calc(var(--done) * 1s) forwards;
-}
-@keyframes recap-cell-in {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes recap-cell-on {
-  from {
-    background: #ffffff14;
-  }
-  to {
-    background: #fffffff0;
-    box-shadow: 0 0 12px #ffffff66;
-  }
-}
-@keyframes recap-cell-breathe {
-  0%,
-  100% {
-    background: #fffffff0;
-  }
-  50% {
-    background: #ffffffc2;
-  }
-}
-@keyframes recap-cell-settle {
-  to {
-    background: #ffffff14;
-    box-shadow: none;
-  }
-}
-@keyframes recap-cell-blink {
-  0%,
-  70%,
-  100% {
-    background: #ffffff14;
-  }
-  80% {
-    background: #ffffffb0;
-    box-shadow: 0 0 10px #ffffff4d;
-  }
 }
 
 /* 마지막 장: 장소 사진이 비스듬히 쌓인 채 계속 흐른다 */
@@ -831,17 +768,8 @@
   .recap .dg > span,
   .recap .track,
   .recap .hood-ring .orbit,
-  .recap .hood-ring .up,
-  .recap-pixmap i,
-  .recap-pixmap i.on,
-  .recap-pixmap i.blink {
+  .recap .hood-ring .up {
     animation: none;
-  }
-  .recap-pixmap i {
-    opacity: 1;
-  }
-  .recap-pixmap i.on {
-    background: #fffffff0;
   }
 }
 /* .flow 의 margin 이 .mt-auto 를 덮어서, 흐르는 줄을 아래로 붙일 때는 따로 지정한다 */
