@@ -58,8 +58,8 @@ export function toMyRecap(mine: PersonalRecap, nook: GlobalRecap | null): MyReca
 /** 내 연말 결산. 누크 전체 집계만 실패하면 그 두 장을 빼고 보여준다. */
 export async function fetchMyRecap(): Promise<MyRecap> {
   const [mine, nook] = await Promise.all([
-    getMyRecapEndpoint(),
-    getGlobalRecapEndpoint()
+    getMyRecapEndpoint({ auth: 'required' }),
+    getGlobalRecapEndpoint({ auth: 'required' })
       .then(unwrapApiResponse)
       .catch(() => null),
   ]);
