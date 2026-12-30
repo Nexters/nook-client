@@ -26,6 +26,8 @@ interface SessionContextValue extends SessionState {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 const DEV_WEB_SESSION_KEY = 'nook.dev.session.v1';
+/** 셸이 세션을 돌려주지 않아도 빈 화면에 갇히지 않게 하는 상한. */
+const SESSION_GET_TIMEOUT_MS = 5_000;
 
 // 셸·공유 확장이 저장된 토큰을 발급처와 같은 API 로 보내도록 세션에 함께 기록하는 값.
 // 버전 경로(`/api/v1`)는 붙이지 않는다 — 생성된 엔드포인트 경로가 이미 들고 있어서고,
@@ -115,8 +117,13 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!nativeBridge.isNative) return;
     let active = true;
+    // 게스트로 먼저 열어 두고, 늦은 응답은 그사이 로그인하지 않았을 때만 반영한다.
+    const timer = setTimeout(() => {
+      setSession((current) => (current.status === 'bootstrapping' ? anonymousSession : current));
+    }, SESSION_GET_TIMEOUT_MS);
     nativeBridge.requestSession('SESSION_GET', SESSION_API_BASE_URL).then((result) => {
-      if (!active) return;
+      clearTimeout(timer);
+      if (!active || currentSession.status === 'authenticated') return;
       setSession({
         status: result.status,
         accessToken: result.accessToken ?? null,
@@ -130,6 +137,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     });
     return () => {
       active = false;
+      clearTimeout(timer);
       unsubscribe();
     };
   }, [resetToAnonymous]);

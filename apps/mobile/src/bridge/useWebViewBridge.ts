@@ -1,7 +1,11 @@
 import { parseWebToNative } from '@nook/bridge-contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, Platform, Share } from 'react-native';
+import { AppState, BackHandler, Linking, Platform, Share } from 'react-native';
 import type { WebView, WebViewMessageEvent } from 'react-native-webview';
+import type {
+  WebViewRenderProcessGoneEvent,
+  WebViewTerminatedEvent,
+} from 'react-native-webview/lib/WebViewTypes';
 import { runSocialLogin } from '../auth/socialLogin';
 import { APP_BUILD_NUMBER, APP_VERSION, WEB_URL } from '../config/appConfig';
 import { getCurrentPosition } from '../location/currentPosition';
@@ -29,6 +33,7 @@ import {
   isTrustedUrl,
   resolveHttpOrigin,
 } from '../webview/navigationPolicy';
+import { isRecoveryLoop, resolveRecoveryUrl } from '../webview/webViewRecovery';
 
 const WEB_ORIGIN = resolveHttpOrigin(WEB_URL);
 // 값이 바뀌지 않는 셸 정보라 메시지 왕복 없이 로드 전에 심어둔다(플랫폼과 같은 취급).
@@ -62,11 +67,17 @@ export function useWebViewBridge() {
   // 웹이 아직 준비되기 전(콜드 스타트로 알림을 탭한 경우 포함)에 들어온 오픈 이벤트는
   // 여기 잠깐 쥐고 있다가 WEB_READY 때 흘려보낸다.
   const pendingNotificationOpened = useRef<PushNotificationOpened | null>(null);
+  // OS 가 웹뷰 프로세스를 종료했을 때 돌아갈 주소. 다시 띄우면 비운다.
+  const pendingRecoveryUrl = useRef<string | null>(null);
+  const lastRecoveredAt = useRef<number | null>(null);
+  const recoveryLooped = useRef(false);
 
   const applyAppLink = useCallback((appLink: string) => {
     const url = resolveAppLinkWebUrl(appLink, WEB_URL);
     if (!url) return false;
 
+    // 링크로 새로 띄우므로 이전 화면으로 되돌리지 않는다.
+    pendingRecoveryUrl.current = null;
     // 같은 화면 딥링크를 다시 받아도 현재 WebView 내부 위치와 무관하게 확실히 이동한다.
     setWebTarget((current) => ({ url, revision: current.revision + 1 }));
     return true;
@@ -198,9 +209,10 @@ export function useWebViewBridge() {
           break;
         }
         case 'SESSION_GET':
-          void restoreSession(message.payload.apiBaseUrl).then((session) =>
-            sendResult(message.payload.requestId, session),
-          );
+          // 읽지 못해도 답은 보낸다. 답이 없으면 웹이 첫 화면을 그리지 못한다.
+          void restoreSession(message.payload.apiBaseUrl)
+            .catch(() => null)
+            .then((session) => sendResult(message.payload.requestId, session));
           break;
         case 'SESSION_ESTABLISH':
           void establishSession(
@@ -293,10 +305,50 @@ export function useWebViewBridge() {
 
   // 실패한 WebView 는 reload() 가 듣지 않는 경우가 있어 key 를 바꿔 새로 마운트한다.
   const retryLoad = useCallback(() => {
+    // 같은 화면에서 거듭 종료됐으면 그 화면을 피해 첫 화면으로 연다.
+    const resetToHome = recoveryLooped.current;
+    recoveryLooped.current = false;
     setLoadFailed(false);
     setWebReady(false);
-    setWebTarget((current) => ({ ...current, revision: current.revision + 1 }));
+    setWebTarget((current) => ({
+      url: resetToHome ? WEB_URL : current.url,
+      revision: current.revision + 1,
+    }));
   }, []);
+
+  const recoverWebView = useCallback(() => {
+    const url = pendingRecoveryUrl.current;
+    if (!url) return;
+    pendingRecoveryUrl.current = null;
+
+    const now = Date.now();
+    if (isRecoveryLoop(lastRecoveredAt.current, now)) {
+      recoveryLooped.current = true;
+      setLoadFailed(true);
+      return;
+    }
+    lastRecoveredAt.current = now;
+    setWebTarget((current) => ({ url, revision: current.revision + 1 }));
+  }, []);
+
+  // 백그라운드에서 다시 띄우면 또 종료될 수 있어, 앱이 화면에 보일 때만 복구한다.
+  const onWebViewProcessGone = useCallback(
+    ({ nativeEvent }: WebViewTerminatedEvent | WebViewRenderProcessGoneEvent) => {
+      // Android 타입에는 url 이 빠져 있지만 실제 이벤트에는 들어온다.
+      const lastUrl = 'url' in nativeEvent ? nativeEvent.url : undefined;
+      pendingRecoveryUrl.current = resolveRecoveryUrl(lastUrl, WEB_URL, WEB_ORIGIN);
+      setWebReady(false);
+      if (AppState.currentState === 'active') recoverWebView();
+    },
+    [recoverWebView],
+  );
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') recoverWebView();
+    });
+    return () => subscription.remove();
+  }, [recoverWebView]);
 
   return {
     injectedJavaScript: INJECT_BEFORE,
@@ -305,6 +357,7 @@ export function useWebViewBridge() {
     loadFailed,
     onLoadFailed,
     retryLoad,
+    onWebViewProcessGone,
     onMessage,
     onShouldStartLoadWithRequest,
     backGestureEnabled,
