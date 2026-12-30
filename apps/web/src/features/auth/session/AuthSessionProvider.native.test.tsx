@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AwaitSession } from '@/features/auth/session/AuthRouteGuards';
 import { AuthSessionProvider, useAuthSession } from '@/features/auth/session/AuthSessionProvider';
 
@@ -90,5 +90,49 @@ describe('AuthSessionProvider 네이티브 세션 만료', () => {
     // 남고, 계정이 필요한 동작을 다시 시도할 때 로그인 월이 뜬다.
     expect(screen.getByText('보호 화면: anonymous')).toBeInTheDocument();
     expect(screen.queryByText('로그인 화면')).not.toBeInTheDocument();
+  });
+});
+
+describe('AuthSessionProvider 네이티브 세션 응답 지연', () => {
+  let respond: (result: { status: string; accessToken?: string; revision?: number }) => void;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    holder.requestSession.mockReturnValue(
+      new Promise((resolve) => {
+        respond = resolve;
+      }),
+    );
+    render(
+      <AuthSessionProvider>
+        <AwaitSession>
+          <SessionProbe />
+        </AwaitSession>
+      </AuthSessionProvider>,
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('응답이 없으면 빈 화면에 머물지 않고 게스트로 연다', () => {
+    act(() => vi.advanceTimersByTime(4_999));
+    expect(screen.queryByText(/보호 화면/)).not.toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText('보호 화면: anonymous')).toBeInTheDocument();
+  });
+
+  it('늦게 도착한 로그인 정보도 반영한다', async () => {
+    act(() => vi.advanceTimersByTime(5_000));
+    await act(async () => respond({ status: 'authenticated', accessToken: 'late', revision: 1 }));
+    expect(screen.getByText('보호 화면: authenticated')).toBeInTheDocument();
+  });
+
+  it('제때 응답하면 제한 시간이 지나도 로그인 상태를 유지한다', async () => {
+    await act(async () => respond({ status: 'authenticated', accessToken: 'token', revision: 1 }));
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(screen.getByText('보호 화면: authenticated')).toBeInTheDocument();
   });
 });

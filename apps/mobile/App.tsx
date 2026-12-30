@@ -19,6 +19,7 @@ export default function App() {
     loadFailed,
     onLoadFailed,
     retryLoad,
+    onWebViewProcessGone,
     injectedJavaScript,
     onMessage,
     onShouldStartLoadWithRequest,
@@ -65,6 +66,9 @@ export default function App() {
             onHttpError={({ nativeEvent }) => {
               if (nativeEvent.url === webUrl && nativeEvent.statusCode >= 500) onLoadFailed();
             }}
+            // 메모리가 부족하면 OS 가 웹뷰만 종료해 빈 화면이 남는다. 앞은 iOS, 뒤는 Android.
+            onContentProcessDidTerminate={onWebViewProcessGone}
+            onRenderProcessGone={onWebViewProcessGone}
             // iOS 엣지 스와이프 뒤로가기. SPA 의 pushState 히스토리도 WKWebView 백리스트에
             // 쌓이므로 라우트·히스토리 승격된 오버레이 모두 제스처로 닫힌다. iOS 전용 prop.
             //
